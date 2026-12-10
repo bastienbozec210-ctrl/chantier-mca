@@ -1,0 +1,1043 @@
+{
+ "generated": "04/12/2026 09:36 · ordre chronologique 09/12/2026",
+ "source": "Grille_choix_arborescente_MCA.xlsx",
+ "ui": {
+  "q_type": "Quel type de chantier ?",
+  "q_autre": "Autre type de chantier sur ce projet ?",
+  "list_type": "L_TYPE",
+  "list_autre": "L_AUTRE",
+  "aucun": "Aucun",
+  "max_lots": 4,
+  "commun_type": "Tous",
+  "commun_title": "PHASES COMMUNES À TOUS LES LOTS",
+  "lots_charpente": [
+   "Charpente traditionnelle",
+   "Charpente fermettes",
+   "Portiques / poteaux-poutres"
+  ],
+  "lots_facade": [
+   "MOB",
+   "FOB"
+  ],
+  "dyn_lists": {
+   "L_NACUSE": {
+    "C": "L_NACUSE_C",
+    "F": "L_NACUSE_F",
+    "M": "L_NACUSE_M"
+   }
+  },
+  "symbol_source": "TC04u",
+  "links": {
+   "L_ACCES": "camions",
+   "L_LONG": "camions",
+   "L_HAUT": "nacelles",
+   "L_NACUSE": "nacelles",
+   "L_POIDS": "levage",
+   "L_DIST": "levage"
+  },
+  "links_id": {
+   "TC02": "acces",
+   "TC22": "resa",
+   "TC18": "pic"
+  },
+  "tower_prefix": "Grue à tour louée",
+  "resa_first_row": 7,
+  "resa_statuts": [
+   "Reçu",
+   "Manquant",
+   "Relancé",
+   "Sans objet"
+  ]
+ },
+ "lists": {
+  "L_TYPE": [
+   "Charpente traditionnelle",
+   "Charpente fermettes",
+   "Portiques / poteaux-poutres",
+   "MOB",
+   "FOB"
+  ],
+  "L_AUTRE": [
+   "Aucun",
+   "Charpente traditionnelle",
+   "Charpente fermettes",
+   "Portiques / poteaux-poutres",
+   "MOB",
+   "FOB"
+  ],
+  "L_ON": [
+   "Oui",
+   "Non"
+  ],
+  "L_ONS": [
+   "Oui",
+   "Non",
+   "Je ne sais pas"
+  ],
+  "L_ACCES": [
+   "Semi long (plateau jusqu'à 13,4 m)",
+   "Semi MCA (plateau 8,3 m)",
+   "Porteur Le Bihan 6x2 (plateau 7 m)",
+   "Porteur MCA (plateau 6,2 m)",
+   "Petit porteur Le Bihan 4x2 (plateau 5,5 m)",
+   "Doute sur l'accès"
+  ],
+  "L_ONSO": [
+   "Oui",
+   "Non",
+   "Sans objet"
+  ],
+  "L_LONG": [
+   "Moins de 6 m",
+   "6 à 8 m",
+   "8 à 13 m",
+   "Plus de 13 m",
+   "Je ne sais pas"
+  ],
+  "L_POIDS": [
+   "Moins de 500 kg",
+   "500 kg à 2 t",
+   "2 à 5 t",
+   "Plus de 5 t",
+   "Je ne sais pas"
+  ],
+  "L_HAUT": [
+   "Jusqu'à 8 m",
+   "Jusqu'à 10 m",
+   "Jusqu'à 12 m",
+   "Jusqu'à 15 m",
+   "Jusqu'à 20 m"
+  ],
+  "L_NACUSE": [
+   "Façade – sol dur",
+   "Façade – terrain naturel",
+   "Charpente – sol dur",
+   "Charpente – terrain naturel"
+  ],
+  "L_NACUSE_C": [
+   "Charpente – sol dur",
+   "Charpente – terrain naturel"
+  ],
+  "L_NACUSE_F": [
+   "Façade – sol dur",
+   "Façade – terrain naturel"
+  ],
+  "L_NACUSE_M": [
+   "Façade + charpente – sol dur",
+   "Façade + charpente – terrain naturel",
+   "Façade – sol dur",
+   "Façade – terrain naturel",
+   "Charpente – sol dur",
+   "Charpente – terrain naturel"
+  ],
+  "L_NAC": [
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "L_QUI": [
+   "MCA",
+   "Maçon",
+   "Autre lot",
+   "Je ne sais pas"
+  ],
+  "L_PREFA": [
+   "Ossature seule",
+   "Murs fermés",
+   "Murs fermés + menuiseries"
+  ],
+  "L_ASSEMB": [
+   "En atelier",
+   "Sur chantier"
+  ],
+  "L_DIST": [
+   "Moins de 10 m",
+   "10 à 15 m",
+   "15 à 26 m",
+   "26 à 29 m",
+   "Plus de 29 m"
+  ]
+ },
+ "questions": [
+  {
+   "id": "PH01",
+   "type": "Charpente traditionnelle",
+   "text": "STRUCTURE"
+  },
+  {
+   "id": "CTa",
+   "type": "Charpente traditionnelle",
+   "text": "Y a-t-il des pièces en lamellé-collé ?",
+   "list": "L_ON",
+   "rules": [
+    [
+     "Oui",
+     "Vérifier le délai du lamelliste et le poids des pièces"
+    ]
+   ]
+  },
+  {
+   "id": "PH02",
+   "type": "Charpente traditionnelle",
+   "text": "OUVERTURES ET CHEVÊTRES"
+  },
+  {
+   "id": "CTda",
+   "type": "Charpente traditionnelle",
+   "text": "Y a-t-il des chevêtres ou trémies (VMC, fenêtres de toit, conduits) ?",
+   "list": "L_ONS",
+   "rules": [
+    [
+     "Je ne sais pas",
+     "À poser la question"
+    ]
+   ]
+  },
+  {
+   "id": "CTdb",
+   "type": "Charpente traditionnelle",
+   "text": "Leurs positions sont-elles confirmées ?",
+   "list": "L_ON",
+   "parent": "CTda",
+   "cond": "Oui",
+   "rules": [
+    [
+     "Non",
+     "Obtenir les positions avant la taille"
+    ]
+   ]
+  },
+  {
+   "id": "PH04",
+   "type": "Charpente fermettes",
+   "text": "PLAN DE POSE"
+  },
+  {
+   "id": "FEa",
+   "type": "Charpente fermettes",
+   "text": "Le plan de pose des fermettes (BE) est-il validé ?",
+   "list": "L_ON",
+   "rules": [
+    [
+     "Non",
+     "Faire valider le plan de pose par le BE avant fabrication à l'atelier"
+    ]
+   ]
+  },
+  {
+   "id": "PH06",
+   "type": "Charpente fermettes",
+   "text": "OUVERTURES ET CHEVÊTRES"
+  },
+  {
+   "id": "FEea",
+   "type": "Charpente fermettes",
+   "text": "Y a-t-il des chevêtres ou trémies (VMC, fenêtres de toit, conduits) ?",
+   "list": "L_ONS",
+   "rules": [
+    [
+     "Je ne sais pas",
+     "À poser la question"
+    ]
+   ]
+  },
+  {
+   "id": "FEeb",
+   "type": "Charpente fermettes",
+   "text": "Leurs positions sont-elles confirmées ?",
+   "list": "L_ON",
+   "parent": "FEea",
+   "cond": "Oui",
+   "rules": [
+    [
+     "Non",
+     "Obtenir les positions avant la taille"
+    ]
+   ]
+  },
+  {
+   "id": "PH08",
+   "type": "Portiques / poteaux-poutres",
+   "text": "APPROVISIONNEMENT"
+  },
+  {
+   "id": "POa",
+   "type": "Portiques / poteaux-poutres",
+   "text": "Le délai du lamelliste est-il connu ?",
+   "list": "L_ON",
+   "rules": [
+    [
+     "Non",
+     "Demander le délai au lamelliste"
+    ]
+   ]
+  },
+  {
+   "id": "PH09",
+   "type": "Portiques / poteaux-poutres",
+   "text": "INTERFACE AVEC LE GROS ŒUVRE"
+  },
+  {
+   "id": "POb",
+   "type": "Portiques / poteaux-poutres",
+   "text": "Y a-t-il des platines ou ferrures scellées dans le béton ?",
+   "list": "L_ON"
+  },
+  {
+   "id": "POc",
+   "type": "Portiques / poteaux-poutres",
+   "text": "Le plan d'implantation est-il transmis au maçon ?",
+   "list": "L_ON",
+   "parent": "POb",
+   "cond": "Oui",
+   "rules": [
+    [
+     "Non",
+     "Envoyer le plan au maçon avant coulage"
+    ]
+   ]
+  },
+  {
+   "id": "PH11",
+   "type": "Portiques / poteaux-poutres",
+   "text": "CAISSONS ET ISOLATION"
+  },
+  {
+   "id": "POe",
+   "type": "Portiques / poteaux-poutres",
+   "text": "Des caissons de toiture sont-ils vendus ?",
+   "list": "L_ON"
+  },
+  {
+   "id": "POf",
+   "type": "Portiques / poteaux-poutres",
+   "text": "Le bâchage des caissons est-il prévu ?",
+   "list": "L_ON",
+   "parent": "POe",
+   "cond": "Oui",
+   "rules": [
+    [
+     "Non",
+     "Prévoir les bâches (obligatoire pour les caissons)"
+    ]
+   ]
+  },
+  {
+   "id": "PH15",
+   "type": "MOB",
+   "text": "BARDAGE"
+  },
+  {
+   "id": "MOdj",
+   "type": "MOB",
+   "text": "La référence du bardage commandée correspond-elle au devis ?",
+   "list": "L_ONSO",
+   "rules": [
+    [
+     "Non",
+     "Corriger la commande avant la pose du bardage en atelier (essence, profil, teinte)"
+    ]
+   ]
+  },
+  {
+   "id": "PH17",
+   "type": "FOB",
+   "text": "INTERFACE AVEC LE GROS ŒUVRE"
+  },
+  {
+   "id": "FOa",
+   "type": "FOB",
+   "text": "Les nez de dalle ont-ils été relevés ?",
+   "list": "L_ON",
+   "rules": [
+    [
+     "Non",
+     "Relever les tolérances du gros œuvre avant fabrication"
+    ]
+   ]
+  },
+  {
+   "id": "FOb",
+   "type": "FOB",
+   "text": "Les fixations au béton sont-elles définies ?",
+   "list": "L_ON",
+   "rules": [
+    [
+     "Non",
+     "Demander la note de calcul des fixations au BE"
+    ]
+   ]
+  },
+  {
+   "id": "PH18",
+   "type": "FOB",
+   "text": "ACCÈS À LA FAÇADE"
+  },
+  {
+   "id": "FOc",
+   "type": "FOB",
+   "text": "La façade est-elle longue et continue ?",
+   "list": "L_ON",
+   "rules": [
+    [
+     "Oui",
+     "Comparer nacelle et échafaudage"
+    ]
+   ]
+  },
+  {
+   "id": "PH20",
+   "type": "FOB",
+   "text": "BARDAGE"
+  },
+  {
+   "id": "FOdj",
+   "type": "FOB",
+   "text": "La référence du bardage commandée correspond-elle au devis ?",
+   "list": "L_ONSO",
+   "rules": [
+    [
+     "Non",
+     "Corriger la commande avant la pose du bardage en atelier (essence, profil, teinte)"
+    ]
+   ]
+  },
+  {
+   "type": "Tous",
+   "id": "PH30",
+   "text": "AVANT-PROJET : À LA RÉCEPTION DU CHANTIER"
+  },
+  {
+   "type": "Tous",
+   "id": "AP01",
+   "text": "Les plans de l'architecte sont-ils à jour (dernier indice reçu) ?",
+   "list": "L_ONS",
+   "rules": [
+    [
+     "Non",
+     "Demander les derniers plans à l'architecte avant de lancer les études BE"
+    ],
+    [
+     "Je ne sais pas",
+     "Vérifier l'indice et la date des plans avec l'architecte"
+    ]
+   ]
+  },
+  {
+   "id": "TC22",
+   "type": "Tous",
+   "text": "Toutes les réservations des autres corps d'état sont-elles reçues ?",
+   "list": "L_ONS",
+   "rules": [
+    [
+     "Oui",
+     "Vérifier qu'elles sont reportées sur les plans BE avant fabrication"
+    ],
+    [
+     "Non",
+     "Envoyer la demande de réservation MCA aux lots qui manquent et cocher la liste de l'onglet Réservations"
+    ],
+    [
+     "Je ne sais pas",
+     "Faire le point avec la liste de l'onglet Réservations (couverture, menuiseries, serrurerie, plafonds, sols, CVC, électricité)"
+    ]
+   ]
+  },
+  {
+   "type": "Tous",
+   "id": "AP02",
+   "text": "Y a-t-il des échantillons de bardage à commander ?",
+   "list": "L_ONS",
+   "rules": [
+    [
+     "Oui",
+     "Commander les échantillons et faire valider teinte et finition par l'architecte ou le client avant la commande du bardage"
+    ],
+    [
+     "Je ne sais pas",
+     "À poser la question à l'architecte ou au client"
+    ]
+   ]
+  },
+  {
+   "type": "Tous",
+   "id": "AP03",
+   "text": "Les RAL des menuiseries sont-ils vérifiés (intérieur et extérieur) ?",
+   "list": "L_ONSO",
+   "rules": [
+    [
+     "Non",
+     "Vérifier les RAL sur le devis et les plans de l'architecte avant la commande des menuiseries"
+    ]
+   ]
+  },
+  {
+   "type": "Tous",
+   "id": "AP04",
+   "text": "Y a-t-il des éléments en alu à fabriquer ?",
+   "list": "L_ONS",
+   "rules": [
+    [
+     "Je ne sais pas",
+     "Vérifier le devis et les plans de l'architecte"
+    ]
+   ]
+  },
+  {
+   "type": "Tous",
+   "id": "AP05",
+   "text": "Quel RAL pour l'alu ?",
+   "list": "TEXTE",
+   "parent": "AP04",
+   "cond": "Oui"
+  },
+  {
+   "id": "TC13",
+   "type": "Tous",
+   "text": "Les commandes (menuiseries, bardage, isolant, autres) sont-elles passées ?",
+   "list": "L_ONS",
+   "rules": [
+    [
+     "Non",
+     "Passer les commandes et demander les délais de livraison"
+    ],
+    [
+     "Je ne sais pas",
+     "Vérifier l'état des commandes avec la personne qui les passe"
+    ]
+   ]
+  },
+  {
+   "type": "Tous",
+   "id": "PH31",
+   "text": "ATELIER ET PLANNING"
+  },
+  {
+   "id": "TC16",
+   "type": "Tous",
+   "text": "Le chantier est-il inscrit au planning de l'atelier ?",
+   "list": "L_ON",
+   "rules": [
+    [
+     "Non",
+     "Faire inscrire le chantier avec le chef d'atelier : coupe, montage, bardage / chargement, livraison"
+    ]
+   ]
+  },
+  {
+   "type": "Tous",
+   "id": "PH32",
+   "text": "ACCÈS ET VISITE DU CHANTIER"
+  },
+  {
+   "id": "TC01",
+   "type": "Tous",
+   "text": "Le travail du maçon a-t-il été vérifié sur place (relevé, implantation, arases, réservations) ?",
+   "list": "L_ON",
+   "rules": [
+    [
+     "Non",
+     "Se déplacer sur place pour vérifier et faire un relevé"
+    ]
+   ]
+  },
+  {
+   "id": "TC02",
+   "type": "Tous",
+   "text": "Un semi-remorque peut-il accéder au chantier ?",
+   "list": "L_ONS",
+   "rules": [
+    [
+     "Oui",
+     "Prendre des photos pour les chauffeurs ; tous les camions passent"
+    ],
+    [
+     "Non",
+     "Prendre des photos pour les chauffeurs"
+    ],
+    [
+     "Je ne sais pas",
+     "Prendre des photos pour les chauffeurs et faire une visite sur place"
+    ]
+   ]
+  },
+  {
+   "id": "TC02b",
+   "type": "Tous",
+   "text": "Un porteur (camion sans remorque) peut-il passer ?",
+   "list": "L_ONS",
+   "parent": "TC02",
+   "cond": "Non",
+   "rules": [
+    [
+     "Oui",
+     "Prendre des photos pour les chauffeurs ; porteur seulement : prévenir le BE, éléments de 7 m maximum (6,2 m avec le porteur MCA)"
+    ],
+    [
+     "Non",
+     "Prendre des photos pour les chauffeurs ; accès très étroit : petit porteur 5,5 m ou déchargement hors chantier à organiser"
+    ],
+    [
+     "Je ne sais pas",
+     "Prendre des photos pour les chauffeurs et faire une visite sur place"
+    ]
+   ]
+  },
+  {
+   "id": "TC18",
+   "type": "Tous",
+   "text": "Le chantier est-il prêt (propre, zone de stockage, sanitaires, électricité) ?",
+   "list": "L_ON",
+   "rules": [
+    [
+     "Non",
+     "Demander au maçon de ranger et libérer la zone ; vérifier sanitaires et électricité"
+    ]
+   ]
+  },
+  {
+   "id": "PH23",
+   "type": "Tous",
+   "text": "TRANSPORT ET CHARGEMENT"
+  },
+  {
+   "id": "TC20",
+   "type": "Tous",
+   "text": "Le plan de chargement du BE (dimensions et poids des éléments) est-il disponible ?",
+   "list": "L_ON",
+   "rules": [
+    [
+     "Non",
+     "Demander au BE le plan de chargement"
+    ]
+   ]
+  },
+  {
+   "id": "TC03u",
+   "type": "Tous",
+   "text": "Quelle est la pièce la plus longue ?",
+   "list": "L_LONG",
+   "parent": "TC02",
+   "cond": "*"
+  },
+  {
+   "id": "TC19",
+   "type": "Tous",
+   "text": "Le chargement (matériel et quincaillerie) est-il pointé avant le départ du camion ?",
+   "list": "L_ONS",
+   "rules": [
+    [
+     "Non",
+     "Pointer le chargement avec la liste du BE avant le départ, surtout si le chantier est éloigné"
+    ],
+    [
+     "Je ne sais pas",
+     "Voir avec le chef d'atelier qui pointe le chargement"
+    ]
+   ]
+  },
+  {
+   "id": "PH24",
+   "type": "Tous",
+   "text": "LEVAGE"
+  },
+  {
+   "id": "TC04",
+   "type": "Tous",
+   "text": "Quel est le poids de l'élément le plus lourd à lever (rack de murs, ferme, portique) ?",
+   "list": "L_POIDS",
+   "rules": [
+    [
+     "Je ne sais pas",
+     "Voir le plan de chargement du BE"
+    ]
+   ]
+  },
+  {
+   "id": "TC04u",
+   "type": "Tous",
+   "text": "À quelle distance de l'axe de la grue la pièce sera-t-elle posée ?",
+   "list": "L_DIST",
+   "parent": "TC04",
+   "cond": "*"
+  },
+  {
+   "id": "TC05",
+   "type": "Tous",
+   "text": "La grue du maçon est-elle disponible pendant la pose ?",
+   "list": "L_ONS",
+   "rules": [
+    [
+     "Oui",
+     "Caler les dates d'utilisation avec le maçon"
+    ],
+    [
+     "Non",
+     "Choix selon le poids et la distance (onglet Levage)"
+    ],
+    [
+     "Je ne sais pas",
+     "À poser la question au maçon"
+    ]
+   ]
+  },
+  {
+   "id": "PH25",
+   "type": "Tous",
+   "text": "NACELLES"
+  },
+  {
+   "id": "TC07",
+   "type": "Tous",
+   "text": "Y a-t-il des nacelles à prévoir ?",
+   "list": "L_ON"
+  },
+  {
+   "id": "TC08",
+   "type": "Tous",
+   "text": "Quelle hauteur de travail maximale ?",
+   "list": "L_HAUT",
+   "parent": "TC07",
+   "cond": "Oui"
+  },
+  {
+   "id": "TC08u",
+   "type": "Tous",
+   "text": "Pour quel travail et sur quel sol ?",
+   "list": "L_NACUSE",
+   "parent": "TC08",
+   "cond": "*"
+  },
+  {
+   "id": "TC10",
+   "type": "Tous",
+   "text": "Combien de nacelles en même temps ?",
+   "list": "L_NAC",
+   "parent": "TC07",
+   "cond": "Oui"
+  },
+  {
+   "id": "PH26",
+   "type": "Tous",
+   "text": "SÉCURITÉ"
+  },
+  {
+   "id": "TC11",
+   "type": "Tous",
+   "text": "Qui fournit les garde-corps ?",
+   "list": "L_QUI",
+   "rules": [
+    [
+     "MCA",
+     "Barrières réversibles MCA 1200 / 2200"
+    ],
+    [
+     "Maçon",
+     "Faire acter en réunion de chantier"
+    ],
+    [
+     "Autre lot",
+     "Faire acter en réunion de chantier"
+    ],
+    [
+     "Je ne sais pas",
+     "À poser en réunion de chantier"
+    ]
+   ]
+  },
+  {
+   "id": "TC21",
+   "type": "Tous",
+   "text": "Toute l'équipe a-t-elle ses EPI (casque, harnais, chaussures, gants, lunettes) ?",
+   "list": "L_ON",
+   "rules": [
+    [
+     "Non",
+     "Compléter les EPI avant le démarrage"
+    ]
+   ]
+  }
+ ],
+ "combos": {
+  "TC05|✓|Oui": "Le camion grue MCA suffit (priorité à l'interne) ; grue du maçon en appoint si plus pratique",
+  "TC05|✓|Non": "Camion grue MCA (même sur plusieurs jours)",
+  "TC05|✓|Je ne sais pas": "Le camion grue MCA suffit : pas besoin de la grue du maçon",
+  "TC05|⚠|Oui": "Grue du maçon conseillée : caler les dates et vérifier sa charge à cette distance ; sinon grue mobile 70 t ou grue à tour Le Bihan",
+  "TC05|⚠|Non": "Grue mobile 70 t ou grue à tour Le Bihan : réserver auprès de Le Bihan",
+  "TC05|⚠|Je ne sais pas": "À poser au maçon ; sinon grue mobile 70 t ou grue à tour Le Bihan",
+  "TC05|✗|Oui": "Grue du maçon : caler les dates et vérifier sa charge à cette distance",
+  "TC05|✗|Non": "Engin proposé à la question précédente : réserver auprès de Le Bihan ou du loueur",
+  "TC05|✗|Je ne sais pas": "À poser au maçon ; sinon engin proposé à la question précédente",
+  "TC08u|Jusqu'à 8 m|Façade – sol dur": "Kiloutou SCI830 (ciseaux 8,2 m) · Loxam 4970 (ciseaux 10 m) · Acces ciseaux élec. 8 m",
+  "TC08u|Jusqu'à 8 m|Façade – terrain naturel": "Kiloutou SCI10D (ciseaux 10,28 m) · Loxam 4979 (ciseaux 12 m) · Acces ciseaux dies. 10 m",
+  "TC08u|Jusqu'à 8 m|Charpente – sol dur": "Kiloutou ELE12P (articulée 11,95 m) · Loxam 4933 (articulée 12 m) · Acces articulée élec. 12 m",
+  "TC08u|Jusqu'à 8 m|Charpente – terrain naturel": "Kiloutou ELE12D (articulée 12,4 m) · Loxam 4941 (articulée 16 m) · Acces articulée dies. 12 m",
+  "TC08u|Jusqu'à 8 m|Façade + charpente – sol dur": "FAÇADE : Kiloutou SCI830 (ciseaux 8,2 m) · Loxam 4970 (ciseaux 10 m) · Acces ciseaux élec. 8 m — CHARPENTE : Kiloutou ELE12P (articulée 11,95 m) · Loxam 4933 (articulée 12 m) · Acces articulée élec. 12 m",
+  "TC08u|Jusqu'à 8 m|Façade + charpente – terrain naturel": "FAÇADE : Kiloutou SCI10D (ciseaux 10,28 m) · Loxam 4979 (ciseaux 12 m) · Acces ciseaux dies. 10 m — CHARPENTE : Kiloutou ELE12D (articulée 12,4 m) · Loxam 4941 (articulée 16 m) · Acces articulée dies. 12 m",
+  "TC08u|Jusqu'à 10 m|Façade – sol dur": "Kiloutou SCI10S (ciseaux 9,8 m) · Loxam 4970 (ciseaux 10 m) · Acces ciseaux élec. 10 m",
+  "TC08u|Jusqu'à 10 m|Façade – terrain naturel": "Kiloutou SCI10D (ciseaux 10,28 m) · Loxam 4979 (ciseaux 12 m) · Acces ciseaux dies. 10 m",
+  "TC08u|Jusqu'à 10 m|Charpente – sol dur": "Kiloutou ELE12P (articulée 11,95 m) · Loxam 4933 (articulée 12 m) · Acces articulée élec. 12 m",
+  "TC08u|Jusqu'à 10 m|Charpente – terrain naturel": "Kiloutou ELE12D (articulée 12,4 m) · Loxam 4941 (articulée 16 m) · Acces articulée dies. 12 m",
+  "TC08u|Jusqu'à 10 m|Façade + charpente – sol dur": "FAÇADE : Kiloutou SCI10S (ciseaux 9,8 m) · Loxam 4970 (ciseaux 10 m) · Acces ciseaux élec. 10 m — CHARPENTE : Kiloutou ELE12P (articulée 11,95 m) · Loxam 4933 (articulée 12 m) · Acces articulée élec. 12 m",
+  "TC08u|Jusqu'à 10 m|Façade + charpente – terrain naturel": "FAÇADE : Kiloutou SCI10D (ciseaux 10,28 m) · Loxam 4979 (ciseaux 12 m) · Acces ciseaux dies. 10 m — CHARPENTE : Kiloutou ELE12D (articulée 12,4 m) · Loxam 4941 (articulée 16 m) · Acces articulée dies. 12 m",
+  "TC08u|Jusqu'à 12 m|Façade – sol dur": "Kiloutou SCI12S (ciseaux 11,75 m) · Loxam 4978 (ciseaux 12 m) · Acces ciseaux élec. 12 m",
+  "TC08u|Jusqu'à 12 m|Façade – terrain naturel": "Kiloutou SCI12P (ciseaux 11,94 m) · Loxam 4979 (ciseaux 12 m) · Acces ciseaux dies. 12 m",
+  "TC08u|Jusqu'à 12 m|Charpente – sol dur": "Kiloutou ELE12P (articulée 11,95 m) · Loxam 4933 (articulée 12 m) · Acces articulée élec. 12 m",
+  "TC08u|Jusqu'à 12 m|Charpente – terrain naturel": "Kiloutou ELE12D (articulée 12,4 m) · Loxam 4941 (articulée 16 m) · Acces articulée dies. 12 m",
+  "TC08u|Jusqu'à 12 m|Façade + charpente – sol dur": "FAÇADE : Kiloutou SCI12S (ciseaux 11,75 m) · Loxam 4978 (ciseaux 12 m) · Acces ciseaux élec. 12 m — CHARPENTE : Kiloutou ELE12P (articulée 11,95 m) · Loxam 4933 (articulée 12 m) · Acces articulée élec. 12 m",
+  "TC08u|Jusqu'à 12 m|Façade + charpente – terrain naturel": "FAÇADE : Kiloutou SCI12P (ciseaux 11,94 m) · Loxam 4979 (ciseaux 12 m) · Acces ciseaux dies. 12 m — CHARPENTE : Kiloutou ELE12D (articulée 12,4 m) · Loxam 4941 (articulée 16 m) · Acces articulée dies. 12 m",
+  "TC08u|Jusqu'à 15 m|Façade – sol dur": "Kiloutou SCI15D (ciseaux 14,75 m) · Loxam 4983 (ciseaux 15 m) · Acces ciseaux élec. 16 m",
+  "TC08u|Jusqu'à 15 m|Façade – terrain naturel": "Kiloutou SCI15D (ciseaux 14,75 m) · Loxam 4983 (ciseaux 15 m) · Acces ciseaux dies. 17 m",
+  "TC08u|Jusqu'à 15 m|Charpente – sol dur": "Kiloutou ELE15P (articulée 15 m) · Loxam 4939 (articulée 15 m) · Acces articulée élec. 16 m",
+  "TC08u|Jusqu'à 15 m|Charpente – terrain naturel": "Kiloutou ELE16S (articulée 16,01 m) · Loxam 4941 (articulée 16 m) · Acces articulée dies. 16 m",
+  "TC08u|Jusqu'à 15 m|Façade + charpente – sol dur": "FAÇADE : Kiloutou SCI15D (ciseaux 14,75 m) · Loxam 4983 (ciseaux 15 m) · Acces ciseaux élec. 16 m — CHARPENTE : Kiloutou ELE15P (articulée 15 m) · Loxam 4939 (articulée 15 m) · Acces articulée élec. 16 m",
+  "TC08u|Jusqu'à 15 m|Façade + charpente – terrain naturel": "FAÇADE : Kiloutou SCI15D (ciseaux 14,75 m) · Loxam 4983 (ciseaux 15 m) · Acces ciseaux dies. 17 m — CHARPENTE : Kiloutou ELE16S (articulée 16,01 m) · Loxam 4941 (articulée 16 m) · Acces articulée dies. 16 m",
+  "TC08u|Jusqu'à 20 m|Façade – sol dur": "Kiloutou ELE20D (articulée 20,6 m) · Loxam 4947 (articulée 20 m) · Acces articulée hybr. 20 m",
+  "TC08u|Jusqu'à 20 m|Façade – terrain naturel": "Kiloutou ELE20D (articulée 20,6 m) · Loxam 4947 (articulée 20 m) · Acces articulée hybr. 20 m",
+  "TC08u|Jusqu'à 20 m|Charpente – sol dur": "Kiloutou ELE20D (articulée 20,6 m) · Loxam 4947 (articulée 20 m) · Acces articulée hybr. 20 m",
+  "TC08u|Jusqu'à 20 m|Charpente – terrain naturel": "Kiloutou ELE20D (articulée 20,6 m) · Loxam 4947 (articulée 20 m) · Acces articulée hybr. 20 m",
+  "TC08u|Jusqu'à 20 m|Façade + charpente – sol dur": "FAÇADE : Kiloutou ELE20D (articulée 20,6 m) · Loxam 4947 (articulée 20 m) · Acces articulée hybr. 20 m — CHARPENTE : Kiloutou ELE20D (articulée 20,6 m) · Loxam 4947 (articulée 20 m) · Acces articulée hybr. 20 m",
+  "TC08u|Jusqu'à 20 m|Façade + charpente – terrain naturel": "FAÇADE : Kiloutou ELE20D (articulée 20,6 m) · Loxam 4947 (articulée 20 m) · Acces articulée hybr. 20 m — CHARPENTE : Kiloutou ELE20D (articulée 20,6 m) · Loxam 4947 (articulée 20 m) · Acces articulée hybr. 20 m",
+  "TC04u|Moins de 500 kg|Moins de 10 m": "✓ Camion grue MCA (autre option : PPM Le Bihan)",
+  "TC04u|Moins de 500 kg|10 à 15 m": "✓ Camion grue MCA (autre option : PPM Le Bihan)",
+  "TC04u|Moins de 500 kg|15 à 26 m": "✓ Camion grue MCA (autre option : PPM Le Bihan)",
+  "TC04u|Moins de 500 kg|26 à 29 m": "✗ Hors portée du camion MCA → grue mobile 70 t ou grue à tour Le Bihan",
+  "TC04u|Moins de 500 kg|Plus de 29 m": "✗ Hors portée du camion MCA → grue mobile 70 t ou grue à tour Le Bihan",
+  "TC04u|500 kg à 2 t|Moins de 10 m": "✓ Camion grue MCA (autre option : PPM Le Bihan)",
+  "TC04u|500 kg à 2 t|10 à 15 m": "✓ Camion grue MCA (autre option : PPM Le Bihan)",
+  "TC04u|500 kg à 2 t|15 à 26 m": "⚠ Camion grue MCA limite → plus sûr : grue mobile 70 t ou grue à tour Le Bihan",
+  "TC04u|500 kg à 2 t|26 à 29 m": "✗ Hors portée du camion MCA → grue mobile 70 t ou grue à tour Le Bihan",
+  "TC04u|500 kg à 2 t|Plus de 29 m": "✗ Hors portée du camion MCA → grue à tour Le Bihan",
+  "TC04u|2 à 5 t|Moins de 10 m": "⚠ Camion grue MCA limite → plus sûr : grue mobile 70 t ou grue à tour Le Bihan",
+  "TC04u|2 à 5 t|10 à 15 m": "⚠ Camion grue MCA limite → plus sûr : grue mobile 70 t ou grue à tour Le Bihan",
+  "TC04u|2 à 5 t|15 à 26 m": "✗ Trop lourd pour le camion MCA → grue mobile 70 t (limite) ou grue à tour Le Bihan (limite)",
+  "TC04u|2 à 5 t|26 à 29 m": "✗ Hors portée du camion MCA → grue mobile 70 t (limite) ou grue à tour Le Bihan (limite)",
+  "TC04u|2 à 5 t|Plus de 29 m": "✗ Hors portée du camion MCA → grue à tour Le Bihan (limite)",
+  "TC04u|Plus de 5 t|Moins de 10 m": "✗ Trop lourd pour le camion MCA → grue mobile 70 t ou grue à tour Le Bihan — poids à préciser",
+  "TC04u|Plus de 5 t|10 à 15 m": "✗ Trop lourd pour le camion MCA → grue mobile 70 t ou grue à tour Le Bihan — poids à préciser",
+  "TC04u|Plus de 5 t|15 à 26 m": "✗ Trop lourd pour le camion MCA → grue à tour Le Bihan (limite) — poids à préciser",
+  "TC04u|Plus de 5 t|26 à 29 m": "✗ Hors portée du camion MCA → grue à tour Le Bihan (limite) — poids à préciser",
+  "TC04u|Plus de 5 t|Plus de 29 m": "✗ Hors portée du camion MCA → étude de levage avec Le Bihan — poids à préciser",
+  "TC04u|Je ne sais pas|Moins de 10 m": "? Poids à demander au BE",
+  "TC04u|Je ne sais pas|10 à 15 m": "? Poids à demander au BE",
+  "TC04u|Je ne sais pas|15 à 26 m": "? Poids à demander au BE",
+  "TC04u|Je ne sais pas|26 à 29 m": "? Poids à demander au BE",
+  "TC04u|Je ne sais pas|Plus de 29 m": "? Poids à demander au BE",
+  "TC03u|Oui|Moins de 6 m": "Porteur MCA (plateau 6,2 m)",
+  "TC03u|Oui|6 à 8 m": "Semi MCA (plateau 8,3 m)",
+  "TC03u|Oui|8 à 13 m": "Semi Le Bihan (jusqu'à 13,4 m)",
+  "TC03u|Oui|Plus de 13 m": "Convoi exceptionnel à étudier",
+  "TC03u|Oui|Je ne sais pas": "Voir le plan de chargement du BE",
+  "TC03u|Non|Moins de 6 m": "Porteur MCA (plateau 6,2 m)",
+  "TC03u|Non|6 à 8 m": "Porteur Le Bihan 6x2 si pièces de 7 m maximum ; sinon prévenir le BE",
+  "TC03u|Non|8 à 13 m": "Trop long pour l'accès : revoir le découpage des pièces avec le BE ou livrer en plusieurs fois",
+  "TC03u|Non|Plus de 13 m": "Trop long pour l'accès : revoir le découpage des pièces avec le BE ou livrer en plusieurs fois",
+  "TC03u|Non|Je ne sais pas": "Voir le plan de chargement du BE",
+  "TC03u|Je ne sais pas|Moins de 6 m": "Choix du camion après la visite avec le chauffeur",
+  "TC03u|Je ne sais pas|6 à 8 m": "Choix du camion après la visite avec le chauffeur",
+  "TC03u|Je ne sais pas|8 à 13 m": "Choix du camion après la visite avec le chauffeur",
+  "TC03u|Je ne sais pas|Plus de 13 m": "Choix du camion après la visite avec le chauffeur",
+  "TC03u|Je ne sais pas|Je ne sais pas": "Choix du camion après la visite avec le chauffeur"
+ },
+ "levage": {
+  "mobiles": [
+   {
+    "name": "Camion grue MCA (HIAB, 26 m)",
+    "note": "HIAB XS 544 E-6 + fléchette — abaque photographié sur le camion, 27/11/2026",
+    "r": [
+     4.0,
+     6.0,
+     8.0,
+     10.0,
+     11.0,
+     13.0,
+     15.0,
+     20.0,
+     25.0,
+     26.0
+    ],
+    "c": [
+     10.7,
+     7.8,
+     5.8,
+     4.55,
+     3.75,
+     3.1,
+     2.68,
+     1.36,
+     1.0,
+     0.84
+    ]
+   },
+   {
+    "name": "PPM Le Bihan (Palfinger PK 580, 31,5 m)",
+    "note": "Palfinger PK 580 TEC G + jib PJ090C, 6x4 — abaque photo 02/12/2026 ; au-delà de 21 m : avec jib",
+    "r": [
+     4.0,
+     6.0,
+     8.0,
+     10.0,
+     12.0,
+     15.0,
+     17.0,
+     19.0,
+     21.0,
+     24.0,
+     26.0,
+     28.0,
+     30.0,
+     31.5
+    ],
+    "c": [
+     10.57,
+     7.37,
+     5.36,
+     4.12,
+     3.22,
+     2.63,
+     2.18,
+     1.89,
+     1.68,
+     0.77,
+     0.7,
+     0.64,
+     0.59,
+     0.55
+    ]
+   },
+   {
+    "name": "Grue mobile 70 t Le Bihan",
+    "note": "Liebherr LTM 1070-4.2 — fiche Liebherr, flèche télescopique, lest 14,5 t, 360°",
+    "r": [
+     5.0,
+     8.0,
+     10.0,
+     12.0,
+     20.0,
+     30.0,
+     40.0,
+     48.0
+    ],
+    "c": [
+     39.3,
+     23.6,
+     18.2,
+     13.9,
+     6.4,
+     3.1,
+     1.2,
+     0.7
+    ]
+   }
+  ],
+  "tours": [
+   {
+    "model": "MDT 178",
+    "fleche": 60.0,
+    "max": 8.0,
+    "bout": 1.5
+   },
+   {
+    "model": "MD 175 A",
+    "fleche": 60.0,
+    "max": 8.0,
+    "bout": 1.4
+   },
+   {
+    "model": "MD 238 A J10",
+    "fleche": 67.5,
+    "max": 10.0,
+    "bout": 2.2
+   },
+   {
+    "model": "MDT 222 J12",
+    "fleche": 65.0,
+    "max": 12.0,
+    "bout": 2.4
+   },
+   {
+    "model": "MDT 302 L16",
+    "fleche": 75.0,
+    "max": 16.0,
+    "bout": 2.1
+   }
+  ],
+  "tours_title": "Grues à tour Potain de Le Bihan (la plus petite qui convient est proposée)",
+  "notes": [
+   "Capacité retenue = valeur au rayon tabulé juste au-dessus de la distance (côté sécurité). Grue à tour : estimation prudente charge en bout × flèche / distance, plafonnée à la charge max ; à confirmer sur le panneau de charge du loueur.",
+   "Autres camions grues Le Bihan (abaques à demander) : Palfinger 53 t·m (28 m), Palfinger 35 t·m (22 m), Fassi 45 t·m sur porteur 6x2, grue 7,5 t·m sur porteur 4x2.",
+   "Sources : abaque HIAB XS 544 E-6 (photo camion MCA, 27/11/2026) ; abaque Palfinger PK 580 TEC G / PJ090C (photo, 02/12/2026) ; fiche technique Liebherr LTM 1070-4.2 (liebherr.com, consultées le 01/12/2026) ; grues à tour Potain : fiches constructeur et LECTURA Specs, consultées le 01/12/2026."
+  ],
+  "tower_prefix": "Grue à tour louée"
+ },
+ "reservations": {
+  "title": "RÉSERVATIONS DES AUTRES CORPS D'ÉTAT",
+  "intro": "À remplir avant fabrication : MCA travaille en préfabrication atelier, aucune modification sur chantier sans accord préalable. Statut : choisir dans la liste.",
+  "statuts": [
+   "Reçu",
+   "Manquant",
+   "Relancé",
+   "Sans objet"
+  ],
+  "items": [
+   {
+    "lot": "Couverture",
+    "el": "Descente de charge et épaisseur des complexes"
+   },
+   {
+    "lot": "Couverture",
+    "el": "Positions et diamètres des sorties EP en murs"
+   },
+   {
+    "lot": "Couverture",
+    "el": "Détails du complexe de couverture et réservation si support"
+   },
+   {
+    "lot": "Menuiseries extérieures",
+    "el": "Dimensionnement des chevêtres souhaités en murs ossature bois"
+   },
+   {
+    "lot": "Menuiseries extérieures",
+    "el": "Repérage en plans des ouvrages"
+   },
+   {
+    "lot": "Menuiseries extérieures",
+    "el": "Fichiers DWG des profils (intégration aux plans de détails)"
+   },
+   {
+    "lot": "Serrurerie",
+    "el": "Dimensionnement des chevêtres souhaités en plancher"
+   },
+   {
+    "lot": "Serrurerie",
+    "el": "Repérage en plans des ouvrages"
+   },
+   {
+    "lot": "Serrurerie",
+    "el": "Fichiers DWG des profils (intégration aux plans de détails)"
+   },
+   {
+    "lot": "Cloisons / plafonds",
+    "el": "Repérage des plafonds avec poids, altimétries et encombrement en hauteur"
+   },
+   {
+    "lot": "Revêtements de sols",
+    "el": "Réservations de sol"
+   },
+   {
+    "lot": "Plomberie, chauffage, ventilation",
+    "el": "Dimensions et implantations des pénétrations en murs et toitures"
+   },
+   {
+    "lot": "Plomberie, chauffage, ventilation",
+    "el": "Dimensions, implantations et poids des conduits et ouvrages suspendus aux charpentes"
+   },
+   {
+    "lot": "Électricité",
+    "el": "Dimensions et implantations des pénétrations en murs et toitures"
+   }
+  ],
+  "source": "Source : modèle de courrier MCA « 000_NOM-DEMANDE DE RESERVATION » (liste non exhaustive : ajouter les demandes propres au chantier)."
+ }
+}

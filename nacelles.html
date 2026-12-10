@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quelle nacelle MCA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="nav.css?v=5">
+<style>
+/* VOICE: chantier, direct ; IDEA: la coupe du bâtiment avec la nacelle qui vient chercher le point de travail
+   PICTURE: vue de profil à l'échelle, quadrillage en mètres, mur + débord de toit, la nacelle dessinée en pose de travail
+   COLOUR: bleu nuit MCA #1f3864, orange nacelle #f29a1f, vert OK, rouge hors portée ; Barlow Condensed + Barlow */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0f1620);--card:light-dark(#fff,#18222e);--ink:light-dark(#14202e,#e8edf3);--mute:light-dark(#5b6878,#9aa8b8);--line:light-dark(#d9dee5,#2a3644);--grid:light-dark(#e6e9ee,#223040);--band:#1f3864;--mach:#d06a26;--mach2:#a9521c;--steel:light-dark(#3b4a5c,#9fb0c4);--wall:light-dark(#c9b79c,#6e5f4b);--roof:light-dark(#8c5a3c,#a8714f);--red:#e0352b;--ok:#2e9a5b;--warn:#c98a00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.top{background:var(--band);color:#fff;padding:clamp(22px,3.5vw,40px) max(5vw,16px) 24px}
+.top h1{font-size:clamp(30px,5vw,46px)}
+.top p{margin:6px 0 0;color:#c9d6ea;max-width:70ch}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px 26px;margin-top:20px;max-width:1240px}
+.ctl label{display:block;font-weight:600;font-size:14px;color:#c9d6ea;margin-bottom:4px}
+.val{font-family:"Barlow Condensed",sans-serif;font-size:32px;font-weight:700;color:#fff}
+.val small{font-size:17px;color:#c9d6ea;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--mach);height:28px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:600 15px Barlow,sans-serif;min-height:42px;padding:7px 12px;border-radius:8px;border:1px solid #4d6796;background:transparent;color:#fff;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--mach);border-color:var(--mach);color:#1b1206}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+.hint{font-size:13px;color:#aebfd8;margin-top:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(5vw,16px) 8px}
+.scene{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 6px}
+.scene svg{display:block;width:100%;height:auto}
+.shead{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;justify-content:space-between;margin-bottom:4px}
+.shead h2{font-size:clamp(24px,3.2vw,32px)}
+.shead .meta{color:var(--mute);font-size:15px}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:600;font-size:14px}
+.b-ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.b-no{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.b-est{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.sum{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:baseline;padding:18px 0 8px}
+.sum h2{font-size:clamp(24px,3.2vw,32px)}
+.sum span{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px;padding-bottom:28px}
+.nc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left;font:inherit;color:inherit;display:grid;grid-template-columns:96px 1fr;gap:4px 12px;align-items:center}
+.nc:hover{border-color:var(--mach)}
+.nc[aria-pressed=true]{outline:3px solid var(--mach);outline-offset:-1px}
+.nc.off{opacity:.45}
+.nc svg{width:96px;height:78px}
+.nc b{display:block;font-size:16px;line-height:1.2}
+.nc .s{color:var(--mute);font-size:13.5px;line-height:1.35}
+.nc .k{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:19px}
+.nc .k em{font-style:normal;color:var(--mute);font-weight:600;font-size:14px}
+.det{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 18px;margin:8px 0 10px;font-size:15px}
+.det div>span{display:block;color:var(--mute);font-size:13px}
+.gg{display:flex;align-items:center;gap:8px;margin-top:3px}.gb{position:relative;flex:1;max-width:120px;height:8px;border-radius:4px;background:var(--grid);overflow:visible}.gb>span{position:absolute;left:0;top:0;bottom:0;border-radius:4px}.gb>i{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red)}
+.gt{font:600 13px Barlow,sans-serif;color:var(--mute);white-space:nowrap}.gg.big .gb{max-width:none;height:12px;border-radius:6px}.gg.big .gt{font-size:16px;color:var(--ink)}
+.et{display:inline-block;padding:1px 8px;border-radius:999px;font:600 12.5px Barlow,sans-serif;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.det div b{font-family:"Barlow Condensed",sans-serif;font-size:21px}
+.more summary{cursor:pointer;font:700 20px 'Barlow Condensed',sans-serif;padding:6px 0 12px;color:var(--mute)}
+.note{color:var(--mute);font-size:13.5px;max-width:100ch;padding:0 0 30px}
+.lg{display:flex;flex-wrap:wrap;gap:14px;font-size:13.5px;color:var(--mute);margin:2px 0 6px}
+.views{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:start}
+.views h3{font-size:18px;color:var(--mute);margin:2px 0 4px}
+.views .cap{font-size:13px;color:var(--mute);margin:4px 0 0}
+@media(max-width:760px){.views{grid-template-columns:1fr}.views .tv{max-width:300px;margin:0 auto;width:100%}}
+.lg i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chantier MCA">
+<meta name="theme-color" content="#1e4632">
+</head>
+<body>
+<nav class="mcanav" aria-label="Pages"><a class="mcalogo" href="index.html" aria-label="MCA Scop, accueil de la grille"><img src="logo.svg" alt="MCA Scop" width="110" height="38"></a><div class="mcalinks"><a href="index.html">Grille</a><a href="reservations.html">Réservations</a><a href="camions.html">Camions</a><a href="levage.html">Levage</a><a href="nacelles.html" aria-current="page">Nacelles</a><a href="pic.html">PIC</a></div></nav>
+<header class="top">
+  <a class="mcaback" href="index.html">← Retour à la grille</a>
+  <h1>Quelle nacelle pour mon chantier ?</h1>
+  <p>Règle la hauteur de travail et le déport nécessaires : la page dessine la nacelle à l'échelle en train d'atteindre le point de travail, et classe toutes les nacelles des loueurs de la plus petite à la plus grande.</p>
+  <div class="ctl">
+    <div><label for="h">Hauteur de travail nécessaire</label><div class="val"><span id="hv">9</span> <small>m</small></div><input id="h" type="range" min="3" max="58" step="0.5" value="9"><div class="hint">Égout ou faîtage + 1 m environ</div></div>
+    <div><label for="d">Déport horizontal nécessaire</label><div class="val"><span id="dv">0</span> <small>m</small></div><input id="d" type="range" min="0" max="26" step="0.5" value="0"><div class="hint">Distance entre la roue de la nacelle (ou le patin de stabilisateur pour une araignée) et le point de travail, nacelle garée le long de la façade. Ciseaux : depuis le bout du plancher</div></div>
+    <div><label>Sol</label><div class="seg" id="sol"><button data-v="tous" aria-pressed="true">Tous</button><button data-v="dur" aria-pressed="false">Dur / dalle</button><button data-v="tt" aria-pressed="false">Terrain naturel</button></div></div>
+    <div><label for="p">Charge au sol admissible</label><div class="val"><span id="pv">Pas de limite</span></div><input id="p" type="range" min="0" max="2" step="0.05" value="0"><div class="hint">Dalle, plancher, terrain : poids ÷ encombrement (L × l). 0 = pas de limite</div></div>
+    <div><label>Énergie</label><div class="seg" id="en"><button data-v="tous" aria-pressed="true">Toutes</button><button data-v="Électrique" aria-pressed="false">Électrique</button><button data-v="Diesel" aria-pressed="false">Diesel</button><button data-v="Hybride" aria-pressed="false">Hybride</button></div></div>
+    <div><label>Loueur</label><div class="seg" id="lou"><button data-v="tous" aria-pressed="true">Tous</button><button data-v="Kiloutou" aria-pressed="false">Kiloutou</button><button data-v="Loxam" aria-pressed="false">Loxam</button><button data-v="Acces Industrie" aria-pressed="false">Acces</button></div></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="scene" aria-live="polite">
+    <div class="shead"><h2 id="sname">—</h2><div class="meta" id="smeta"></div></div>
+    <div class="lg"><span><i style="background:color-mix(in srgb,var(--mach) 12%,transparent);border:1px solid var(--mach)"></i>Zone atteignable (approchée)</span><span><i style="border-radius:50%;border:3px solid var(--ok);width:12px;height:12px"></i>Point de travail</span></div>
+    <div class="views">
+      <div><h3>Vue de profil</h3><svg id="sc" viewBox="0 0 1000 520" role="img" aria-label="Vue de profil de la nacelle et du point de travail"></svg></div>
+      <div class="tv"><h3 id="tph">Vue de dessus</h3><svg id="tp" viewBox="0 0 520 520" role="img" aria-label="Vue de dessus : zone atteignable tout autour de la nacelle"></svg><p class="cap" id="tcap"></p></div>
+    </div>
+    <div class="det" id="det"></div>
+  </section>
+
+  <div class="sum"><h2 id="cnt"></h2><span id="cnt2"></span></div>
+  <div class="grid" id="list"></div>
+  <details class="more"><summary id="restn">Ne conviennent pas</summary><div class="grid" id="rest"></div></details>
+
+  <p class="note">Valeurs relevées le 8 décembre 2026 sur les fiches techniques en ligne de Kiloutou, Loxam et Acces Industrie (lien « Source » sur chaque nacelle), qui ont des agences dans le Finistère (Kiloutou Quimper et Guipavas, Loxam Brest, Quimper et Morlaix, Acces Industrie Quimper). Les loueurs ne publient pas le parc de chaque agence : demander la disponibilité à l'agence. Un même code Kiloutou ou Loxam peut correspondre à plusieurs modèles : on garde le plus lourd (charge au sol prudente). Badge « estimation » : valeur complétée avec un modèle équivalent. Les nacelles montées sur camion ne sont pas listées. Déport : les fiches des loueurs le donnent depuis l'axe de rotation de la tourelle ou du mât. Ici on le compte depuis la roue, nacelle garée le long de la façade : la page retire la demi-largeur de la machine (pour une araignée, la distance jusqu'au patin de stabilisateur, estimée à 60 % de la longueur quand la fiche ne la donne pas). Pour les ciseaux, l'extension part du bout du plancher. La zone atteignable est une approximation prudente du diagramme de travail : vérifier le diagramme du loueur avant de réserver. Charge au sol = poids ÷ encombrement au sol (L × l), en t/m² : c'est une moyenne sur l'emprise de la machine, pas la pression sous une roue ou un stabilisateur (bien plus forte). « ~ » = poids estimé. Non repris ici : chariots télescopiques (Kiloutou BUG…, Acces « Télescopique » et « Rotatif »), échafaudages, lève-matériaux et grues araignées, qui ne sont pas des nacelles.</p>
+</main>
+
+<script>
+// Relevé du 08/12/2026 : catalogues Kiloutou, Loxam et Acces Industrie (agences du Finistère : Kiloutou Quimper / Guipavas, Loxam Brest / Quimper / Morlaix, Acces Industrie Quimper)
+// [loueur, réf, type (C ciseaux, M mât vertical, A articulée, T télescopique, R araignée), énergie, sol (dur | tt), hauteur de travail, déport, longueur, largeur, poids kg, modèle, source, estimation, lien fiche]
+const N=[
+ ["Kiloutou", "ELE360", "M", "Manuel", "dur", 3.5, 0, 0.98, 0.7, 180, "POWER TOWER PICOLIFT", "Fiche Kiloutou ELE360 (POWER TOWER PICOLIFT)", false, "https://www.kiloutou.fr/location/nacelle-mat-vertical-manuelle-ele360/"],
+ ["Kiloutou", "ELE420", "M", "Manuel", "dur", 4.2, 0, 1.28, 0.95, 330, "POWER TOWERS ECOLIFT", "Fiche Kiloutou ELE420 (POWER TOWERS ECOLIFT)", false, "https://www.kiloutou.fr/location/nacelle-mat-vertical-manuelle-ele420/"],
+ ["Kiloutou", "ELE450", "M", "Électrique", "dur", 4.5, 0, 1.2, 0.75, 480, "TOWER POWER NANO SP", "Fiche Kiloutou ELE450 (TOWER POWER NANO SP)", false, "https://www.kiloutou.fr/location/nacelle-mat-vertical-electrique-automotrice-ele450/"],
+ ["Kiloutou", "ELE490", "M", "Électrique", "dur", 4.9, 0, 1.2, 0.74, 510, "LocationNacelle à mât vertical électrique automotrice - 4,90 m", "Fiche Kiloutou ELE490 (LocationNacelle à mât vertical électrique automotrice - 4,90 m)", false, "https://www.kiloutou.fr/location/nacelle-mat-vertical-electrique-automotrice-ele490/"],
+ ["Kiloutou", "ELE600", "M", "Électrique", "dur", 6.0, 0, 1.5, 0.78, 850, "GROVE JUNIOR 6", "Fiche Kiloutou ELE600 (GROVE JUNIOR 6)", false, "https://www.kiloutou.fr/location/nacelle-mat-vertical-electrique-automotrice-ele600/"],
+ ["Kiloutou", "ELE80L", "M", "Électrique", "dur", 7.95, 0, 1.65, 0.78, 1150, "JLG TOUCAN JUNIOR8B", "Fiche Kiloutou ELE80L (JLG TOUCAN JUNIOR8B)", false, "https://www.kiloutou.fr/location/nacelle-mat-vertical-electrique-automotrice-ele80l/"],
+ ["Kiloutou", "ELE800", "M", "Électrique", "dur", 8.15, 2.39, 2.09, 0.99, 2120, "GROVE TOUCAN 800", "Fiche Kiloutou ELE800 (GROVE TOUCAN 800)", false, "https://www.kiloutou.fr/location/nacelle-mat-vertical-electrique-automotrice-ele800/"],
+ ["Kiloutou", "ELE100", "M", "Électrique", "dur", 9.9, 3.15, 2.82, 0.99, 2650, "LocationNacelle à mât vertical électrique automotrice - 9,90 m", "Fiche Kiloutou ELE100 (LocationNacelle à mât vertical électrique automotrice - 9,90 m)", false, "https://www.kiloutou.fr/location/nacelle-mat-vertical-electrique-automotrice-ele100/"],
+ ["Kiloutou", "ELESKY", "M", "Électrique", "dur", 11.0, 0, 1.2, 0.74, 352, "GENIE AWP30SAC - AWP05-49999", "Fiche Kiloutou ELESKY (GENIE AWP30SAC - AWP05-49999)", false, "https://www.kiloutou.fr/location/nacelle-mat-vertical-electrique-non-automotrice-elesky/"],
+ ["Kiloutou", "ELE120", "M", "Électrique", "dur", 11.83, 5.1, 3.65, 1.2, 4300, "T12E", "Fiche Kiloutou ELE120 (T12E)", false, "https://www.kiloutou.fr/location/nacelle-mat-vertical-electrique-automotrice-ele120/"],
+ ["Kiloutou", "ELE126", "M", "Électrique", "dur", 12.65, 6.05, 3.65, 1.2, 4900, "T12E PLUS", "Fiche Kiloutou ELE126 (T12E PLUS)", false, "https://www.kiloutou.fr/location/nacelle-mat-vertical-electrique-automotrice-ele126/"],
+ ["Kiloutou", "SCI455", "C", "Électrique", "dur", 4.55, 0, 1.21, 0.7, 370, "YOUNGMAN BOSS X3", "Fiche Kiloutou SCI455 (YOUNGMAN BOSS X3)", false, "https://www.kiloutou.fr/location/nacelle-ciseaux-electrique-sols-stabilises-non-automotrice-sci455/"],
+ ["Kiloutou", "SCI50M", "C", "Électrique", "dur", 4.95, 0, 1.28, 0.77, 390, "AXOLIFT P300 VTC164677", "Fiche Kiloutou SCI50M (AXOLIFT P300 VTC164677)", false, "https://www.kiloutou.fr/location/nacelle-ciseaux-electrique-sols-stabilises-non-automotrice-sci50m/"],
+ ["Kiloutou", "SCI590", "C", "Électrique", "dur", 5.9, 0, 1.41, 0.78, 880, "LocationNacelle ciseaux électrique sols stabilisés - 5,90 m - 2 personnes", "Fiche Kiloutou SCI590 (LocationNacelle ciseaux électrique sols stabilisés - 5,90 m - 2 personnes)", false, "https://www.kiloutou.fr/location/nacelle-ciseaux-electrique-sols-stabilises-sci590/"],
+ ["Kiloutou", "SCI680", "C", "Électrique", "dur", 6.57, 0.91, 1.83, 0.81, 1260, "GENIE GS 1532", "Fiche Kiloutou SCI680 (GENIE GS 1532)", false, "https://www.kiloutou.fr/location/nacelle-ciseaux-electrique-sols-stabilises-sci680/"],
+ ["Kiloutou", "SCI760", "C", "Électrique", "dur", 7.8, 0.86, 1.9, 0.79, 1590, "1930ES", "Fiche Kiloutou SCI760 (1930ES)", false, "https://www.kiloutou.fr/location/nacelle-ciseaux-electrique-sols-stabilises-sci760/"],
+ ["Kiloutou", "SCI79C", "C", "Hybride", "tt", 7.87, 0.85, 2.11, 1.3, 2450, "BIBI 870 BL EVO", "Fiche Kiloutou SCI79C (BIBI 870 BL EVO)", false, "https://www.kiloutou.fr/location/nacelle-ciseaux-bi-energie-chenilles-sci79c/"],
+ ["Kiloutou", "SCI82L", "C", "Électrique", "dur", 8.1, 0.91, 2.41, 1.17, 1970, "GENIE GS 20 - 46", "Fiche Kiloutou SCI82L (GENIE GS 20 - 46)", false, "https://www.kiloutou.fr/location/nacelle-ciseaux-electrique-sols-stabilises-sci82l/"],
+ ["Kiloutou", "SCI830", "C", "Électrique", "dur", 8.2, 0.92, 2.49, 0.81, 1650, "HAULOTTE COMPAC 8", "Fiche Kiloutou SCI830 (HAULOTTE COMPAC 8)", false, "https://www.kiloutou.fr/location/nacelle-ciseaux-electrique-sols-stabilises-sci830/"],
+ ["Kiloutou", "SCI10S", "C", "Électrique", "dur", 9.8, 0.91, 2.41, 1.17, 2450, "HAULOTTE COMPCT10", "Fiche Kiloutou SCI10S (HAULOTTE COMPCT10)", false, "https://www.kiloutou.fr/location/nacelle-ciseaux-electrique-sols-stabilises-sci10s/"],
+ ["Kiloutou", "SCI10N", "C", "Électrique", "dur", 10.0, 0.92, 2.49, 0.81, 2190, "SJ3226", "Fiche Kiloutou SCI10N (SJ3226)", false, "https://www.kiloutou.fr/location/nacelle-ciseaux-electrique-sols-stabilises-sci10n/"],
+ ["Kiloutou", "SCI10D", "C", "Diesel", "tt", 10.28, 1.2, 3.17, 1.78, 3520, "GENIE GS2669RT", "Fiche Kiloutou SCI10D (GENIE GS2669RT)", false, "https://www.kiloutou.fr/location/nacelle-ciseaux-thermique-tout-terrain-sci10d/"],
+ ["Kiloutou", "SCI12S", "C", "Électrique", "dur", 11.75, 0.91, 2.41, 1.17, 2850, "GENIE GS3246", "Fiche Kiloutou SCI12S (GENIE GS3246)", false, "https://www.kiloutou.fr/location/nacelle-ciseaux-electrique-sols-stabilises-sci12s/"],
+ ["Kiloutou", "SCI12P", "C", "Diesel", "tt", 11.94, 1.3, 3.94, 2.13, 6430, "GENIE GS3384 RT", "Fiche Kiloutou SCI12P (GENIE GS3384 RT)", false, "https://www.kiloutou.fr/location/nacelle-ciseaux-thermique-tout-terrain-sci12p/"],
+ ["Kiloutou", "SCV12P", "C", "Diesel", "tt", 11.94, 1.37, 4.88, 2.13, 6360, "GS3384STV", "Fiche Kiloutou SCV12P (GS3384STV)", false, "https://www.kiloutou.fr/location/nacelle-ciseaux-thermique-tout-terrain-stage-v-scv12p/"],
+ ["Kiloutou", "SCI12D", "C", "Diesel", "tt", 12.06, 1.2, 3.17, 1.78, 4080, "HAULOTTE COMP12DX DE N 107550 A 112692", "Fiche Kiloutou SCI12D (HAULOTTE COMP12DX DE N 107550 A 112692)", false, "https://www.kiloutou.fr/location/nacelle-ciseaux-thermique-tout-terrain-sci12d/"],
+ ["Kiloutou", "SCI14S", "C", "Électrique", "dur", 13.7, 0.91, 2.48, 1.19, 3260, "GS 4047", "Fiche Kiloutou SCI14S (GS 4047)", false, "https://www.kiloutou.fr/location/nacelle-ciseaux-electrique-sols-stabilises-sci14s/"],
+ ["Kiloutou", "SCI14E", "C", "Électrique", "dur", 14.19, 0.91, 3.07, 1.75, 5300, "JLG 4069LE", "Fiche Kiloutou SCI14E (JLG 4069LE)", false, "https://www.kiloutou.fr/location/nacelle-ciseaux-electrique-sols-stabilises-plateau-large-sci14e/"],
+ ["Kiloutou", "SCI15E", "C", "Électrique", "tt", 15.0, 0.98, 4.4, 2.3, 7510, "HS15E", "Fiche Kiloutou SCI15E (HS15E)", false, "https://www.kiloutou.fr/location/nacelle-ciseaux-electrique-tout-terrain-sci15e/"],
+ ["Kiloutou", "SCI15D", "C", "Diesel", "tt", 15.0, 1.0, 4.18, 2.25, 7240, "GENIE GS4390RT", "Fiche Kiloutou SCI15D (GENIE GS4390RT)", false, "https://www.kiloutou.fr/location/nacelle-ciseaux-thermique-tout-terrain-sci15d/"],
+ ["Kiloutou", "SCV15D", "C", "Diesel", "tt", 15.11, 1.22, 4.88, 2.29, 7140, "GS4390STV", "Fiche Kiloutou SCV15D (GS4390STV)", true, "https://www.kiloutou.fr/location/nacelle-ciseaux-thermique-tout-terrain-scv15d/"],
+ ["Kiloutou", "SCI16S", "C", "Électrique", "dur", 16.02, 1.22, 3.14, 1.4, 3700, "GS4655", "Fiche Kiloutou SCI16S (GS4655)", false, "https://www.kiloutou.fr/location/nacelle-ciseaux-electrique-sols-stabilises-sci16s/"],
+ ["Kiloutou", "SCI18D", "C", "Diesel", "dur", 17.95, 1.37, 4.88, 2.29, 7840, "GENIE GS5390RT", "Fiche Kiloutou SCI18D (GENIE GS5390RT)", false, "https://www.kiloutou.fr/location/nacelle-ciseaux-thermique-tout-terrain-sci18d/"],
+ ["Kiloutou", "SCI18E", "C", "Électrique", "tt", 18.0, 0.98, 4.4, 2.3, 8050, "HS18E", "Fiche Kiloutou SCI18E (HS18E)", false, "https://www.kiloutou.fr/location/nacelle-ciseaux-electrique-tout-terrain-sci18e/"],
+ ["Kiloutou", "SCV18D", "C", "Diesel", "tt", 18.0, 1.52, 4.88, 2.34, 7515, "GS5390RT STV", "Fiche Kiloutou SCV18D (GS5390RT STV)", false, "https://www.kiloutou.fr/location/nacelle-ciseaux-thermique-tout-terrain-scv18d/"],
+ ["Kiloutou", "SCI22P", "C", "Diesel", "tt", 21.51, 1.33, 4.57, 2.44, 10000, "SJ9664RT STV", "Fiche Kiloutou SCI22P (SJ9664RT STV)", false, "https://www.kiloutou.fr/location/nacelle-ciseaux-thermique-tout-terrain-sci22p/"],
+ ["Kiloutou", "ELE12P", "A", "Électrique", "dur", 11.95, 7.0, 5.48, 1.2, 6600, "MANITOU 120AETJ", "Fiche Kiloutou ELE12P (MANITOU 120AETJ)", false, "https://www.kiloutou.fr/location/nacelle-articulee-electrique-industrielle-ele12p/"],
+ ["Kiloutou", "ELE12B", "A", "Hybride", "dur", 12.0, 5.9, 4.1, 1.5, 3400, "NIFTYLIFT HR12NDE", "Fiche Kiloutou ELE12B (NIFTYLIFT HR12NDE)", false, "https://www.kiloutou.fr/location/nacelle-articulee-bi-energie-ele12b/"],
+ ["Kiloutou", "ELE12E", "A", "Électrique", "dur", 12.0, 5.57, 4.17, 1.5, 3660, "AIRO SG1000NEW", "Fiche Kiloutou ELE12E (AIRO SG1000NEW)", false, "https://www.kiloutou.fr/location/nacelle-articulee-electrique-industrielle-ele12e/"],
+ ["Kiloutou", "ELE12D", "A", "Diesel", "tt", 12.4, 6.6, 5.64, 1.8, 5640, "MANGO 12", "Fiche Kiloutou ELE12D (MANGO 12)", false, "https://www.kiloutou.fr/location/nacelle-articulee-thermique-tout-terrain-ele12d/"],
+ ["Kiloutou", "ELE15P", "A", "Électrique", "dur", 15.0, 7.6, 6.05, 1.5, 6700, "MANITOU 150AETJC", "Fiche Kiloutou ELE15P (MANITOU 150AETJC)", false, "https://www.kiloutou.fr/location/nacelle-articulee-electrique-industrielle-ele15p/"],
+ ["Kiloutou", "ELE16E", "A", "Électrique", "tt", 15.72, 7.62, 6.58, 2.26, 6495, "EC450AJ", "Fiche Kiloutou ELE16E (EC450AJ)", false, "https://www.kiloutou.fr/location/nacelle-articulee-electrique-tout-terrain-ele16e/"],
+ ["Kiloutou", "ELE16D", "A", "Diesel", "tt", 15.72, 7.62, 6.58, 2.35, 6490, "GENIE Z45-25RT", "Fiche Kiloutou ELE16D (GENIE Z45-25RT)", false, "https://www.kiloutou.fr/location/nacelle-articulee-thermique-tout-terrain-ele16d/"],
+ ["Kiloutou", "ELE16H", "A", "Hybride", "tt", 15.92, 6.94, 6.11, 2.29, 6570, "Z45FE STV", "Fiche Kiloutou ELE16H (Z45FE STV)", false, "https://www.kiloutou.fr/location/nacelle-articulee-hybride-tout-terrain-ele16h/"],
+ ["Kiloutou", "ELE16S", "A", "Diesel", "tt", 16.01, 8.3, 6.53, 2.3, 6160, "HAULOTTE HA16PX", "Fiche Kiloutou ELE16S (HAULOTTE HA16PX)", false, "https://www.kiloutou.fr/location/nacelle-articulee-thermique-tout-terrain-ele16s/"],
+ ["Kiloutou", "ELE17P", "A", "Électrique", "dur", 16.9, 9.4, 6.94, 1.75, 6910, "MANITOU 170AETJL", "Fiche Kiloutou ELE17P (MANITOU 170AETJL)", false, "https://www.kiloutou.fr/location/nacelle-articulee-electrique-industrielle-ele17p/"],
+ ["Kiloutou", "ELE17B", "A", "Hybride", "dur", 17.0, 9.43, 6.97, 1.9, 7400, "MANITOU 170AETJL BI ENERGY", "Fiche Kiloutou ELE17B (MANITOU 170AETJL BI ENERGY)", false, "https://www.kiloutou.fr/location/nacelle-articulee-bi-energie-ele17b/"],
+ ["Kiloutou", "ELE17H", "A", "Hybride", "tt", 17.2, 9.4, 6.35, 2.0, 5000, "HR17 HYBRID 4X4", "Fiche Kiloutou ELE17H (HR17 HYBRID 4X4)", false, "https://www.kiloutou.fr/location/nacelle-articulee-hybride-tout-terrain-ele17h/"],
+ ["Kiloutou", "ELE18M", "A", "Diesel", "tt", 17.3, 10.6, 7.5, 2.3, 7500, "HAULOTTE HA18SPX", "Fiche Kiloutou ELE18M (HAULOTTE HA18SPX)", false, "https://www.kiloutou.fr/location/nacelle-articulee-thermique-tout-terrain-ele18m/"],
+ ["Kiloutou", "ELE18D", "A", "Diesel", "tt", 17.7, 10.6, 6.98, 2.3, 8000, "MANITOU 180 ATJ", "Fiche Kiloutou ELE18D (MANITOU 180 ATJ)", false, "https://www.kiloutou.fr/location/nacelle-articulee-thermique-tout-terrain-ele18d/"],
+ ["Kiloutou", "ELE18E", "A", "Électrique", "tt", 18.19, 10.33, 7.61, 2.32, 7550, "180ATJE RC S1", "Fiche Kiloutou ELE18E (180ATJE RC S1)", false, "https://www.kiloutou.fr/location/nacelle-articulee-electrique-tout-terrain-ele18e/"],
+ ["Kiloutou", "ELE20E", "A", "Électrique", "tt", 20.0, 11.57, 8.34, 2.32, 7100, "200ATJE S1", "Fiche Kiloutou ELE20E (200ATJE S1)", false, "https://www.kiloutou.fr/location/nacelle-articulee-electrique-tout-terrain-ele20e/"],
+ ["Kiloutou", "ELE20D", "A", "Diesel", "tt", 20.6, 12.2, 6.5, 2.42, 9600, "GENIE Z 60 34", "Fiche Kiloutou ELE20D (GENIE Z 60 34)", false, "https://www.kiloutou.fr/location/nacelle-articulee-thermique-tout-terrain-ele20d/"],
+ ["Kiloutou", "ELE21E", "A", "Électrique", "tt", 20.7, 11.91, 8.54, 2.41, 9780, "HA20LEPRO STV", "Fiche Kiloutou ELE21E (HA20LEPRO STV)", false, "https://www.kiloutou.fr/location/nacelle-articulee-electrique-tout-terrain-ele21e/"],
+ ["Kiloutou", "ELE20H", "A", "Hybride", "tt", 20.8, 13.0, 5.47, 2.27, 6600, "HR21 HYBRID 4X4", "Fiche Kiloutou ELE20H (HR21 HYBRID 4X4)", false, "https://www.kiloutou.fr/location/nacelle-articulee-hybride-tout-terrain-ele20h/"],
+ ["Kiloutou", "ELE26P", "A", "Diesel", "tt", 26.4, 17.5, 9.4, 2.48, 15500, "GENIE Z80-60", "Fiche Kiloutou ELE26P (GENIE Z80-60)", false, "https://www.kiloutou.fr/location/nacelle-articulee-thermique-tout-terrain-ele26p/"],
+ ["Kiloutou", "ELE28P", "A", "Diesel", "tt", 27.91, 17.72, 11.63, 2.49, 16965, "LocationNacelle articulée thermique tout-terrain - 27,91 m - déport max. 17,72 m", "Fiche Kiloutou ELE28P (LocationNacelle articulée thermique tout-terrain - 27,91 m - déport max. 17,72 m)", false, "https://www.kiloutou.fr/location/nacelle-articulee-thermique-tout-terrain-ele28p/"],
+ ["Kiloutou", "ELE32P", "A", "Diesel", "tt", 31.8, 21.6, 8.9, 2.53, 20100, "HAULOTTE HA32PX", "Fiche Kiloutou ELE32P (HAULOTTE HA32PX)", false, "https://www.kiloutou.fr/location/nacelle-articulee-thermique-tout-terrain-ele32p/"],
+ ["Kiloutou", "ELE40P", "A", "Diesel", "tt", 41.5, 20.1, 11.0, 2.53, 21000, "JLG 1250AJP", "Fiche Kiloutou ELE40P (JLG 1250AJP)", false, "https://www.kiloutou.fr/location/nacelle-articulee-thermique-tout-terrain-ele40p/"],
+ ["Kiloutou", "ELE43P", "A", "Diesel", "tt", 43.15, 21.26, 12.93, 2.49, 21000, "GENIE Z135-70", "Fiche Kiloutou ELE43P (GENIE Z135-70)", false, "https://www.kiloutou.fr/location/nacelle-articulee-thermique-tout-terrain-ele43p/"],
+ ["Kiloutou", "TEL16S", "T", "Diesel", "tt", 15.0, 11.0, 9.47, 2.49, 7390, "GENIE S45", "Fiche Kiloutou TEL16S (GENIE S45)", false, "https://www.kiloutou.fr/location/nacelle-telescopique-thermique-tel16s/"],
+ ["Kiloutou", "TEL22S", "T", "Diesel", "tt", 22.0, 18.0, 10.4, 2.47, 13300, "JLG 660SJ", "Fiche Kiloutou TEL22S (JLG 660SJ)", false, "https://www.kiloutou.fr/location/nacelle-telescopique-thermique-tel22s/"],
+ ["Kiloutou", "TEL28D", "T", "Diesel", "tt", 28.21, 22.86, 12.19, 2.49, 17200, "JLG 860SJ", "Fiche Kiloutou TEL28D (JLG 860SJ)", false, "https://www.kiloutou.fr/location/nacelle-telescopique-thermique-tel28d/"],
+ ["Kiloutou", "TEL38D", "T", "Diesel", "tt", 38.73, 23.51, 13.67, 2.49, 18500, "JLG 1200SJP", "Fiche Kiloutou TEL38D (JLG 1200SJP)", false, "https://www.kiloutou.fr/location/nacelle-telescopique-thermique-tel38d/"],
+ ["Kiloutou", "TEL43D", "T", "Diesel", "tt", 43.0, 25.0, 14.89, 2.49, 20400, "LocationNacelle télescopique thermique - 43,40 m - déport max. 25,03 m", "Fiche Kiloutou TEL43D (LocationNacelle télescopique thermique - 43,40 m - déport max. 25,03 m)", false, "https://www.kiloutou.fr/location/nacelle-telescopique-thermique-tel43d/"],
+ ["Kiloutou", "NAC12S", "R", "Hybride", "tt", 12.2, 6.1, 4.45, 1.1, 1400, "NIFTTYLIFT N120TPE", "Fiche Kiloutou NAC12S (NIFTTYLIFT N120TPE)", false, "https://www.kiloutou.fr/location/nacelle-araignee-bi-energie-tout-terrain-tractable-nac12s/"],
+ ["Kiloutou", "NACA14", "R", "Hybride", "tt", 13.9, 6.76, 4.01, 0.78, 1400, "HINOWA LL1472IIIS", "Fiche Kiloutou NACA14 (HINOWA LL1472IIIS)", false, "https://www.kiloutou.fr/location/nacelle-araignee-bi-energie-industrielle-naca14/"],
+ ["Kiloutou", "N14BAT", "R", "Électrique", "tt", 13.9, 6.76, 4.01, 0.78, 1400, "LL14 72 SERIE IIIS LITHIUM", "Fiche Kiloutou N14BAT (LL14 72 SERIE IIIS LITHIUM)", true, "https://www.kiloutou.fr/location/nacelle-araignee-electrique-industrielle-n14bat/"],
+ ["Kiloutou", "NACA17", "R", "Hybride", "tt", 17.06, 7.5, 4.53, 0.8, 2000, "HINOWA LL1775 IIIS", "Fiche Kiloutou NACA17 (HINOWA LL1775 IIIS)", false, "https://www.kiloutou.fr/location/nacelle-araignee-bi-energie-industrielle-naca17/"],
+ ["Kiloutou", "NAC17B", "R", "Hybride", "tt", 17.1, 8.7, 6.25, 1.6, 2100, "NIFTYLIFT 170HPET", "Fiche Kiloutou NAC17B (NIFTYLIFT 170HPET)", false, "https://www.kiloutou.fr/location/nacelle-araignee-bi-energie-tout-terrain-tractable-nac17b/"],
+ ["Kiloutou", "NACA20", "R", "Hybride", "tt", 20.15, 9.7, 5.01, 1.3, 2950, "HINOWA LL20-10 IIIS", "Fiche Kiloutou NACA20 (HINOWA LL20-10 IIIS)", false, "https://www.kiloutou.fr/location/nacelle-araignee-bi-energie-industrielle-naca20/"],
+ ["Kiloutou", "NACA23", "R", "Hybride", "tt", 23.2, 11.13, 6.0, 0.99, 3090, "LIGHT LIFT 23-12-100", "Fiche Kiloutou NACA23 (LIGHT LIFT 23-12-100)", false, "https://www.kiloutou.fr/location/nacelle-araignee-bi-energie-industrielle-naca23/"],
+ ["Kiloutou", "NACA25", "R", "Hybride", "tt", 25.2, 11.65, 5.12, 0.98, 2660, "SMX250K STAGE V", "Fiche Kiloutou NACA25 (SMX250K STAGE V)", false, "https://www.kiloutou.fr/location/nacelle-araignee-bi-energie-industrielle-naca25/"],
+ ["Loxam", "049-0110", "M", "Manuel", "dur", 3.5, 0, 0.98, 0.7, 180, "Mât manuel 3,5 m", "Fiche Loxam 049-0110 (valeurs de la catégorie)", true, "https://www.loxam.fr/p/nacelle-mat-vert-5m-manuel/049-0110-010671"],
+ ["Loxam", "049-0113", "M", "Électrique", "dur", 4.9, 0.5, 1.19, 0.74, 510, "Bravi Leonardo HD", "Fiche Loxam 049-0113 + fiches techniques PDF", false, "https://www.loxam.fr/p/nacelle-mat-vertical-elect-5m/049-0113-010673"],
+ ["Loxam", "049-0005", "M", "Électrique", "dur", 6.75, 0.5, 1.35, 0.8, 1111, "GENIE GR15", "Fiche Loxam 049-0005 + fiches techniques PDF", false, "https://www.loxam.fr/p/nacelle-a-mat-vertical-6m/049-0005-010642"],
+ ["Loxam", "049-0006", "M", "Électrique", "dur", 7.7, 3.3, 2.68, 0.99, 2980, "JLG TOUCAN 861 ou équivalent", "Fiche Loxam 049-0006 + fiches techniques PDF", false, "https://www.loxam.fr/p/nacelle-a-mat-vertical-8m/049-0006-010643"],
+ ["Loxam", "049-0007", "M", "Électrique", "dur", 10.0, 3.0, 2.68, 0.99, 3515, "JLG TOUCAN 1100 ou équivalent", "Fiche Loxam 049-0007 + fiches techniques PDF", false, "https://www.loxam.fr/p/nacelle-a-mat-vertical-10m/049-0007-010644"],
+ ["Loxam", "049-0008", "M", "Électrique", "dur", 10.9, 3.7, 3.85, 1.2, 5200, "JLG TOUCAN 1210", "Fiche Loxam 049-0008 + fiches techniques PDF", false, "https://www.loxam.fr/p/nacelle-a-mat-vertical-12m/049-0008-010645"],
+ ["Loxam", "049-0002", "M", "Électrique", "dur", 11.0, 0, 1.34, 0.74, 366, "HAULOTTE QUICK UP 9 ou équivalent", "Fiche Loxam 049-0002 + fiches techniques PDF", false, "https://www.loxam.fr/p/nacelle-verti-elec-fixe-11m/049-0002-010641"],
+ ["Loxam", "049-0112", "C", "Électrique", "dur", 5.2, 0, 1.39, 0.76, 500, "Iteco Easy Up 5SP", "Fiche Loxam 049-0112 + fiches techniques PDF", false, "https://www.loxam.fr/p/plateforme-auto-elect-5m/049-0112-010672"],
+ ["Loxam", "049-0069", "C", "Électrique", "dur", 6.3, 0, 1.88, 0.76, 1335, "Haulotte Optimum 6", "Fiche Loxam 049-0069 + fiches techniques PDF", false, "https://www.loxam.fr/p/plateforme-autom-elect-6m/049-0069-010663"],
+ ["Loxam", "049-0070", "C", "Électrique", "dur", 8.2, 0, 1.88, 0.76, 1420, "Haulotte Optimum 8", "Fiche Loxam 049-0070 + fiches techniques PDF", false, "https://www.loxam.fr/p/plateforme-autom-elect-8m/049-0070-010664"],
+ ["Loxam", "049-0074", "C", "Électrique", "dur", 10.15, 0.91, 2.65, 1.8, 3380, "HAULOTTE COMPACT 10 RTE ou équivalent", "Fiche Loxam 049-0074 + fiches techniques PDF", false, "https://www.loxam.fr/p/plateforme-autom-elect-10m/049-0074-010665"],
+ ["Loxam", "049-0075", "C", "Diesel", "tt", 10.3, 0, 2.65, 1.8, 3330, "HAULOTTE COMPACT 10 DX ou équivalent", "Fiche Loxam 049-0075 + fiches techniques PDF", false, "https://www.loxam.fr/p/plateforme-autom-diesel-10m/049-0075-010666"],
+ ["Loxam", "049-5075", "C", "Diesel", "tt", 10.3, 0, 2.65, 1.8, 3330, "HAULOTTE COMPACT 10 DX ou équivalent", "Fiche Loxam 049-5075 + fiches techniques PDF", false, "https://www.loxam.fr/p/plateforme-autom-diesel-10m/049-5075-067101"],
+ ["Loxam", "049-0079", "C", "Diesel", "tt", 12.0, 1.0, 4.88, 2.13, 6390, "GENIE GS 3384 RT ou équivalent", "Fiche Loxam 049-0079 + fiches techniques PDF", false, "https://www.loxam.fr/p/plateforme-autom-diesel-12m/049-0079-010668"],
+ ["Loxam", "049-5079", "C", "Diesel", "tt", 12.0, 1.0, 4.88, 2.13, 6390, "GENIE GS 3384 RT ou équivalent", "Fiche Loxam 049-5079 + fiches techniques PDF", false, "https://www.loxam.fr/p/plateforme-autom-diesel-12m/049-5079-067102"],
+ ["Loxam", "049-0078", "C", "Électrique", "tt", 12.0, 0.91, 2.65, 1.8, 3720, "HAULOTTE COMPACT 12 RTE ou équivalent", "Fiche Loxam 049-0078 + fiches techniques PDF", false, "https://www.loxam.fr/p/plateforme-autom-elect-12m/049-0078-010667"],
+ ["Loxam", "049-0083", "C", "Diesel", "tt", 15.0, 1.0, 4.75, 2.39, 6900, "JLG 4394 RT ou équivalent", "Fiche Loxam 049-0083 + fiches techniques PDF", false, "https://www.loxam.fr/p/plateforme-autom-diesel-15m/049-0083-010669"],
+ ["Loxam", "049-5083", "C", "Diesel", "tt", 15.0, 1.0, 4.75, 2.39, 6900, "JLG 4394 RT ou équivalent", "Fiche Loxam 049-5083 + fiches techniques PDF", false, "https://www.loxam.fr/p/plateforme-autom-diesel-15m/049-5083-067103"],
+ ["Loxam", "049-0086", "C", "Diesel", "tt", 18.0, 1.0, 4.52, 2.26, 9060, "LIFTLUX SL 153-22 ou équivalent", "Fiche Loxam 049-0086 + fiches techniques PDF", false, "https://www.loxam.fr/p/plateforme-autom-diesel-18m/049-0086-010670"],
+ ["Loxam", "049-5086", "C", "Diesel", "tt", 18.0, 1.0, 4.52, 2.26, 9060, "LIFTLUX SL 153-22 ou équivalent", "Fiche Loxam 049-5086 + fiches techniques PDF", false, "https://www.loxam.fr/p/plateforme-autom-diesel-18m/049-5086-067104"],
+ ["Loxam", "049-8086", "C", "Électrique", "dur", 18.0, 0.93, 4.94, 2.3, 8048, "Haulotte HS18 E", "Fiche Loxam 049-8086 + fiches techniques PDF", false, "https://www.loxam.fr/p/plateforme-electrique/049-8086-098311"],
+ ["Loxam", "049-0033", "A", "Électrique", "dur", 12.0, 6.5, 5.64, 1.2, 7040, "HAULOTTE HA 12 CJ+ ou équivalent", "Fiche Loxam 049-0033 + fiches techniques PDF", false, "https://www.loxam.fr/p/nacelle-electrique-12m/049-0033-010653"],
+ ["Loxam", "049-0038", "A", "Diesel", "tt", 12.3, 6.6, 5.5, 1.9, 5620, "HAULOTTE HA 120 PX ou équivalent", "Fiche Loxam 049-0038 + fiches techniques PDF", false, "https://www.loxam.fr/p/nacelle-autom-diesel-12m/049-0038-010656"],
+ ["Loxam", "049-0035", "A", "Hybride", "dur", 12.5, 6.8, 4.1, 1.5, 3400, "Articulée bi-énergie 13 m (type Niftylift HR12)", "Fiche Loxam 049-0035 (valeurs de la catégorie)", true, "https://www.loxam.fr/p/nacelle-bi-energie-13m/049-0035-010654"],
+ ["Loxam", "049-0036", "A", "Électrique", "dur", 12.5, 6.8, 5.7, 1.47, 5216, "GENIE Z34-22 N", "Fiche Loxam 049-0036 + fiches techniques PDF", false, "https://www.loxam.fr/p/nacelle-electrique-13m/049-0036-010655"],
+ ["Loxam", "049-0039", "A", "Électrique", "dur", 14.9, 8.65, 6.6, 1.5, 7100, "HAULOTTE HA 15 IP ou équivalent", "Fiche Loxam 049-0039 + fiches techniques PDF", false, "https://www.loxam.fr/p/nacelle-electrique-15m/049-0039-010657"],
+ ["Loxam", "049-0040", "A", "Hybride", "dur", 15.72, 7.89, 6.65, 1.83, 7885, "HAULOTTE HA 16 PE ou équivalent", "Fiche Loxam 049-0040 + fiches techniques PDF", false, "https://www.loxam.fr/p/nacelle-bi-energie-16m/049-0040-010658"],
+ ["Loxam", "049-0041", "A", "Diesel", "tt", 16.0, 9.1, 7.0, 2.3, 7450, "MANITOU 160 ATJ ou équivalent", "Fiche Loxam 049-0041 + fiches techniques PDF", false, "https://www.loxam.fr/p/nacelle-autom-art-diesel-16m/049-0041-010659"],
+ ["Loxam", "049-0050", "A", "Diesel", "tt", 17.7, 10.6, 6.98, 2.3, 8000, "Articulée diesel 18 m (type Manitou 180 ATJ)", "Fiche Loxam 049-0050 (valeurs de la catégorie)", true, "https://www.loxam.fr/p/nacelle-autom-diesel-18m/049-0050-010662"],
+ ["Loxam", "049-5047", "A", "Diesel", "tt", 20.29, 12.12, 8.82, 2.44, 12260, "Articulée diesel 20 m Stage V", "Fiche Loxam 049-5047 (valeurs de la catégorie)", true, "https://www.loxam.fr/p/nacelle-articulee-diesel-20m/049-5047-067100"],
+ ["Loxam", "049-0047", "A", "Diesel", "tt", 20.65, 12.2, 9.0, 2.38, 12260, "HAULOTTE HA 20 PX ou équivalent", "Fiche Loxam 049-0047 + fiches techniques PDF", false, "https://www.loxam.fr/p/nacelle-articulee-diesel-20m/049-0047-010660"],
+ ["Loxam", "049-8047", "A", "Hybride", "dur", 20.76, 11.91, 8.54, 2.41, 9785, "Haulotte HA20 LE PRO", "Fiche Loxam 049-8047 + fiches techniques PDF", false, "https://www.loxam.fr/p/nacelle-20-m-electrique/049-8047-00188476"],
+ ["Loxam", "049-0049", "A", "Diesel", "tt", 25.6, 16.2, 9.4, 2.48, 15950, "Articulée diesel 25 m (type Haulotte HA26 RTJ)", "Fiche Loxam 049-0049 (valeurs de la catégorie)", true, "https://www.loxam.fr/p/nacelle-articulee-diesel-25m/049-0049-010661"],
+ ["Loxam", "049-0021", "T", "Diesel", "tt", 22.31, 17.95, 10.21, 2.49, 13150, "Télescopique diesel 20 m (type JLG 660 SJ)", "Fiche Loxam 049-0021 (valeurs de la catégorie)", true, "https://www.loxam.fr/p/nacelle-telesco-autom-20m/049-0021-010652"],
+ ["Acces Industrie", "SPIN-GO", "M", "Électrique", "dur", 4.17, 0, 1.15, 0.73, 280, "Bravi Platforms SPIN-GO", "Fiche Acces Industrie Bravi Platforms SPIN-GO", false, "https://www.acces-industrie.com/bravi-spin-go"],
+ ["Acces Industrie", "SPRINT", "M", "Électrique", "dur", 5.35, 0, 1.5, 0.81, 690, "Bravi Platforms SPRINT", "Fiche Acces Industrie Bravi Platforms SPRINT", false, "https://www.acces-industrie.com/bravi-sprint"],
+ ["Acces Industrie", "SJ 12", "M", "Électrique", "dur", 5.48, 0, 1.37, 0.77, 782, "Skyjack SJ 12", "Fiche Acces Industrie Skyjack SJ 12", false, "https://www.acces-industrie.com/skyjack-sj-12"],
+ ["Acces Industrie", "TM 12", "M", "Électrique", "dur", 5.6, 0, 1.34, 0.76, 840, "Snorkel TM 12", "Fiche Acces Industrie Snorkel TM 12", false, "https://www.acces-industrie.com/snorkel-tm-12"],
+ ["Acces Industrie", "SJ 16", "M", "Électrique", "dur", 6.58, 0, 1.37, 0.77, 966, "Skyjack SJ 16", "Fiche Acces Industrie Skyjack SJ 16", false, "https://www.acces-industrie.com/skyjack-sj-16"],
+ ["Acces Industrie", "PIAF 660 RC", "M", "Électrique", "dur", 6.6, 0.36, 1.46, 0.78, 980, "Atn PIAF 660 RC", "Fiche Acces Industrie Atn PIAF 660 RC", false, "https://www.acces-industrie.com/atn-piaf-660-rc"],
+ ["Acces Industrie", "TM 16 E", "M", "Électrique", "dur", 6.87, 0, 1.37, 0.76, 1105, "Snorkel TM 16 E", "Fiche Acces Industrie Snorkel TM 16 E", false, "https://www.acces-industrie.com/snorkel-tm-16-e"],
+ ["Acces Industrie", "PIAF 810", "M", "Électrique", "tt", 8.13, 3.0, 2.47, 1.2, 2200, "Atn PIAF 810", "Fiche Acces Industrie Atn PIAF 810", false, "https://www.acces-industrie.com/atn-piaf-810"],
+ ["Acces Industrie", "TOUCAN 8E", "M", "Électrique", "dur", 8.15, 2.39, 2.09, 0.99, 2120, "Jlg TOUCAN 8E", "Fiche Acces Industrie Jlg TOUCAN 8E", false, "https://www.acces-industrie.com/jlg-toucan-8e"],
+ ["Acces Industrie", "TOUCAN 8E-L", "M", "Électrique", "dur", 8.2, 2.65, 2.1, 0.99, 1860, "Jlg TOUCAN 8E-L", "Fiche Acces Industrie Jlg TOUCAN 8E-L", false, "https://www.acces-industrie.com/jlg-toucan-8e-l"],
+ ["Acces Industrie", "880 R", "M", "Électrique", "dur", 8.8, 3.36, 2.83, 1.04, 2600, "Atn 880 R", "Fiche Acces Industrie Atn 880 R", false, "https://www.acces-industrie.com/atn-880-r"],
+ ["Acces Industrie", "UL25 AC", "M", "Électrique", "dur", 9.6, 0, 1.26, 0.74, 390, "Snorkel UL25 AC", "Fiche Acces Industrie Snorkel UL25 AC", false, "https://www.acces-industrie.com/snorkel-ul-25-ac"],
+ ["Acces Industrie", "UL25 DC", "M", "Électrique", "dur", 9.6, 0, 1.26, 0.74, 420, "Snorkel UL25 DC", "Fiche Acces Industrie Snorkel UL25 DC", false, "https://www.acces-industrie.com/snorkel-ul-25-dc"],
+ ["Acces Industrie", "PIAF 10RE", "M", "Électrique", "dur", 9.92, 3.51, 2.78, 1.0, 2850, "Atn PIAF 10RE", "Fiche Acces Industrie Atn PIAF 10RE", false, "https://www.acces-industrie.com/atn-piaf-10re"],
+ ["Acces Industrie", "1000 R", "M", "Électrique", "dur", 10.04, 3.46, 2.93, 1.04, 2980, "Atn 1000 R", "Fiche Acces Industrie Atn 1000 R", false, "https://www.acces-industrie.com/atn-1000-r"],
+ ["Acces Industrie", "PIAF 1010", "M", "Électrique", "dur", 10.05, 3.35, 2.74, 1.2, 2780, "Atn PIAF 1010", "Fiche Acces Industrie Atn PIAF 1010", false, "https://www.acces-industrie.com/atn-piaf-1010"],
+ ["Acces Industrie", "TOUCAN 10E", "M", "Électrique", "dur", 10.1, 3.08, 2.82, 0.99, 2990, "Jlg TOUCAN 10E", "Fiche Acces Industrie Jlg TOUCAN 10E", false, "https://www.acces-industrie.com/jlg-toucan-10e"],
+ ["Acces Industrie", "TOUCAN 10E-L", "M", "Électrique", "dur", 10.1, 3.38, 2.82, 0.99, 2600, "Jlg TOUCAN 10E-L", "Fiche Acces Industrie Jlg TOUCAN 10E-L", false, "https://www.acces-industrie.com/jlg-toucan-10e-l"],
+ ["Acces Industrie", "1100 R", "M", "Électrique", "dur", 10.92, 3.74, 3.05, 1.04, 3280, "Atn 1100 R", "Fiche Acces Industrie Atn 1100 R", false, "https://www.acces-industrie.com/atn-1100-r"],
+ ["Acces Industrie", "UL32 AC", "M", "Électrique", "dur", 11.7, 0, 1.32, 0.74, 435, "Snorkel UL32 AC", "Fiche Acces Industrie Snorkel UL32 AC", false, "https://www.acces-industrie.com/snorkel-ul-32-ac"],
+ ["Acces Industrie", "UL32 DC", "M", "Électrique", "dur", 11.7, 0, 1.32, 0.74, 465, "Snorkel UL32 DC", "Fiche Acces Industrie Snorkel UL32 DC", false, "https://www.acces-industrie.com/snorkel-ul-32-dc"],
+ ["Acces Industrie", "PIAF 12E", "M", "Électrique", "dur", 11.83, 5.1, 3.66, 1.2, 4350, "Atn PIAF 12E", "Fiche Acces Industrie Atn PIAF 12E", false, "https://www.acces-industrie.com/atn-piaf-12e"],
+ ["Acces Industrie", "TOUCAN 12E", "M", "Électrique", "dur", 11.83, 5.1, 3.65, 1.2, 4300, "Jlg TOUCAN 12E", "Fiche Acces Industrie Jlg TOUCAN 12E", false, "https://www.acces-industrie.com/jlg-toucan-12e"],
+ ["Acces Industrie", "PIAF 13RE", "M", "Électrique", "dur", 12.65, 6.05, 3.72, 1.2, 5140, "Atn PIAF 13RE", "Fiche Acces Industrie Atn PIAF 13RE", false, "https://www.acces-industrie.com/atn-piaf-13re"],
+ ["Acces Industrie", "TOUCAN 12 E+", "M", "Électrique", "dur", 12.65, 6.05, 3.65, 1.2, 4900, "Jlg TOUCAN 12 E+", "Fiche Acces Industrie Jlg TOUCAN 12 E+", false, "https://www.acces-industrie.com/jlg-toucan-12-e"],
+ ["Acces Industrie", "UL40 AC", "M", "Électrique", "dur", 14.1, 0, 1.32, 0.74, 470, "Snorkel UL40 AC", "Fiche Acces Industrie Snorkel UL40 AC", false, "https://www.acces-industrie.com/snorkel-ul-40-ac"],
+ ["Acces Industrie", "UL40 DC", "M", "Électrique", "dur", 14.1, 0, 1.32, 0.74, 500, "Snorkel UL40 DC", "Fiche Acces Industrie Snorkel UL40 DC", false, "https://www.acces-industrie.com/snorkel-ul-40-dc"],
+ ["Acces Industrie", "S 3006 P", "C", "Électrique", "dur", 4.0, 0, 1.2, 0.75, 310, "Snorkel S 3006 P", "Fiche Acces Industrie Snorkel S 3006 P", false, "https://www.acces-industrie.com/snorkel-s-3006-p"],
+ ["Acces Industrie", "S 3010 P", "C", "Électrique", "dur", 5.0, 0, 1.2, 0.75, 370, "Snorkel S 3010 P", "Fiche Acces Industrie Snorkel S 3010 P", false, "https://www.acces-industrie.com/snorkel-s-3010-p"],
+ ["Acces Industrie", "S3010E", "C", "Électrique", "dur", 5.0, 0, 1.26, 0.77, 495, "Snorkel S3010E", "Fiche Acces Industrie Snorkel S3010E", false, "https://www.acces-industrie.com/snorkel-s3010e"],
+ ["Acces Industrie", "ES 0607 EP", "C", "Électrique", "dur", 5.6, 0.6, 1.44, 0.76, 880, "Magni ES 0607 EP", "Fiche Acces Industrie Magni ES 0607 EP", false, "https://www.acces-industrie.com/magni-es-0607-ep"],
+ ["Acces Industrie", "SJ 3215 E", "C", "Électrique", "dur", 6.44, 0.91, 1.8, 0.82, 1141, "Skyjack SJ 3215 E", "Fiche Acces Industrie Skyjack SJ 3215 E", false, "https://www.acces-industrie.com/skyjack-sj-3215-e"],
+ ["Acces Industrie", "GS 1532", "C", "Électrique", "dur", 6.6, 0.91, 1.83, 0.81, 1269, "Genie GS 1532", "Fiche Acces Industrie Genie GS 1532", false, "https://www.acces-industrie.com/genie-gs-1532"],
+ ["Acces Industrie", "S 3215 E", "C", "Électrique", "dur", 6.6, 0.91, 1.78, 0.81, 1227, "Snorkel S 3215 E", "Fiche Acces Industrie Snorkel S 3215 E", false, "https://www.acces-industrie.com/snorkel-s-3215-e"],
+ ["Acces Industrie", "1930 ES", "C", "Électrique", "dur", 7.72, 0.9, 1.87, 0.76, 1565, "Jlg 1930 ES", "Fiche Acces Industrie Jlg 1930 ES", false, "https://www.acces-industrie.com/jlg-1930-es"],
+ ["Acces Industrie", "SJ III 3219", "C", "Électrique", "dur", 7.79, 0.91, 1.78, 0.81, 1312, "Skyjack SJ III 3219", "Fiche Acces Industrie Skyjack SJ III 3219", false, "https://www.acces-industrie.com/skyjack-sj-iii-3219"],
+ ["Acces Industrie", "S 3219 E", "C", "Électrique", "dur", 7.79, 2.53, 1.78, 0.81, 1611, "Snorkel S 3219 E", "Fiche Acces Industrie Snorkel S 3219 E", false, "https://www.acces-industrie.com/snorkel-s-3219-e"],
+ ["Acces Industrie", "S3219 PLUS", "C", "Électrique", "dur", 7.79, 0.91, 1.8, 0.81, 1308, "Snorkel S3219 PLUS", "Fiche Acces Industrie Snorkel S3219 PLUS", false, "https://www.acces-industrie.com/snorkel-s3219-plus"],
+ ["Acces Industrie", "S 0807 AC+", "C", "Électrique", "dur", 7.8, 0.9, 1.86, 0.76, 1630, "Dingli S 0807 AC+", "Fiche Acces Industrie Dingli S 0807 AC+", false, "https://www.acces-industrie.com/dingli-s-0807-acplus"],
+ ["Acces Industrie", "GS-2032", "C", "Électrique", "dur", 7.9, 0.91, 2.44, 0.81, 1825, "Genie GS-2032", "Fiche Acces Industrie Genie GS-2032", false, "https://www.acces-industrie.com/genie-gs2032"],
+ ["Acces Industrie", "SJ III 3220", "C", "Électrique", "dur", 8.1, 0.91, 2.32, 0.84, 1594, "Skyjack SJ III 3220", "Fiche Acces Industrie Skyjack SJ III 3220", false, "https://www.acces-industrie.com/skyjack-sj-iii-3220"],
+ ["Acces Industrie", "S3220E", "C", "Électrique", "dur", 8.1, 0.91, 2.3, 0.81, 2045, "Snorkel S3220E", "Fiche Acces Industrie Snorkel S3220E", false, "https://www.acces-industrie.com/snorkel-s3220e"],
+ ["Acces Industrie", "COMPACT 8", "C", "Électrique", "dur", 8.2, 0.92, 2.49, 0.81, 1655, "Haulotte COMPACT 8", "Fiche Acces Industrie Haulotte COMPACT 8", false, "https://www.acces-industrie.com/haulotte-compact-8"],
+ ["Acces Industrie", "GS 2669 DC", "C", "Électrique", "dur", 9.7, 1.52, 3.12, 1.75, 3442, "Genie GS 2669 DC", "Fiche Acces Industrie Genie GS 2669 DC", false, "https://www.acces-industrie.com/genie-gs-2669-dc"],
+ ["Acces Industrie", "GS 2646", "C", "Électrique", "dur", 9.8, 0.92, 2.41, 1.17, 2447, "Genie GS 2646", "Fiche Acces Industrie Genie GS 2646", false, "https://www.acces-industrie.com/genie-gs-2646"],
+ ["Acces Industrie", "S 3226 E", "C", "Électrique", "dur", 9.9, 0.91, 2.3, 0.81, 2045, "Snorkel S 3226 E", "Fiche Acces Industrie Snorkel S 3226 E", false, "https://www.acces-industrie.com/snorkel-s-3226-e"],
+ ["Acces Industrie", "S 4726 E", "C", "Électrique", "dur", 9.9, 1.26, 2.3, 1.19, 2216, "Snorkel S 4726 E", "Fiche Acces Industrie Snorkel S 4726 E", false, "https://www.acces-industrie.com/snorkel-s-4726-e"],
+ ["Acces Industrie", "260 MRT", "C", "Diesel", "tt", 9.92, 1.22, 2.67, 1.75, 3390, "Jlg 260 MRT", "Fiche Acces Industrie Jlg 260 MRT", false, "https://www.acces-industrie.com/jlg-260-mrt"],
+ ["Acces Industrie", "2646 ES", "C", "Électrique", "dur", 9.92, 1.27, 2.5, 1.17, 2740, "Jlg 2646 ES", "Fiche Acces Industrie Jlg 2646 ES", false, "https://www.acces-industrie.com/jlg-2646-es"],
+ ["Acces Industrie", "SJ 6826 RT", "C", "Diesel", "tt", 9.92, 1.52, 3.35, 1.76, 3500, "Skyjack SJ 6826 RT", "Fiche Acces Industrie Skyjack SJ 6826 RT", false, "https://www.acces-industrie.com/skyjack-sj-6826-rt"],
+ ["Acces Industrie", "SJ III 3226", "C", "Électrique", "dur", 9.92, 0.91, 2.32, 0.84, 1890, "Skyjack SJ III 3226", "Fiche Acces Industrie Skyjack SJ III 3226", false, "https://www.acces-industrie.com/skyjack-sj-iii-3226"],
+ ["Acces Industrie", "SJ III 4626", "C", "Électrique", "dur", 9.92, 1.22, 2.3, 1.17, 2170, "Skyjack SJ III 4626", "Fiche Acces Industrie Skyjack SJ III 4626", false, "https://www.acces-industrie.com/skyjack-sj-iii-4626"],
+ ["Acces Industrie", "GS 2632", "C", "Électrique", "dur", 9.93, 0.91, 2.44, 0.81, 1956, "Genie GS 2632", "Fiche Acces Industrie Genie GS 2632", false, "https://www.acces-industrie.com/genie-gs-2632"],
+ ["Acces Industrie", "BIBI 1090-BL EVO", "C", "Diesel", "tt", 10.0, 1.12, 2.28, 1.64, 2830, "Almacrawler BIBI 1090-BL EVO", "Fiche Acces Industrie Almacrawler BIBI 1090-BL EVO", false, "https://www.acces-industrie.com/almacrawler-bibi-1090-bl-evo"],
+ ["Acces Industrie", "S 1008 AC+", "C", "Électrique", "dur", 10.0, 0.9, 2.48, 0.83, 2230, "Dingli S 1008 AC+", "Fiche Acces Industrie Dingli S 1008 AC+", false, "https://www.acces-industrie.com/dingli-s-1008-acplus"],
+ ["Acces Industrie", "COMPACT 10N", "C", "Électrique", "dur", 10.0, 0.92, 2.49, 0.81, 2190, "Haulotte COMPACT 10N", "Fiche Acces Industrie Haulotte COMPACT 10N", false, "https://www.acces-industrie.com/haulotte-compact-10n"],
+ ["Acces Industrie", "ES 1012 AC", "C", "Électrique", "dur", 10.0, 0.9, 2.48, 1.15, 2710, "Magni ES 1012 AC", "Fiche Acces Industrie Magni ES 1012 AC", false, "https://www.acces-industrie.com/magni-es-1012-ac"],
+ ["Acces Industrie", "COMPACT 10 DX", "C", "Diesel", "tt", 10.28, 1.2, 3.17, 1.78, 3520, "Haulotte COMPACT 10 DX", "Fiche Acces Industrie Haulotte COMPACT 10 DX", false, "https://www.acces-industrie.com/haulotte-compact-10-dx"],
+ ["Acces Industrie", "3246 ES", "C", "Électrique", "dur", 11.68, 1.27, 2.5, 1.17, 2905, "Jlg 3246 ES", "Fiche Acces Industrie Jlg 3246 ES", false, "https://www.acces-industrie.com/jlg-3246-es"],
+ ["Acces Industrie", "GS 3369 DC", "C", "Électrique", "tt", 11.75, 1.52, 3.12, 1.75, 3623, "Genie GS 3369 DC", "Fiche Acces Industrie Genie GS 3369 DC", false, "https://www.acces-industrie.com/genie-gs-3369-dc"],
+ ["Acces Industrie", "SJ 4732", "C", "Électrique", "dur", 11.75, 1.22, 2.32, 1.19, 2571, "Skyjack SJ 4732", "Fiche Acces Industrie Skyjack SJ 4732", false, "https://www.acces-industrie.com/skyjack-sj-4732"],
+ ["Acces Industrie", "SJ 6832 RTE", "C", "Électrique", "tt", 11.75, 1.52, 2.72, 1.76, 3778, "Skyjack SJ 6832 RTE", "Fiche Acces Industrie Skyjack SJ 6832 RTE", false, "https://www.acces-industrie.com/skyjack-sj-6832-rte"],
+ ["Acces Industrie", "SJ III 4632", "C", "Électrique", "dur", 11.75, 1.22, 2.31, 1.17, 2302, "Skyjack SJ III 4632", "Fiche Acces Industrie Skyjack SJ III 4632", false, "https://www.acces-industrie.com/skyjack-sj-iii-4632"],
+ ["Acces Industrie", "GS 3384 RT", "C", "Diesel", "tt", 11.94, 2.74, 3.94, 2.13, 5445, "Genie GS 3384 RT", "Fiche Acces Industrie Genie GS 3384 RT", false, "https://www.acces-industrie.com/genie-gs-3384-rt"],
+ ["Acces Industrie", "COMPACT 12", "C", "Électrique", "dur", 11.98, 0.92, 2.49, 1.2, 2470, "Haulotte COMPACT 12", "Fiche Acces Industrie Haulotte COMPACT 12", false, "https://www.acces-industrie.com/haulotte-compact-12"],
+ ["Acces Industrie", "CX 12", "C", "Diesel", "tt", 12.0, 2.5, 4.86, 2.3, 6900, "Atn CX 12", "Fiche Acces Industrie Atn CX 12", false, "https://www.acces-industrie.com/atn-cx-12"],
+ ["Acces Industrie", "H 12 SX", "C", "Diesel", "tt", 12.0, 2.09, 4.18, 2.25, 5440, "Haulotte H 12 SX", "Fiche Acces Industrie Haulotte H 12 SX", false, "https://www.acces-industrie.com/haulotte-h-12-sx"],
+ ["Acces Industrie", "H 12 SXL", "C", "Diesel", "tt", 12.0, 1.0, 5.3, 2.25, 5610, "Haulotte H 12 SXL", "Fiche Acces Industrie Haulotte H 12 SXL", false, "https://www.acces-industrie.com/haulotte-h-12-sxl"],
+ ["Acces Industrie", "ES 1212 AC", "C", "Électrique", "dur", 12.0, 0.9, 2.48, 1.15, 3060, "Magni ES 1212 AC", "Fiche Acces Industrie Magni ES 1212 AC", false, "https://www.acces-industrie.com/magni-es-1212-ac"],
+ ["Acces Industrie", "3394 RT", "C", "Diesel", "tt", 12.06, 2.44, 3.89, 2.39, 6600, "Jlg 3394 RT", "Fiche Acces Industrie Jlg 3394 RT", false, "https://www.acces-industrie.com/jlg-3394-rt"],
+ ["Acces Industrie", "S131-19 E", "C", "Électrique", "dur", 13.0, 2.25, 4.3, 1.93, 7250, "Pb Lifttechnik S131-19 E", "Fiche Acces Industrie Pb Lifttechnik S131-19 E", false, "https://www.acces-industrie.com/pb-lifttechnik-s131-19-e"],
+ ["Acces Industrie", "GS 4047", "C", "Électrique", "dur", 13.7, 0.92, 2.48, 1.19, 3260, "Genie GS 4047", "Fiche Acces Industrie Genie GS 4047", false, "https://www.acces-industrie.com/genie-gs-4047"],
+ ["Acces Industrie", "SJ III 4740", "C", "Électrique", "dur", 13.8, 0.9, 2.4, 1.19, 2985, "Skyjack SJ III 4740", "Fiche Acces Industrie Skyjack SJ III 4740", false, "https://www.acces-industrie.com/skyjack-sj-iii-4740"],
+ ["Acces Industrie", "COMPACT 14", "C", "Électrique", "dur", 13.85, 0.92, 2.49, 1.2, 3175, "Haulotte COMPACT 14", "Fiche Acces Industrie Haulotte COMPACT 14", false, "https://www.acces-industrie.com/haulotte-compact-14"],
+ ["Acces Industrie", "GS 4069 DC", "C", "Électrique", "dur", 14.2, 1.52, 3.12, 1.75, 4810, "Genie GS 4069 DC", "Fiche Acces Industrie Genie GS 4069 DC", false, "https://www.acces-industrie.com/genie-gs-4069-dc"],
+ ["Acces Industrie", "CX 15", "C", "Diesel", "tt", 15.0, 2.5, 4.86, 2.3, 7300, "Atn CX 15", "Fiche Acces Industrie Atn CX 15", false, "https://www.acces-industrie.com/atn-cx-15"],
+ ["Acces Industrie", "H 15 SX", "C", "Diesel", "tt", 15.0, 1.0, 4.18, 2.25, 6300, "Haulotte H 15 SX", "Fiche Acces Industrie Haulotte H 15 SX", false, "https://www.acces-industrie.com/haulotte-h-15-sx"],
+ ["Acces Industrie", "H 15 SXL", "C", "Diesel", "tt", 15.0, 2.0, 5.3, 2.25, 6470, "Haulotte H 15 SXL", "Fiche Acces Industrie Haulotte H 15 SXL", false, "https://www.acces-industrie.com/haulotte-h-15-sxl"],
+ ["Acces Industrie", "SR1323D", "C", "Diesel", "tt", 15.0, 2.59, 4.9, 2.3, 7460, "Lgmg SR1323D", "Fiche Acces Industrie Lgmg SR1323D", false, "https://www.acces-industrie.com/lgmg-sr1323d"],
+ ["Acces Industrie", "ES 1523 RTP", "C", "Électrique", "tt", 15.0, 2.59, 4.88, 2.29, 8200, "Magni ES 1523 RTP", "Fiche Acces Industrie Magni ES 1523 RTP", false, "https://www.acces-industrie.com/magni-es-1523-rt"],
+ ["Acces Industrie", "4394 RT", "C", "Diesel", "tt", 15.1, 2.44, 3.89, 2.39, 7100, "Jlg 4394 RT", "Fiche Acces Industrie Jlg 4394 RT", false, "https://www.acces-industrie.com/jlg-4394-rt"],
+ ["Acces Industrie", "ES 1612 ELB", "C", "Électrique", "dur", 15.7, 0.9, 2.84, 1.25, 3330, "Magni ES 1612 ELB", "Fiche Acces Industrie Magni ES 1612 ELB", false, "https://www.acces-industrie.com/magni-es-1612-elb"],
+ ["Acces Industrie", "SJ 9250", "C", "Diesel", "tt", 17.24, 2.0, 4.47, 2.34, 7407, "Skyjack SJ 9250", "Fiche Acces Industrie Skyjack SJ 9250", false, "https://www.acces-industrie.com/skyjack-sj-9250"],
+ ["Acces Industrie", "GS 5390 RT", "C", "Diesel", "tt", 17.95, 2.74, 4.88, 2.29, 7639, "Genie GS 5390 RT", "Fiche Acces Industrie Genie GS 5390 RT", false, "https://www.acces-industrie.com/genie-gs-5390-rt"],
+ ["Acces Industrie", "JCPT1823MRT2", "C", "Diesel", "tt", 18.0, 2.56, 4.88, 2.33, 8840, "Dingli JCPT1823MRT2", "Fiche Acces Industrie Dingli JCPT1823MRT2", false, "https://www.acces-industrie.com/dingli-jcpt1823mrt2"],
+ ["Acces Industrie", "H 18 SX", "C", "Diesel", "tt", 18.0, 2.0, 4.18, 2.25, 7240, "Haulotte H 18 SX", "Fiche Acces Industrie Haulotte H 18 SX", false, "https://www.acces-industrie.com/haulotte-h-18-sx"],
+ ["Acces Industrie", "HS18E XL-2EXT", "C", "Électrique", "tt", 18.0, 0.98, 4.4, 2.3, 8048, "Haulotte HS18E XL-2EXT", "Fiche Acces Industrie Haulotte HS18E XL-2EXT", false, "https://www.acces-industrie.com/haulotte-hs18e-xl-2ext"],
+ ["Acces Industrie", "DS 1823 RT", "C", "Diesel", "tt", 18.0, 2.5, 4.88, 2.27, 9190, "Magni DS 1823 RT", "Fiche Acces Industrie Magni DS 1823 RT", false, "https://www.acces-industrie.com/magni-ds-1823-rt"],
+ ["Acces Industrie", "HL-190 E12", "C", "Électrique", "dur", 18.5, 1.5, 3.74, 1.2, 7985, "Holland Lift HL-190 E12", "Fiche Acces Industrie Holland Lift HL-190 E12", false, "https://www.acces-industrie.com/holland-lift-hl-190-e12"],
+ ["Acces Industrie", "ES 2212 E", "C", "Électrique", "dur", 19.0, 1.2, 3.76, 1.25, 7140, "Magni ES 2212 E", "Fiche Acces Industrie Magni ES 2212 E", false, "https://www.acces-industrie.com/magni-es-2212-e"],
+ ["Acces Industrie", "HL-220 D25", "C", "Diesel", "tt", 21.7, 2.5, 4.84, 2.44, 11990, "Holland Lift HL-220 D25", "Fiche Acces Industrie Holland Lift HL-220 D25", false, "https://www.acces-industrie.com/holland-lift-hl-220-d25"],
+ ["Acces Industrie", "JCPT2212DC", "C", "Électrique", "dur", 22.0, 1.8, 4.72, 1.25, 12350, "Dingli JCPT2212DC", "Fiche Acces Industrie Dingli JCPT2212DC", false, "https://www.acces-industrie.com/dingli-jcpt2212dc"],
+ ["Acces Industrie", "DS 2223 RTP", "C", "Diesel", "tt", 22.0, 2.7, 4.95, 2.46, 13000, "Magni DS 2223 RTP", "Fiche Acces Industrie Magni DS 2223 RTP", false, "https://www.acces-industrie.com/magni-ds-2223-rtp"],
+ ["Acces Industrie", "HL-275 D27", "C", "Diesel", "tt", 27.2, 2.1, 6.57, 2.65, 21910, "Holland Lift HL-275 D27", "Fiche Acces Industrie Holland Lift HL-275 D27", false, "https://www.acces-industrie.com/holland-lift-hl-275-d27"],
+ ["Acces Industrie", "JCPT2825RT", "C", "Diesel", "tt", 28.0, 2.1, 5.96, 2.5, 19800, "Dingli JCPT2825RT", "Fiche Acces Industrie Dingli JCPT2825RT", false, "https://www.acces-industrie.com/dingli-jcpt2825rt"],
+ ["Acces Industrie", "S 280-12 E", "C", "Électrique", "dur", 28.0, 1.9, 5.55, 1.25, 15950, "H.A.B. S 280-12 E", "Fiche Acces Industrie H.A.B. S 280-12 E", false, "https://www.acces-industrie.com/hab-s-280-12-e"],
+ ["Acces Industrie", "JCPT3225RT", "C", "Diesel", "tt", 32.0, 2.1, 6.73, 2.55, 23950, "Dingli JCPT3225RT", "Fiche Acces Industrie Dingli JCPT3225RT", false, "https://www.acces-industrie.com/dingli-jcpt3225rt"],
+ ["Acces Industrie", "S 320-24 DS", "C", "Diesel", "tt", 32.02, 2.25, 6.6, 2.4, 23350, "Pb Lifttechnik S 320-24 DS", "Fiche Acces Industrie Pb Lifttechnik S 320-24 DS", false, "https://www.acces-industrie.com/pb-lifttechnik-s-320-24-ds"],
+ ["Acces Industrie", "LIFTLUX 320-30", "C", "Diesel", "tt", 34.0, 3.15, 8.4, 3.0, 39800, "Jlg LIFTLUX 320-30", "Fiche Acces Industrie Jlg LIFTLUX 320-30", false, "https://www.acces-industrie.com/jlg-liftlux-320-30"],
+ ["Acces Industrie", "E 300 AJP", "A", "Électrique", "dur", 10.97, 6.77, 5.74, 1.22, 7100, "Jlg E 300 AJP", "Fiche Acces Industrie Jlg E 300 AJP", false, "https://www.acces-industrie.com/jlg-e-300-ajp"],
+ ["Acces Industrie", "HA 12 CJ+", "A", "Électrique", "dur", 11.68, 7.22, 5.64, 1.2, 7110, "Haulotte HA 12 CJ+", "Fiche Acces Industrie Haulotte HA 12 CJ+", false, "https://www.acces-industrie.com/haulotte-ha-12-cj"],
+ ["Acces Industrie", "HA 12 IP", "A", "Électrique", "dur", 12.0, 6.5, 5.4, 1.35, 5945, "Haulotte HA 12 IP", "Fiche Acces Industrie Haulotte HA 12 IP", false, "https://www.acces-industrie.com/haulotte-ha-12-ip"],
+ ["Acces Industrie", "ZEBRA 12 V2", "A", "Diesel", "tt", 12.2, 8.6, 6.05, 2.0, 5250, "Atn ZEBRA 12 V2", "Fiche Acces Industrie Atn ZEBRA 12 V2", false, "https://www.acces-industrie.com/atn-zebra-12-v2"],
+ ["Acces Industrie", "340 AJ", "A", "Diesel", "tt", 12.33, 6.06, 5.52, 1.93, 4400, "Jlg 340 AJ", "Fiche Acces Industrie Jlg 340 AJ", false, "https://www.acces-industrie.com/jlg-340-aj"],
+ ["Acces Industrie", "H340AJ", "A", "Hybride", "tt", 12.33, 6.06, 5.52, 1.93, 4472, "Jlg H340AJ", "Fiche Acces Industrie Jlg H340AJ", false, "https://www.acces-industrie.com/jlg-h340aj"],
+ ["Acces Industrie", "BA12RT", "A", "Diesel", "tt", 12.54, 6.7, 5.75, 1.85, 5400, "Dingli BA12RT", "Fiche Acces Industrie Dingli BA12RT", false, "https://www.acces-industrie.com/dingli-ba12rt"],
+ ["Acces Industrie", "Z 34/22 IC II", "A", "Diesel", "tt", 12.54, 6.78, 5.66, 1.85, 4994, "Genie Z 34/22 IC II", "Fiche Acces Industrie Genie Z 34/22 IC II", false, "https://www.acces-industrie.com/genie-z-34-22-ic-ii"],
+ ["Acces Industrie", "A 38 E", "A", "Électrique", "dur", 13.5, 6.1, 4.1, 1.5, 3880, "Snorkel A 38 E", "Fiche Acces Industrie Snorkel A 38 E", false, "https://www.acces-industrie.com/snorkel-a-38-e"],
+ ["Acces Industrie", "E 400 AJPn", "A", "Électrique", "dur", 14.19, 7.48, 6.71, 1.5, 6850, "Jlg E 400 AJPn", "Fiche Acces Industrie Jlg E 400 AJPn", false, "https://www.acces-industrie.com/jlg-e-400-ajpn"],
+ ["Acces Industrie", "HA 15 IP", "A", "Électrique", "dur", 14.87, 8.65, 6.65, 1.52, 7230, "Haulotte HA 15 IP", "Fiche Acces Industrie Haulotte HA 15 IP", false, "https://www.acces-industrie.com/haulotte-ha-15-ip"],
+ ["Acces Industrie", "450AJ", "A", "Diesel", "tt", 15.7, 7.62, 6.58, 2.35, 6495, "Jlg 450AJ", "Fiche Acces Industrie Jlg 450AJ", false, "https://www.acces-industrie.com/jlg-450-aj"],
+ ["Acces Industrie", "E 450 AJ", "A", "Électrique", "dur", 15.72, 7.89, 6.45, 1.75, 6670, "Jlg E 450 AJ", "Fiche Acces Industrie Jlg E 450 AJ", false, "https://www.acces-industrie.com/jlg-e-450-aj"],
+ ["Acces Industrie", "EC 450 AJ 4x4", "A", "Électrique", "tt", 15.72, 7.62, 6.58, 2.26, 6495, "Jlg EC 450 AJ 4x4", "Fiche Acces Industrie Jlg EC 450 AJ 4x4", false, "https://www.acces-industrie.com/jlg-ec-450-aj-4x4"],
+ ["Acces Industrie", "Z 45/25J RT", "A", "Diesel", "tt", 15.86, 7.52, 6.65, 2.29, 6515, "Genie Z 45/25J RT", "Fiche Acces Industrie Genie Z 45/25J RT", false, "https://www.acces-industrie.com/genie-z-45-25j-rt"],
+ ["Acces Industrie", "Z 45 FE", "A", "Hybride", "tt", 15.92, 6.94, 5.87, 2.29, 6559, "Genie Z 45 FE", "Fiche Acces Industrie Genie Z 45 FE", false, "https://www.acces-industrie.com/genie-z-45-fe"],
+ ["Acces Industrie", "Z 45/25 RT II", "A", "Diesel", "tt", 15.97, 7.49, 5.38, 2.29, 6415, "Genie Z 45/25 RT II", "Fiche Acces Industrie Genie Z 45/25 RT II", false, "https://www.acces-industrie.com/genie-z-45-25-rt-ii"],
+ ["Acces Industrie", "HA 16 RTJ PRO", "A", "Diesel", "tt", 16.0, 8.3, 6.75, 2.3, 6650, "Haulotte HA 16 RTJ PRO", "Fiche Acces Industrie Haulotte HA 16 RTJ PRO", false, "https://www.acces-industrie.com/haulotte-ha-16-rtj-pro"],
+ ["Acces Industrie", "HA 16 SPX", "A", "Diesel", "tt", 16.0, 9.1, 6.65, 2.25, 6700, "Haulotte HA 16 SPX", "Fiche Acces Industrie Haulotte HA 16 SPX", false, "https://www.acces-industrie.com/haulotte-ha-16-spx"],
+ ["Acces Industrie", "160 ATJ", "A", "Diesel", "tt", 16.02, 8.3, 4.44, 2.32, 6118, "Manitou 160 ATJ", "Fiche Acces Industrie Manitou 160 ATJ", false, "https://www.acces-industrie.com/manitou-160-atj"],
+ ["Acces Industrie", "ZEBRA 16", "A", "Diesel", "tt", 16.4, 9.4, 7.08, 2.19, 7200, "Atn ZEBRA 16", "Fiche Acces Industrie Atn ZEBRA 16", false, "https://www.acces-industrie.com/atn-zebra-16"],
+ ["Acces Industrie", "HA 18 SPX", "A", "Diesel", "tt", 17.3, 10.6, 7.5, 2.25, 7500, "Haulotte HA 18 SPX", "Fiche Acces Industrie Haulotte HA 18 SPX", false, "https://www.acces-industrie.com/haulotte-ha-18-spx"],
+ ["Acces Industrie", "510 AJ", "A", "Diesel", "tt", 17.81, 9.48, 7.68, 2.34, 7650, "Jlg 510 AJ", "Fiche Acces Industrie Jlg 510 AJ", false, "https://www.acces-industrie.com/jlg-510-aj"],
+ ["Acces Industrie", "520 AJ", "A", "Diesel", "tt", 18.0, 10.0, 7.77, 2.35, 7985, "Jlg 520 AJ", "Fiche Acces Industrie Jlg 520 AJ", false, "https://www.acces-industrie.com/jlg-520-aj"],
+ ["Acces Industrie", "EC 520 AJ 4x4", "A", "Électrique", "tt", 18.0, 10.0, 7.77, 2.26, 7760, "Jlg EC 520 AJ 4x4", "Fiche Acces Industrie Jlg EC 520 AJ 4x4", false, "https://www.acces-industrie.com/jlg-ec-520-aj-4x4"],
+ ["Acces Industrie", "BA18CHRT", "A", "Hybride", "tt", 18.11, 9.45, 5.43, 2.33, 8350, "Dingli BA18CHRT", "Fiche Acces Industrie Dingli BA18CHRT", false, "https://www.acces-industrie.com/dingli-ba18chrt"],
+ ["Acces Industrie", "180 ATJ", "A", "Diesel", "tt", 18.19, 10.51, 7.79, 2.32, 7430, "Manitou 180 ATJ", "Fiche Acces Industrie Manitou 180 ATJ", false, "https://www.acces-industrie.com/manitou-180-atj"],
+ ["Acces Industrie", "Z 60/37 FE", "A", "Hybride", "tt", 20.16, 11.15, 8.15, 2.49, 7756, "Genie Z 60/37 FE", "Fiche Acces Industrie Genie Z 60/37 FE", false, "https://www.acces-industrie.com/genie-z-60-37-fe"],
+ ["Acces Industrie", "200 ATJ", "A", "Diesel", "tt", 20.28, 12.0, 6.51, 2.4, 10050, "Manitou 200 ATJ", "Fiche Acces Industrie Manitou 200 ATJ", false, "https://www.acces-industrie.com/manitou-200-atj"],
+ ["Acces Industrie", "M 600 JP", "A", "Hybride", "tt", 20.39, 14.19, 10.15, 2.42, 8015, "Jlg M 600 JP", "Fiche Acces Industrie Jlg M 600 JP", false, "https://www.acces-industrie.com/jlg-m-600-jp"],
+ ["Acces Industrie", "600 AJ SERIE II", "A", "Diesel", "tt", 20.46, 12.1, 8.82, 2.49, 10830, "Jlg 600 AJ SERIE II", "Fiche Acces Industrie Jlg 600 AJ SERIE II", false, "https://www.acces-industrie.com/jlg-600-aj"],
+ ["Acces Industrie", "HA 20 RTJ PRO", "A", "Diesel", "tt", 20.6, 12.2, 8.8, 2.42, 9600, "Haulotte HA 20 RTJ PRO", "Fiche Acces Industrie Haulotte HA 20 RTJ PRO", false, "https://www.acces-industrie.com/haulotte-ha-20-rtj-pro"],
+ ["Acces Industrie", "HA20 LE", "A", "Hybride", "tt", 20.67, 11.91, 8.45, 2.41, 9375, "Haulotte HA20 LE", "Fiche Acces Industrie Haulotte HA20 LE", false, "https://www.acces-industrie.com/haulotte-ha20-le"],
+ ["Acces Industrie", "HA 20 LE PRO", "A", "Hybride", "tt", 20.76, 11.91, 8.54, 2.41, 9785, "Haulotte HA 20 LE PRO", "Fiche Acces Industrie Haulotte HA 20 LE PRO", false, "https://www.acces-industrie.com/haulotte-ha-20-le-pro"],
+ ["Acces Industrie", "SJ 63 AJ", "A", "Diesel", "tt", 21.38, 12.19, 9.14, 2.44, 10200, "Skyjack SJ 63 AJ", "Fiche Acces Industrie Skyjack SJ 63 AJ", false, "https://www.acces-industrie.com/skyjack-sj-63-aj"],
+ ["Acces Industrie", "SJ 63 AJ GAZ/SP95", "A", "Hybride", "tt", 21.38, 12.19, 9.14, 2.44, 9979, "Skyjack SJ 63 AJ GAZ/SP95", "Fiche Acces Industrie Skyjack SJ 63 AJ GAZ/SP95", false, "https://www.acces-industrie.com/skyjack-sj-63-aj-gaz-sp95"],
+ ["Acces Industrie", "800 AJ", "A", "Diesel", "tt", 26.38, 15.8, 11.13, 2.49, 16110, "Jlg 800 AJ", "Fiche Acces Industrie Jlg 800 AJ", false, "https://www.acces-industrie.com/jlg-800-aj"],
+ ["Acces Industrie", "SJ 85 AJ", "A", "Diesel", "tt", 27.91, 17.07, 11.63, 2.49, 16965, "Skyjack SJ 85 AJ", "Fiche Acces Industrie Skyjack SJ 85 AJ", false, "https://www.acces-industrie.com/skyjack-sj-85-aj"],
+ ["Acces Industrie", "BA28BHRT", "A", "Hybride", "tt", 28.15, 19.04, 9.22, 2.5, 18400, "Dingli BA28BHRT", "Fiche Acces Industrie Dingli BA28BHRT", false, "https://www.acces-industrie.com/dingli-ba28bhrt"],
+ ["Acces Industrie", "HA 32 RTJ PRO", "A", "Diesel", "tt", 31.8, 21.6, 11.7, 2.53, 20100, "Haulotte HA 32 RTJ PRO", "Fiche Acces Industrie Haulotte HA 32 RTJ PRO", false, "https://www.acces-industrie.com/haulotte-ha-32-rtj-pro"],
+ ["Acces Industrie", "1250 AJP", "A", "Diesel", "tt", 40.3, 19.25, 11.46, 2.49, 21000, "Jlg 1250 AJP", "Fiche Acces Industrie Jlg 1250 AJP", false, "https://www.acces-industrie.com/jlg-1250-ajp"],
+ ["Acces Industrie", "AS-15MCJ", "T", "Diesel", "tt", 14.8, 11.2, 8.27, 2.25, 9610, "Tadano AS-15MCJ", "Fiche Acces Industrie Tadano AS-15MCJ", false, "https://www.acces-industrie.com/tadano-as-15mcj"],
+ ["Acces Industrie", "460 SJ", "T", "Diesel", "tt", 16.09, 12.72, 8.91, 2.31, 7975, "Jlg 460 SJ", "Fiche Acces Industrie Jlg 460 SJ", false, "https://www.acces-industrie.com/jlg-460-sj"],
+ ["Acces Industrie", "220 TJ", "T", "Diesel", "tt", 21.77, 17.63, 7.29, 2.48, 11850, "Manitou 220 TJ", "Fiche Acces Industrie Manitou 220 TJ", false, "https://www.acces-industrie.com/manitou-220-tj"],
+ ["Acces Industrie", "660 SJ", "T", "Diesel", "tt", 22.31, 17.3, 10.21, 2.49, 13150, "Jlg 660 SJ", "Fiche Acces Industrie Jlg 660 SJ", false, "https://www.acces-industrie.com/jlg-660-sj"],
+ ["Acces Industrie", "HT 23 RTJ O", "T", "Diesel", "tt", 22.5, 18.3, 10.4, 2.47, 13320, "Haulotte HT 23 RTJ O", "Fiche Acces Industrie Haulotte HT 23 RTJ O", false, "https://www.acces-industrie.com/haulotte-ht-23-rtj-o"],
+ ["Acces Industrie", "860 SJ", "T", "Diesel", "tt", 28.21, 22.86, 12.19, 2.49, 17200, "Jlg 860 SJ", "Fiche Acces Industrie Jlg 860 SJ", false, "https://www.acces-industrie.com/jlg-860-sj"],
+ ["Acces Industrie", "S 105", "T", "Diesel", "tt", 34.0, 24.38, 14.25, 2.49, 19300, "Genie S 105", "Fiche Acces Industrie Genie S 105", false, "https://www.acces-industrie.com/genie-s-105"],
+ ["Acces Industrie", "1200 SJP", "T", "Diesel", "tt", 38.73, 22.86, 13.67, 2.49, 18500, "Jlg 1200 SJP", "Fiche Acces Industrie Jlg 1200 SJP", false, "https://www.acces-industrie.com/jlg-1200-sjp"],
+ ["Acces Industrie", "1350 SJP II", "T", "Diesel", "tt", 43.3, 24.38, 14.89, 2.49, 20400, "Jlg 1350 SJP II", "Fiche Acces Industrie Jlg 1350 SJP II", false, "https://www.acces-industrie.com/jlg-1350-sjp-ii"],
+ ["Acces Industrie", "BT44RT", "T", "Diesel", "tt", 44.44, 25.6, 11.92, 2.44, 22300, "Dingli BT44RT", "Fiche Acces Industrie Dingli BT44RT", false, "https://www.acces-industrie.com/dingli-bt44rt"],
+ ["Acces Industrie", "1500 SJ", "T", "Diesel", "tt", 47.72, 25.03, 18.82, 2.49, 22000, "Jlg 1500 SJ", "Fiche Acces Industrie Jlg 1500 SJ", false, "https://www.acces-industrie.com/jlg-1500-sj"],
+ ["Acces Industrie", "SX 150", "T", "Diesel", "tt", 48.33, 24.38, 16.18, 2.49, 22657, "Genie SX 150", "Fiche Acces Industrie Genie SX 150", false, "https://www.acces-industrie.com/genie-sx-150"],
+ ["Acces Industrie", "SX 180", "T", "Diesel", "tt", 56.86, 24.38, 12.98, 2.49, 24948, "Genie SX 180", "Fiche Acces Industrie Genie SX 180", false, "https://www.acces-industrie.com/genie-sx-180"],
+ ["Acces Industrie", "1850 SJ", "T", "Diesel", "tt", 58.56, 25.03, 19.46, 2.49, 27184, "Jlg 1850 SJ", "Fiche Acces Industrie Jlg 1850 SJ", false, "https://www.acces-industrie.com/jlg-1850-sj"],
+ ["Acces Industrie", "LIGHTLIFT 13.70", "R", "Hybride", "tt", 13.3, 7.08, 3.9, 0.79, 2195, "Hinowa LIGHTLIFT 13.70", "Fiche Acces Industrie Hinowa LIGHTLIFT 13.70", false, "https://www.acces-industrie.com/hinowa-lightlift-13-70"],
+ ["Acces Industrie", "GOLDLIFT 17.80XL", "R", "Hybride", "tt", 16.91, 8.02, 4.53, 1.3, 2190, "Hinowa GOLDLIFT 17.80XL", "Fiche Acces Industrie Hinowa GOLDLIFT 17.80XL", false, "https://www.acces-industrie.com/hinowa-goldlift17-80xl"],
+ ["Acces Industrie", "LIGHTLIFT 20.10", "R", "Hybride", "tt", 20.15, 9.7, 5.01, 1.3, 2840, "Hinowa LIGHTLIFT 20.10", "Fiche Acces Industrie Hinowa LIGHTLIFT 20.10", false, "https://www.acces-industrie.com/hinowa-lightlift-20-10"],
+ ["Acces Industrie", "LEO 21 GT", "R", "Hybride", "tt", 21.0, 12.0, 6.4, 0.98, 3000, "Teupen LEO 21 GT", "Fiche Acces Industrie Teupen LEO 21 GT", false, "https://www.acces-industrie.com/teupen-leo-21-gt"],
+ ["Acces Industrie", "MG 23", "R", "Hybride", "tt", 22.85, 11.0, 6.68, 1.19, 3450, "Atn MG 23", "Fiche Acces Industrie Atn MG 23", false, "https://www.acces-industrie.com/atn-mg-23"],
+ ["Acces Industrie", "X23J", "R", "Hybride", "tt", 23.1, 11.63, 6.0, 1.34, 3090, "Jlg X23J", "Fiche Acces Industrie Jlg X23J", false, "https://www.acces-industrie.com/jlg-x23j"],
+ ["Acces Industrie", "LIGHTLIFT 23.12", "R", "Hybride", "tt", 23.2, 11.63, 6.03, 1.5, 3100, "Hinowa LIGHTLIFT 23.12", "Fiche Acces Industrie Hinowa LIGHTLIFT 23.12", false, "https://www.acces-industrie.com/hinowa-lightlift-23-12"],
+ ["Acces Industrie", "X26J+", "R", "Hybride", "tt", 25.6, 13.75, 6.35, 1.34, 4365, "Jlg X26J+", "Fiche Acces Industrie Jlg X26J+", false, "https://www.acces-industrie.com/jlg-x26j-plus"],
+ ["Acces Industrie", "LIGHTLIFT 33.17 IIIS", "R", "Hybride", "tt", 32.6, 16.5, 6.5, 1.7, 7700, "Hinowa LIGHTLIFT 33.17 IIIS", "Fiche Acces Industrie Hinowa LIGHTLIFT 33.17 IIIS", false, "https://www.acces-industrie.com/hinowa-lightlift-33-17-iiis"]
+].map(a=>({lou:a[0],ref:a[1],t:a[2],en:a[3],sol:a[4],h:a[5],d:a[6],L:a[7],l:a[8],kg:a[9],mod:a[10],src:a[11],est:a[12],url:a[13]}));
+N.forEach(n=>{n.kgEst=n.est;n.p=n.kg?n.kg/1000/(n.L*n.l):null});
+const EC={"Électrique":"#2f80d1","Diesel":"#5b6878","Hybride":"#2e9a5b","Manuel":"#8a6d3b"};
+const TN={C:"Ciseaux",M:"Mât vertical",A:"Articulée",T:"Télescopique",R:"Araignée"};
+const ORD={M:0,C:1,A:2,T:3,R:4};
+const S={h:9,d:0,p:0,sol:"tous",lou:"tous",en:"tous",sel:null};
+
+// hauteur de la position de déport maxi (approx.)
+const h0=n=>n.t==="A"||n.t==="T"||n.t==="R"?Math.max(2,n.h*0.42):n.h;
+// déport atteignable à la hauteur de travail h (approximation prudente)
+function dmax(n,h){
+  if(h>n.h+1e-9)return -1;
+  if(n.t==="C")return n.d;
+  if(n.t==="M"){const top=n.h-1.5;return h<=top?n.d:n.d*Math.sqrt(Math.max(0,1-((h-top)/1.5)**2))}
+  const b=h0(n);if(h<=b)return n.d;
+  const k=0.3;return n.d*Math.sqrt(Math.max(0,1-((h-b)/(n.h-b))**2*(1-k*k)));
+}
+// déport depuis la roue = déport depuis l'axe − distance axe → roue (nacelle garée le long de la façade)
+const STAB={"LIGHTLIFT 13.70":2.8,"X23J":3.98,"X26J+":2.5,"LEO 21 GT":2.5}; // largeur stabilisée connue (m)
+const off=n=>n.t==="C"?0:n.t==="R"?(STAB[n.ref]||Math.max(n.l,0.6*n.L))/2:n.l/2;
+const dRoue=(n,h)=>dmax(n,h)<0?-1:dmax(n,h)-off(n);
+const reachOK=n=>dRoue(n,S.h)>=S.d-1e-9;
+const solOK=n=>!S.p||(n.p!=null&&n.p<=S.p+1e-9);
+const fits=n=>reachOK(n)&&solOK(n);
+const show=n=>(S.sol==="tous"||n.sol===S.sol||(S.sol==="dur"&&n.sol==="tt"))&&(S.lou==="tous"||n.lou===S.lou)&&(S.en==="tous"||n.en===S.en);
+const fmt=x=>(Math.round(x*100)/100).toLocaleString("fr-FR");
+const PMAX=1.5;
+function gauge(n,big){
+  if(n.p==null)return '<span class="s">—</span>';
+  const w=Math.min(100,n.p/PMAX*100), over=S.p&&n.p>S.p, col=over?"var(--red)":(S.p?"var(--ok)":"var(--steel)");
+  const lim=S.p?`<i style="left:${Math.min(100,S.p/PMAX*100)}%"></i>`:"";
+  return `<span class="gg${big?" big":""}"><span class="gb"><span style="width:${w}%;background:${col}"></span>${lim}</span><span class="gt">${fmt(Math.round(n.p*100)/100)} t/m²${n.kgEst?" ~":""}</span></span>`;
+}
+const etag=n=>`<span class="et" style="--c:${EC[n.en]}">${n.en}</span>`;
+const sizeKey=n=>n.h*10+n.d-off(n)+ORD[n.t]*0.01;
+
+// ---------- dessin ----------
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const NS="http://www.w3.org/2000/svg";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+
+// dessine la nacelle n dans un repère (X(m),Y(m)) -> px ; base au pied x=0 (axe tourelle) ; target {x,y} plancher
+const C_DK="var(--mach2)",C_OR="var(--mach)",C_ST="var(--steel)",C_TY="#20262e",C_HUB="#c3cbd4";
+function drawMachine(g,n,X,Y,u,tgt){
+  const ow=Math.max(1,1.1*K);
+  const poly=(pts,fill,stroke)=>el("polygon",{points:pts.map(([x,y])=>X(x)+","+Y(y)).join(" "),fill,stroke:stroke||"none","stroke-width":ow,"stroke-linejoin":"round"},g);
+  // caisson de flèche : contour foncé, face orange, reflet
+  const beam=(x1,y1,x2,y2,w,c1,c2)=>{
+    const wp=Math.max(w*u,5*K), a={x1:X(x1),y1:Y(y1),x2:X(x2),y2:Y(y2),"stroke-linecap":"round"};
+    el("line",{...a,stroke:c2||C_DK,"stroke-width":wp},g);
+    el("line",{...a,stroke:c1||C_OR,"stroke-width":Math.max(1,wp-2*ow)},g);
+    const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1; if(l<w*1.2)return;
+    const wm=wp/u, nx=-dy/l*wm*0.2, ny=dx/l*wm*0.2, sx=dx/l*wm*0.5, sy=dy/l*wm*0.5;
+    el("line",{x1:X(x1+nx+sx),y1:Y(y1+ny+sy),x2:X(x2+nx-sx),y2:Y(y2+ny-sy),stroke:"#fff","stroke-opacity":.4,"stroke-width":Math.max(.8,wp*0.13),"stroke-linecap":"round"},g);
+  };
+  const pin=(x,y,r)=>{const rp=Math.max(r*u,2.2*K);el("circle",{cx:X(x),cy:Y(y),r:rp,fill:C_ST},g);el("circle",{cx:X(x),cy:Y(y),r:rp*0.42,fill:C_HUB},g)};
+  const wheel=(x,r)=>{el("circle",{cx:X(x),cy:Y(r),r:r*u,fill:C_TY},g);el("circle",{cx:X(x),cy:Y(r),r:r*u*0.56,fill:C_HUB},g);el("circle",{cx:X(x),cy:Y(r),r:r*u*0.2,fill:C_ST},g)};
+  const jack=(x1,y1,x2,y2)=>{const m=0.55;el("line",{x1:X(x1),y1:Y(y1),x2:X(x1+(x2-x1)*m),y2:Y(y1+(y2-y1)*m),stroke:C_ST,"stroke-width":Math.max(2.5*K,0.16*u),"stroke-linecap":"round"},g);
+    el("line",{x1:X(x1),y1:Y(y1),x2:X(x2),y2:Y(y2),stroke:C_HUB,"stroke-width":Math.max(1.2*K,0.07*u),"stroke-linecap":"round"},g)};
+  // garde-corps + plinthe + plancher, entre xa et xb, plancher à fy
+  const rail=(xa,xb,fy,desk)=>{
+    const hR=1.1, sw=Math.max(1.3*K,u*0.055), posts=Math.max(1,Math.round((xb-xa)/1.2));
+    let d=`M${X(xa)} ${Y(fy)} V${Y(fy+hR)} H${X(xb)} V${Y(fy)} M${X(xa)} ${Y(fy+hR*0.55)} H${X(xb)}`;
+    for(let i=1;i<posts;i++){const x=xa+(xb-xa)*i/posts;d+=` M${X(x)} ${Y(fy)} V${Y(fy+hR)}`}
+    el("path",{d,fill:"none",stroke:C_DK,"stroke-width":sw,"stroke-linecap":"round","stroke-linejoin":"round"},g);
+    el("rect",{x:X(xa),y:Y(fy+0.2),width:(xb-xa)*u,height:0.2*u,fill:C_OR,stroke:C_DK,"stroke-width":ow},g);
+    el("rect",{x:X(xa-0.04),y:Y(fy+0.02),width:(xb-xa+0.08)*u,height:Math.max(2.5*K,0.1*u),fill:C_ST},g);
+    if(desk)el("rect",{x:X(xb-0.36),y:Y(fy+hR+0.06),width:0.32*u,height:0.3*u,rx:0.05*u,fill:C_ST},g);
+  };
+  const L=n.L;
+  let top;
+  if(n.t==="R"){ // araignée vue de l'arrière : 2 chenilles, châssis, stabilisateurs jusqu'au patin
+    const w=n.l, o=off(n), tk=Math.min(0.3,w*0.22), th=0.5;
+    [-1,1].forEach(s=>el("rect",{x:X(s>0?w/2-tk:-w/2),y:Y(0.05+th),width:tk*u,height:th*u,rx:Math.min(tk,th)*u*0.3,fill:C_TY},g));
+    poly([[-w/2+0.05,0.6],[w/2-0.05,0.6],[w/2,0.8],[w/2,1.2],[-w/2,1.2],[-w/2,0.8]],C_ST);
+    [-1,1].forEach(s=>{const x0=s*(w/2-0.1),xf=s*(o-0.05),xk=s*(w/2+(o-w/2)*0.55);
+      beam(x0,1.05,xk,1.55,0.16,C_ST,C_TY);beam(xk,1.55,xf,0.12,0.14,C_ST,C_TY);
+      el("rect",{x:X(xf-0.22),y:Y(0.1),width:0.44*u,height:Math.max(2,0.1*u),rx:1,fill:C_TY},g);pin(xk,1.55,0.08)});
+    top=1.2;
+  }else{
+    const tt=n.sol==="tt", isC=n.t==="C", r=tt?0.42:(n.t==="M"?0.16:isC?0.2:0.3), W=isC?L:n.l, c0=isC?-L:-W/2;
+    const cb=r*0.75, ct=cb+(n.t==="M"?0.38:isC?0.55:0.62);
+    if(isC){
+      poly([[c0,cb+0.12],[c0+0.18,cb],[c0+W-0.18,cb],[c0+W,cb+0.12],[c0+W,ct-0.08],[c0+W-0.1,ct],[c0+0.1,ct],[c0,ct-0.08]],C_ST);
+      wheel(c0+r+0.12,r);wheel(c0+W-r-0.12,r);
+    }else{ // vue de l'arrière : pneus vus de face aux deux bords
+      const tw=Math.min(tt?0.42:0.3,W*0.2);
+      poly([[c0+tw*0.6,cb],[c0+W-tw*0.6,cb],[c0+W-tw*0.6,ct-0.08],[c0+W-tw*0.6-0.1,ct],[c0+tw*0.6+0.1,ct],[c0+tw*0.6,ct-0.08]],C_ST);
+      [c0,c0+W-tw].forEach(x=>{el("rect",{x:X(x),y:Y(2*r),width:tw*u,height:2*r*u,rx:Math.min(tw,2*r)*u*0.35,fill:C_TY},g);
+        el("line",{x1:X(x+tw/2),x2:X(x+tw/2),y1:Y(2*r-0.08),y2:Y(0.08),stroke:"#4a525c","stroke-width":Math.max(1,tw*u*0.25)},g)});
+    }
+    el("line",{x1:X(c0+0.15),x2:X(c0+W-0.15),y1:Y(ct-0.12),y2:Y(ct-0.12),stroke:"#fff","stroke-opacity":.18,"stroke-width":Math.max(1,0.05*u)},g);
+    top=ct;
+  }
+  if(n.t==="C"){ // ciseaux
+    const yP=Math.max(top+0.3,tgt.y), w=Math.min(L*0.88,2.4), x0=-w-(L-w)/2, k=Math.max(2,Math.round((yP-top-0.15)/1.3)), dh=(yP-top-0.15)/k, bw=Math.min(0.2,w*0.08);
+    for(let i=0;i<k;i++){const a=top+0.05+i*dh,b=a+dh;
+      beam(x0+0.1,a,x0+w-0.1,b,bw);beam(x0+w-0.1,a,x0+0.1,b,bw);pin(x0+w/2,(a+b)/2,0.07)}
+    for(let i=0;i<=k;i++){const y=top+0.05+i*dh;pin(x0+0.1,y,0.06);pin(x0+w-0.1,y,0.06)}
+    const ext=Math.max(0,Math.min(n.d,tgt.x-(x0+w)));
+    el("rect",{x:X(x0-0.05),y:Y(yP+0.12),width:(w+ext+0.1)*u,height:0.22*u,fill:C_OR,stroke:C_DK,"stroke-width":ow},g);
+    rail(x0,x0+w+ext,yP+0.12,true);
+    return {bx:x0+w+ext,by:yP};
+  }
+  const px=tgt.x, py=tgt.y, bw=n.t==="M"?1.0:1.6, bx0=px-bw+0.3; // le point de travail est juste devant le garde-corps avant
+  if(n.t==="M"){ // mât vertical télescopique, pendulaire éventuel
+    const jib=n.d>0&&px>0.6, mt=jib?Math.max(top+0.6,Math.min(n.h-2-0.3,py+Math.min(1.2,n.d*0.3))):py;
+    const xm=jib?0:Math.min(0,px-bw/2-0.05);
+    el("rect",{x:X(-0.45),y:Y(top+0.35),width:0.9*u,height:0.35*u,rx:0.06*u,fill:C_OR,stroke:C_DK,"stroke-width":ow},g);
+    const sec=3, sh=(mt-top)/sec;
+    for(let i=0;i<sec;i++){const w=0.34-i*0.07;el("rect",{x:X(xm-w/2),y:Y(top+(i+1)*sh+0.05),width:w*u,height:(sh+0.05)*u,fill:i%2?C_HUB:C_ST,stroke:C_TY,"stroke-width":ow*0.7},g)}
+    if(jib){beam(0,mt,bx0-0.05,py+0.45,0.16);pin(0,mt,0.07)}
+    rail(bx0,bx0+bw,py,true);
+    return {bx:px,by:py};
+  }
+  // tourelle avec contrepoids
+  const tr=-Math.min(L/2-0.15,1.4), tf=0.7, tH=0.85;
+  poly([[tr+0.15,top+0.08],[tf,top+0.08],[tf,top+tH*0.7],[tf-0.25,top+tH],[tr+0.35,top+tH],[tr,top+tH*0.65],[tr,top+0.15]],C_OR,C_DK);
+  el("rect",{x:X(tr+0.12),y:Y(top+tH*0.62),width:Math.min(0.7,(tf-tr)*0.35)*u,height:0.3*tH*u,rx:0.04*u,fill:C_DK,opacity:.55},g);
+  el("rect",{x:X(-0.55),y:Y(top+0.08),width:1.1*u,height:Math.max(2,0.1*u),fill:C_TY},g); // couronne d'orientation
+  const bp=[0.3,top+tH*0.75]; // pied de flèche
+  if(n.t==="T"){ // télescopique : une flèche en deux tronçons
+    const ex=bx0-0.15, ey=py+0.55, mx=bp[0]+(ex-bp[0])*0.55, my=bp[1]+(ey-bp[1])*0.55;
+    jack(tf-0.2,top+0.3,bp[0]+(ex-bp[0])*0.3,bp[1]+(ey-bp[1])*0.3);
+    beam(mx,my,ex,ey,0.36);beam(bp[0],bp[1],mx+(ex-bp[0])*0.04,my+(ey-bp[1])*0.04,0.52);
+    pin(bp[0],bp[1],0.12);
+    beam(ex,ey,bx0+0.02,py+0.25,0.14,C_ST,C_TY);
+  }else{ // articulée / araignée : flèche inférieure + flèche supérieure + pendulaire
+    const art=Math.min(Math.max(top+1.2,h0(n)*0.95),Math.max(top+1.2,py-0.4)), ax=Math.min(Math.max(px*0.25,0.5),1.4);
+    jack(tf-0.15,top+0.35,bp[0]+(ax-bp[0])*0.55,bp[1]+(art-bp[1])*0.55);
+    beam(bp[0],bp[1],ax,art,0.5);
+    const jx=bx0-0.9, jy=py+0.6;
+    beam(ax,art,jx,jy,0.42);
+    beam(jx,jy,bx0-0.05,py+0.35,0.2);
+    pin(bp[0],bp[1],0.14);pin(ax,art,0.15);pin(jx,jy,0.1);
+  }
+  rail(bx0,bx0+bw,py,true);
+  return {bx:px,by:py};
+}
+
+function envelope(n,X,Y){ // polygone de la zone atteignable par le plancher+2 m (hauteur de travail)
+  const pts=[];const steps=40;
+  for(let i=0;i<=steps;i++){const h=n.h*i/steps;const dm=dmax(n,h);pts.push([Math.max(0,dm),h])}
+  let d=`M${X(0)} ${Y(0)} `+pts.map(p=>`L${X(p[0])} ${Y(p[1])}`).join(" ")+` L${X(0)} ${Y(n.h)} Z`;
+  return d;
+}
+
+let K=1,KT=1; // taille d'écran → épaisseurs et textes lisibles quelle que soit la largeur
+// cote : trait fin, petits traits d'extrémité, valeur au milieu
+function cote(sv,x1,y1,x2,y2,txt,col,side){
+  const vert=Math.abs(x2-x1)<1;const t=5*K;
+  el("line",{x1,y1,x2,y2,stroke:col,"stroke-width":1.3*K},sv);
+  if(vert){[y1,y2].forEach(y=>el("line",{x1:x1-t,x2:x1+t,y1:y,y2:y,stroke:col,"stroke-width":1.3*K},sv))}
+  else{[x1,x2].forEach(x=>el("line",{x1:x,x2:x,y1:y1-t,y2:y1+t,stroke:col,"stroke-width":1.3*K},sv))}
+  const tx=vert?x1+(side||1)*8*K:(x1+x2)/2, ty=vert?(y1+y2)/2+5*K:y1+(side||1)*18*K;
+  const e=el("text",{x:tx,y:ty,"text-anchor":vert?(side<0?"end":"start"):"middle","font-size":14*K,"font-weight":600,fill:col,"paint-order":"stroke",stroke:"var(--card)","stroke-width":4*K},sv);e.textContent=txt;
+}
+function scene(){
+  const sv=document.getElementById("sc");sv.innerHTML="";K=Math.min(2.6,Math.max(1,1000/(sv.getBoundingClientRect().width||1000)));
+  const vis=N.filter(show), ok=vis.filter(fits).sort((a,b)=>sizeKey(a)-sizeKey(b));
+  let n=S.sel&&N.find(x=>x.lou+x.ref===S.sel); if(!n||!show(n)) n=ok[0]||vis.slice().sort((a,b)=>sizeKey(b)-sizeKey(a))[0];
+  const W=1000,Hh=K>2?820:K>1.4?640:520,ml=44*K,mb=40+20*K,mt=16;sv.setAttribute("viewBox",`0 0 ${W} ${Hh}`);
+  const o=off(n); // origine du repère = roue côté façade ; axe de la tourelle en x=-o
+  const hMax=Math.max(S.h+2,n.h+1.5,8), dSpan=Math.max(S.d+3.5,n.d-o+1.5,7);
+  const xMin=n.t==='C'?-(n.L+1.2):-(o+Math.max(o,1.6)+1);
+  const u=Math.min((W-ml-16)/(dSpan-xMin),(Hh-mb-mt)/hMax);
+  const X=x=>ml+(x-xMin)*u, Y=y=>Hh-mb-y*u, XA=x=>X(x-o); // XA : repère de la machine (axe)
+  // repères de hauteur discrets (pas de quadrillage)
+  const stp=hMax>30?10:hMax>14?5:2;
+  for(let y=stp;y<=hMax;y+=stp){el("line",{x1:ml,x2:W-8,y1:Y(y),y2:Y(y),stroke:"var(--grid)","stroke-width":1},sv);el("text",{x:ml-6,y:Y(y)+4,"text-anchor":"end","font-size":12*K,fill:"var(--mute)"},sv).textContent=y+" m"}
+  // façade : simple mur derrière le point de travail, débord de toit
+  const wx=S.d+0.6, roofY=Math.max(1,S.h-(S.d>0.6?1.4:0.8));
+  el("rect",{x:X(wx),y:Y(roofY),width:Math.max(0,W-8-X(wx)),height:roofY*u,fill:"var(--grid)",opacity:.75},sv);
+  el("path",{d:`M${X(wx)} ${Y(0)} V${Y(roofY)} H${W-8}`,fill:"none",stroke:"var(--mute)","stroke-width":1.5},sv);
+  el("path",{d:`M${X(wx-0.5)} ${Y(roofY)} L${X(wx+2.2)} ${Y(roofY+0.9)} H${W-8}`,fill:"none",stroke:"var(--mute)","stroke-width":1.5},sv);
+  // sol
+  el("line",{x1:ml,x2:W-8,y1:Y(0),y2:Y(0),stroke:"var(--ink)","stroke-width":1.5},sv);
+  // zone atteignable
+  el("path",{d:envelope(n,XA,Y),fill:"color-mix(in srgb,var(--mach) 8%,transparent)",stroke:"color-mix(in srgb,var(--mach) 55%,transparent)","stroke-width":1.2},sv);
+  // axe de rotation
+  if(n.t!=="C")el("line",{x1:XA(0),x2:XA(0),y1:Y(0)+6,y2:Y(Math.max(n.h,S.h)+0.6),stroke:"var(--mute)","stroke-dasharray":"2 5","stroke-width":1},sv);
+  // nacelle
+  const reach=reachOK(n);
+  let tx=S.d, ty=S.h;
+  if(!reach){ if(S.h>n.h){ty=n.h;tx=Math.min(S.d,Math.max(-o,dRoue(n,n.h-0.01)))} else{tx=Math.max(-o,dRoue(n,S.h))} }
+  const g=el("g",{},sv);
+  drawMachine(g,n,XA,Y,u,{x:tx+o,y:ty-2});
+  // point de travail + cotes
+  const tc=reach?"var(--ok)":"var(--red)";
+  el("circle",{cx:X(S.d),cy:Y(S.h),r:6*K,fill:"var(--card)",stroke:tc,"stroke-width":2.5*K},sv);
+  el("circle",{cx:X(S.d),cy:Y(S.h),r:2*K,fill:tc},sv);
+  if(S.d>0)cote(sv,X(0),Y(0)+14*K,X(S.d),Y(0)+14*K,fmt(S.d)+" m",tc,1);
+  const cx2=X(S.d)+(S.d>0.6?-14:14)*K;
+  cote(sv,cx2,Y(0),cx2,Y(S.h),fmt(S.h)+" m",tc,S.d>0.6?-1:1);
+  if(n.t!=="C")el("text",{x:XA(0),y:Y(0)+36*K,"text-anchor":"middle","font-size":12*K,fill:"var(--mute)"},sv).textContent="axe";
+  el("text",{x:X(0)-6*K,y:Y(0)+18*K,"text-anchor":"end","font-size":12*K,"font-weight":600,fill:"var(--ink)"},sv).textContent=n.t==="C"?"plancher":n.t==="R"?"patin":"roue";
+  topView(n);
+  // titre
+  document.getElementById("sname").textContent=`${n.lou} ${n.ref.startsWith("Mât")||n.ref.startsWith("Ciseaux")||n.ref.startsWith("Art")||n.ref.startsWith("Araign")?"":n.ref} — ${TN[n.t]} ${n.en.toLowerCase()} ${fmt(n.h)} m`;
+  document.getElementById("smeta").innerHTML=(reach?'<span class="badge b-ok">✓ atteint le point</span>':'<span class="badge b-no">✗ ne l\'atteint pas</span>')+(S.p?(solOK(n)?' <span class="badge b-ok">✓ sol OK</span>':' <span class="badge b-no">✗ trop lourd pour le sol</span>'):'')+(n.est?' <span class="badge b-est">estimation</span>':'');
+  document.getElementById("det").innerHTML=[
+    ["Hauteur de travail",fmt(n.h)+" m"],["Hauteur de plancher",fmt(n.h-2)+" m"],["Déport maxi depuis la roue",fmt(Math.max(0,n.d-off(n)))+" m"+(n.t==="R"&&!STAB[n.ref]?" (patins estimés)":"")],["Déport fiche (depuis l'axe)",fmt(n.d)+" m"],
+    ["Encombrement (L × l)",fmt(n.L)+" × "+fmt(n.l)+" m"],["Poids",n.kg?n.kg.toLocaleString("fr-FR")+" kg"+(n.kgEst?" (estimé)":""):"—"],
+    ["Charge au sol",gauge(n,true)],["Énergie",etag(n)],
+    ["Sol",n.sol==="tt"?"Tout-terrain":"Sol dur"],["Modèle type",esc(n.mod)],["Source",n.url?`<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.src)} ↗</a>`:esc(n.src)]
+  ].map(([a,b])=>`<div><span>${a}</span><b${a==="Source"||a==="Modèle type"||a.startsWith("Charge")||a==="Énergie"?' style="font:600 15px Barlow,sans-serif"':''}>${b}</b></div>`).join("");
+  return {vis,ok};
+}
+
+// ---------- vue de dessus : nacelle garée le long de la façade ----------
+function topView(n){
+  const sv=document.getElementById("tp");sv.innerHTML="";KT=Math.min(3,Math.max(1,520/(sv.getBoundingClientRect().width||520)));
+  const C=n.t==="C", L=n.L, l=n.l, o=off(n), T=o+S.d; // T : point de travail depuis l'axe
+  const dm=dmax(n,S.h), R=Math.max(n.d,T,C?L:L/2,o,2)+0.6, u=230/R, cx=C?260+Math.min(120,L*u/2):260, cy=260;
+  const X=x=>cx+x*u, Y=y=>cy-y*u;
+  const ok=reachOK(n), tc=ok?"var(--ok)":"var(--red)";
+  const ow=1.1*KT, R4=(x,y,w,h,f,s,rx)=>el("rect",{x:X(x),y:Y(y+h),width:w*u,height:h*u,rx:rx==null?3:rx,fill:f,stroke:s||"none","stroke-width":ow},sv);
+  const lab=(x,y,t,anc,col)=>el("text",{x,y,"text-anchor":anc||"middle","font-size":13*KT,"font-weight":600,fill:col||"var(--mute)","paint-order":"stroke",stroke:"var(--card)","stroke-width":4*KT},sv).textContent=t;
+  // façade derrière le point de travail
+  const fx=X(T+0.6); if(fx<510){el("rect",{x:fx,y:10,width:Math.max(0,512-fx),height:500,fill:"var(--grid)",opacity:.6},sv);el("line",{x1:fx,x2:fx,y1:10,y2:510,stroke:"var(--mute)","stroke-width":1.3},sv);lab(fx<380?fx+8*KT:fx-8*KT,26*KT,"façade",fx<380?"start":"end")}
+  if(C){ // ciseaux vus de dessus : le plancher sort vers la façade
+    if(n.d>0){el("rect",{x:X(0),y:Y(l*0.45),width:n.d*u,height:l*0.9*u,fill:"color-mix(in srgb,var(--mach) 10%,transparent)",stroke:"color-mix(in srgb,var(--mach) 55%,transparent)","stroke-width":1.2},sv);
+      R4(0,-l*0.42,Math.min(n.d,S.d>0?S.d:n.d),l*0.84,"none",C_DK,1);}
+    const wl=Math.min(0.75,L*0.18),ww=Math.min(0.32,l*0.18);[-L+0.12,-wl-0.12].forEach(x=>[-1,1].forEach(s=>R4(x,s>0?l/2-ww*0.35:-l/2-ww*0.65,wl,ww,C_TY,null,2)));
+    R4(-L,-l/2,L,l,C_ST);
+    R4(-L+0.08,-l/2+0.08,L-0.16,l-0.16,C_OR,C_DK,2);
+  }else{ // nacelle garée le long de la façade : longueur à la verticale, roues côté façade à x=o
+    if(dm>0)el("circle",{cx:X(0),cy:Y(0),r:dm*u,fill:"color-mix(in srgb,var(--mach) 8%,transparent)",stroke:"color-mix(in srgb,var(--mach) 55%,transparent)","stroke-width":1.2},sv);
+    if(n.t==="R"){const a=L*0.45;
+      [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([i,j])=>{el("line",{x1:X(i*l*0.3),y1:Y(j*L*0.3),x2:X(i*(o-0.2)),y2:Y(j*a),stroke:C_ST,"stroke-width":Math.max(4*KT,0.16*u),"stroke-linecap":"round"},sv);
+        el("circle",{cx:X(i*(o-0.2)),cy:Y(j*a),r:Math.max(4*KT,0.2*u),fill:C_TY},sv)});
+      const tl=Math.min(L*0.75,2.6);[-1,1].forEach(s=>R4(s>0?l/2-0.28:-l/2,-tl/2,0.28,tl,C_TY,null,4));
+    }else{const wl=Math.min(0.75,L*0.18),ww=Math.min(0.32,l*0.2);[-1,1].forEach(s=>[-1,1].forEach(j=>R4(s>0?l/2-ww:-l/2,j>0?L/2-wl-0.12:-L/2+0.12,ww,wl,C_TY,null,2)))}
+    R4(-l/2+(n.t==="R"?0.28:0.06),-L/2,l-(n.t==="R"?0.56:0.12),L,"color-mix(in srgb,var(--steel) 45%,var(--card))",C_ST);
+    // flèche tournée vers le point de travail, tourelle par-dessus
+    const bl=Math.max(0,Math.min(T,dm));
+    if(bl>0.9){const bw=Math.max(5*KT,0.32*u);
+      el("line",{x1:X(0),y1:Y(0),x2:X(bl-0.35),y2:Y(0),stroke:C_DK,"stroke-width":bw,"stroke-linecap":"round"},sv);
+      el("line",{x1:X(0),y1:Y(0),x2:X(bl-0.35),y2:Y(0),stroke:C_OR,"stroke-width":Math.max(1,bw-2*ow),"stroke-linecap":"round"},sv);
+      const pw=n.t==="M"?1.0:1.6;R4(bl-0.35,-pw/2,0.8,pw,"color-mix(in srgb,var(--mach) 25%,var(--card))",C_DK,2);}
+    const tr=-Math.min(L/2-0.15,1.4), tw2=Math.min(l*0.8,1.9);
+    R4(tr,-tw2/2,0.7-tr,tw2,C_OR,C_DK,Math.max(4,tw2*u*0.25));
+    el("circle",{cx:X(0),cy:Y(0),r:Math.max(3*KT,0.16*u),fill:C_HUB,stroke:C_DK,"stroke-width":ow},sv);
+    // repère roue
+    el("line",{x1:X(o),x2:X(o),y1:Y(L/2)-6*KT,y2:Y(-L/2)+6*KT,stroke:"var(--ink)","stroke-width":1.2*KT,"stroke-dasharray":`${3*KT} ${3*KT}`},sv);
+    lab(X(o),Y(-L/2)+20*KT,n.t==="R"?"patin":"roue","middle","var(--ink)");
+  }
+  // déport depuis la roue
+  el("line",{x1:X(o),y1:Y(0),x2:X(T),y2:Y(0),stroke:tc,"stroke-width":2*KT},sv);
+  el("circle",{cx:X(T),cy:Y(0),r:6*KT,fill:"var(--card)",stroke:tc,"stroke-width":2.5*KT},sv);
+  el("circle",{cx:X(T),cy:Y(0),r:2*KT,fill:tc},sv);
+  if(S.d>0)lab((X(o)+X(T))/2,Y(0)-10*KT,fmt(S.d)+" m","middle",tc);
+  if(!C&&dm>0){const a=-Math.PI*0.75,px=X(dm*Math.cos(a)),py=Y(dm*Math.sin(a));
+    lab(px-4*KT,py+14*KT,fmt(dm)+" m","end","var(--mach2)");}
+  document.getElementById("tph").textContent=C?"Vue de dessus":"Vue de dessus · garée le long de la façade";
+  const cap=document.getElementById("tcap");
+  if(dm<0)cap.textContent=`Trop basse pour ${fmt(S.h)} m.`;
+  else if(C)cap.textContent=`Les ciseaux ne tournent pas : l'extension (${fmt(n.d)} m) sort au bout du plancher.`;
+  else cap.textContent=`Nacelle garée le long de la façade. À ${fmt(S.h)} m, le panier va jusqu'à ${fmt(Math.max(0,dRoue(n,S.h)))} m depuis la ${n.t==="R"?"patin":"roue"} (${fmt(dm)} m depuis l'axe).`.replace("la patin","le patin");
+}
+function mini(n,ok){
+  const s=el("svg",{viewBox:"0 0 86 70"});
+  const back=n.t==="C"?n.L:Math.max(off(n),1.5);
+  const u=Math.min(62/(n.h+0.3),80/(n.d+back+1));
+  const X=x=>4+(x+back+0.5)*u, Y=y=>64-y*u;
+  el("line",{x1:2,x2:84,y1:64,y2:64,stroke:"var(--line)","stroke-width":1.5},s);
+  const g=el("g",{},s);
+  const b=h0(n);
+  drawMachine(g,n,X,Y,u,(n.t==="A"||n.t==="T"||n.t==="R")?{x:n.d*0.6,y:n.h*0.78-2}:{x:n.d,y:n.h-2});
+  if(!ok)s.style.filter="grayscale(1)";
+  return s;
+}
+
+function render(){
+  document.getElementById("pv").innerHTML=S.p?fmt(S.p)+" <small>t/m²</small>":"Pas de limite";document.getElementById("hv").textContent=fmt(S.h);document.getElementById("dv").textContent=fmt(S.d);
+  const {vis,ok}=scene();
+  document.getElementById("cnt").textContent=ok.length?`${ok.length} nacelle${ok.length>1?"s conviennent":" convient"}`:"Aucune nacelle ne convient";
+  document.getElementById("cnt2").textContent=ok.length?`La plus petite : ${ok[0].lou} ${ok[0].ref} (${TN[ok[0].t].toLowerCase()} ${fmt(ok[0].h)} m). Clique une carte pour la voir en pose.`:(S.p&&N.filter(show).some(reachOK)?"Les nacelles qui atteignent le point sont trop lourdes pour le sol choisi : répartir la charge (plaques, platelage) ou vérifier la portance réelle.":"Rapprocher la nacelle, réduire le déport ou demander une nacelle sur porteur / araignée plus grande.");
+  const L=document.getElementById("list");L.innerHTML="";
+  const rest=vis.filter(n=>!fits(n)).sort((a,b)=>sizeKey(a)-sizeKey(b));
+  const mk=n=>{
+    const f=fits(n);
+    const btn=document.createElement("button");btn.className="nc"+(f?"":" off");btn.setAttribute("aria-pressed",S.sel===n.lou+n.ref?"true":"false");
+    btn.appendChild(mini(n,f));
+    const dv=document.createElement("div");
+    dv.innerHTML=`<b>${n.lou} · ${n.ref}</b><div class="k">${fmt(n.h)} m <em>haut.</em> · ${fmt(Math.max(0,n.d-off(n)))} m <em>déport roue</em></div><div class="s">${etag(n)} ${TN[n.t]} · ${n.sol==="tt"?"tout-terrain":"sol dur"}${n.est?" · <span style='color:var(--warn)'>estimation</span>":""}</div>${gauge(n,false)}<div class="s">${f?"✓ convient":"✗ "+(S.h>n.h?"trop basse":!reachOK(n)?"déport insuffisant":"trop lourde pour le sol")}</div>`;
+    btn.appendChild(dv);
+    btn.onclick=()=>{S.sel=n.lou+n.ref;render();document.querySelector(".scene").scrollIntoView({behavior:"smooth",block:"start"})};
+    return btn;
+  };
+  ok.forEach(n=>L.appendChild(mk(n)));
+  const R=document.getElementById("rest");R.innerHTML="";
+  document.getElementById("restn").textContent=`Ne conviennent pas (${rest.length})`;
+  rest.forEach(n=>R.appendChild(mk(n)));
+}
+const h=document.getElementById("h"),d=document.getElementById("d");
+h.oninput=()=>{S.h=+h.value;S.sel=null;render()};d.oninput=()=>{S.d=+d.value;S.sel=null;render()};
+const pI=document.getElementById("p");pI.oninput=()=>{S.p=+pI.value;S.sel=null;render()};
+for(const id of ["sol","lou","en"])document.getElementById(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S[id]=b.dataset.v;S.sel=null;[...e.currentTarget.children].forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));render()});
+// Ajout grille MCA : hauteur réglée depuis la grille (nacelles.html#h12 = 12 m)
+function fromHash(){const m=location.hash.match(/h(\d+(?:[.,]\d+)?)/);if(!m)return false;const v=Math.min(+h.max,Math.max(+h.min,parseFloat(m[1].replace(",","."))));S.h=v;h.value=v;S.sel=null;return true}
+fromHash();window.addEventListener("hashchange",()=>{if(fromHash())render()});
+render();
+let rzT;addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(render,150)});
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body>
+</html>

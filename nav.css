@@ -1,0 +1,19 @@
+/* Bandeau commun aux 4 pages (logo + navigation) et couleurs MCA : vert forêt, orange, or */
+.mcanav{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;background:#1e4632;padding:10px max(4vw,14px) 0;border-bottom:3px solid #d06a26;font:600 15px Barlow,system-ui,sans-serif}
+.mcalogo{display:inline-flex;background:#fff;border-radius:10px;padding:5px 12px;margin-bottom:10px}
+.mcalogo img{display:block;height:38px;width:auto}
+.mcalinks{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.mcalinks::-webkit-scrollbar{display:none}
+.mcalinks a{flex:1 0 auto;text-align:center;color:#cfe0d5;text-decoration:none;padding:12px 14px;min-height:46px;border-bottom:3px solid transparent;white-space:nowrap}
+.mcalinks a:hover{color:#fff}
+.mcalinks a[aria-current=page]{color:#fff;border-bottom-color:#e3ad3b}
+.mcanav a:focus-visible{outline:3px solid #e3ad3b;outline-offset:-3px}
+@media(max-width:620px){.mcalinks{flex:1 1 100%;margin-left:0}.mcalogo{margin-bottom:0}}
+@media(max-width:560px){.mcalinks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}.mcalinks a{padding:10px 4px;min-height:44px;font-size:14.5px}}
+.mcaback{display:inline-block;margin:0 0 10px;color:#cfe0d5;font:600 14px Barlow,system-ui,sans-serif;text-decoration:none}
+.mcaback:hover{color:#fff;text-decoration:underline}
+/* Habillage des en-têtes des pages Camions et Nacelles (couleurs seulement) */
+html:root{color-scheme:light;--band:#1e4632;--bg:#fff}
+.top p,.top .ctl label,.top .val small,.top .hint{color:#cfe0d5}
+.top .seg button{border-color:#5f8a72}
+@media print{.mcanav,.mcaback{display:none!important}}

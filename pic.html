@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PIC — plan d'installation de chantier MCA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="nav.css?v=5">
+<style>
+/* PIC : le plan de masse en fond, les installations posées à l'échelle par-dessus.
+   Couleurs MCA : vert forêt (bandeau, bungalows), orange (clôture, nacelles, sélection), or (zones) ; vert/orange/rouge du verdict pour la grue. */
+:root{color-scheme:light;--g:#1e4632;--or:#d06a26;--gold:#e3ad3b;--bg:#fff;--card:#fff;--ink:#1f2622;--mute:#6b736e;--line:#e6e2d8;--soft:#f2efe7;--alt:#f8f5ee;--ok:#2e9a5b;--warn:#d08a00;--red:#c8382c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+.top{background:var(--g);color:#fff;padding:14px max(4vw,14px) 14px}
+.top h1{font-size:clamp(26px,4vw,38px)}
+.top p{margin:4px 0 0;color:#cfe0d5;max-width:90ch;font-size:15px}
+.work{display:grid;grid-template-columns:340px minmax(0,1fr);min-height:calc(100vh - 150px)}
+@media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}.stagewrap{order:-1;height:62vh!important;position:relative!important;top:0!important}}
+.side{border-right:1px solid var(--line);padding:10px 14px 40px;display:grid;gap:10px;align-content:start;background:#fff}
+.box{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.box.alt{background:var(--alt)}
+.box h2{font-size:21px;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.box h2 .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:13px;background:#fbeee3;color:#b4561a;font:700 15px Barlow,sans-serif}
+.box p,.k{margin:0 0 6px;color:var(--mute);font-size:14px}
+.btn{min-height:42px;padding:7px 12px;border-radius:9px;border:1px solid #d9d4c8;background:#fff;font-weight:600;font-size:15px;cursor:pointer;line-height:1.15}
+.btn:hover{border-color:var(--g)}
+.btn.pri{background:var(--g);border-color:var(--g);color:#fff}
+.btn.or{background:var(--or);border-color:var(--or);color:#fff}
+.btn.on{outline:3px solid var(--gold);outline-offset:1px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.pal .btn{text-align:left;font-size:14.5px;display:flex;gap:8px;align-items:center}
+.pal .btn i{flex:0 0 auto;width:14px;height:14px;border-radius:3px;display:inline-block}
+label.f{display:block;font-weight:600;font-size:14px;margin:6px 0 2px}
+input[type=number],input[type=text],select{width:100%;min-height:40px;padding:6px 10px;border-radius:9px;border:1px solid #d9d4c8;background:#fff;font-size:16px}
+input[type=range]{width:100%;accent-color:var(--or)}
+.res{font-size:14.5px;margin:6px 0 0;padding:0;list-style:none}
+.res li{padding:4px 0;border-top:1px solid var(--line)}
+.res li:first-child{border-top:0}
+.res b{font-weight:600}
+#bvRes{display:flex;flex-wrap:wrap;gap:6px}#bvRes li{border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:#fff}
+details.more{margin-top:8px;font-size:13.5px;color:var(--mute)}details.more summary{cursor:pointer;font-weight:600;color:var(--ink)}details.more .note{padding:4px 0 0}
+.warn{color:#9a4a12;font-size:14px}
+.stagewrap{position:sticky;top:0;height:calc(100vh - 10px);background:#eef0ec;overflow:hidden}
+#sv{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:#f6f6f2}
+#sv.pan{cursor:grabbing}#sv.pick{cursor:crosshair}
+.hud{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:8px;padding:4px 10px 6px;font:600 13px Barlow,sans-serif;pointer-events:none}
+.hud button{pointer-events:auto;margin-left:8px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 8px;font:600 12px Barlow,sans-serif;color:var(--green,#1e4632);cursor:pointer}
+.hud .sc{font-weight:500;margin-bottom:3px}
+aside{counter-reset:st}aside .box h2 .n{counter-increment:st}aside .box h2 .n::before{content:counter(st)}
+.hud .bar{height:6px;border:1.5px solid var(--ink);border-top:0;margin-top:2px}
+.zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}
+.zoom .btn{width:44px;padding:0;font-size:20px}
+.msg{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:7px 16px;font-weight:600;font-size:14.5px;max-width:92%;text-align:center;display:none}
+.msg.on{display:block}
+.empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:var(--mute);text-align:center;padding:20px}
+.empty b{display:block;color:var(--ink);font:700 24px "Barlow Condensed",sans-serif}
+.lg{font-size:13.5px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.note{color:var(--mute);font-size:13px;padding:6px 2px}
+.sel h2{color:var(--or)}
+#printArea{display:none}
+@media print{
+  @page{size:A3 landscape;margin:8mm}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important}
+  #printArea svg{width:100%;height:auto;display:block}
+}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chantier MCA">
+<meta name="theme-color" content="#1e4632">
+</head>
+<body>
+<nav class="mcanav" aria-label="Pages"><a class="mcalogo" href="index.html" aria-label="MCA Scop, accueil de la grille"><img src="logo.svg" alt="MCA Scop" width="110" height="38"></a><div class="mcalinks"><a href="index.html">Grille</a><a href="reservations.html">Réservations</a><a href="camions.html">Camions</a><a href="levage.html">Levage</a><a href="nacelles.html">Nacelles</a><a href="pic.html" aria-current="page">PIC</a></div></nav>
+<header class="top">
+  <a class="mcaback" href="index.html">← Retour à la grille</a>
+  <h1>Plan d'installation de chantier</h1>
+  <p>Ouvre le plan de masse (PDF ou image), règle l'échelle, puis pose la grue, les camions, la base vie, les zones et la clôture à l'échelle. Tout reste enregistré sur cet appareil.</p>
+</header>
+
+<div class="work">
+<aside class="side" aria-label="Réglages du PIC">
+  <section class="box">
+    <h2><span class="n"></span>Plan de masse</h2>
+    <p id="planInfo">Aucun plan : tu peux quand même dessiner sur un fond quadrillé.</p>
+    <div class="row">
+      <label class="btn pri" for="file" style="display:inline-flex;align-items:center">Ouvrir un PDF ou une image</label>
+      <input id="file" type="file" accept="application/pdf,image/*" hidden>
+      <button class="btn" id="bNoPlan" type="button">Retirer le plan</button>
+    </div>
+    <label class="f" for="nord">Nord (angle sur le plan)</label><input id="nord" type="range" min="0" max="359" value="0">
+    <div id="pageRow" class="row" style="margin-top:6px;display:none"><label class="f" for="pdfPage" style="margin:0">Page du PDF</label><select id="pdfPage" style="width:auto"></select></div>
+  </section>
+
+  <section class="box" id="scaleBox">
+    <h2><span class="n"></span>Échelle</h2>
+    <p id="scaleInfo">Échelle non réglée (1 carreau = 10 m par défaut).</p>
+    <div class="row"><button class="btn" id="bCal" type="button">Mesurer 2 points sur le plan</button></div>
+    <div id="calRow" style="display:none"><label class="f" for="calD">Distance réelle entre les 2 points (m)</label><div class="row"><input id="calD" type="number" min="0.1" step="0.01" style="flex:1"><button class="btn pri" id="bCalOk" type="button">Valider</button></div></div>
+    <div id="foundRow" class="row k" style="margin:4px 0"></div>
+    <div id="ratioRow" style="display:none"><label class="f" for="ratio">Échelle du PDF : 1 /</label><div class="row"><input id="ratio" type="number" min="10" step="10" placeholder="500" style="flex:1"><button class="btn" id="bRatio" type="button">Appliquer</button></div></div>
+  </section>
+
+  <section class="box">
+    <h2><span class="n"></span>Ajouter sur le plan</h2>
+    <p>L'élément se pose au centre de la vue : fais-le glisser à sa place.</p>
+    <div class="pal" id="pal"></div>
+    <div class="row" style="margin-top:6px"><button class="btn" id="bFence" type="button">✏️ Tracer la clôture</button><button class="btn" id="bMes" type="button">📏 Mesurer</button><button class="btn" id="bUndo" type="button" disabled>↶ Annuler</button></div>
+  </section>
+
+  <section class="box sel" id="selBox" style="display:none" aria-live="polite">
+    <h2 id="selT">Sélection</h2>
+    <div id="selBody"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="bRotL" type="button">⟲ 15°</button><button class="btn" id="bRotR" type="button">⟳ 15°</button><button class="btn" id="bDup" type="button">Dupliquer</button><button class="btn" id="bDel" type="button" style="color:var(--red)">Supprimer</button></div>
+  </section>
+
+  <section class="box alt">
+    <h2><span class="n"></span>Base vie</h2>
+    <p>Effectif maxi en même temps sur le chantier.</p>
+    <div class="grid2"><div><label class="f" for="effH">Hommes</label><input id="effH" type="number" min="0" step="1" value="6"></div><div><label class="f" for="effF">Femmes</label><input id="effF" type="number" min="0" step="1" value="0"></div></div>
+    <ul class="res" id="bvRes"></ul>
+    <div class="row" style="margin-top:6px"><button class="btn pri" id="bBV" type="button">Placer la base vie sur le plan</button></div>
+    <details class="more"><summary>Détails et règles</summary><ul class="res" id="bvMore"></ul><p class="note">Loi : 1 lavabo pour 10 (R4534-141), 1 WC + 1 urinoir pour 20 hommes, 2 WC pour 20 femmes (R4228-10). Recommandation CRAMIF / OPPBTP : réfectoire et vestiaire 1,5 m² par personne, sanitaires 0,75 m², 1 lavabo pour 4, 1 WC pour 16, 1 douche pour 16. Bungalows Kiloutou : dimensions des fiches (déc. 2026).</p></details>
+  </section>
+
+  <section class="box">
+    <h2><span class="n"></span>Sortir le PIC</h2>
+    <label class="f" for="nom">Chantier</label><input id="nom" type="text" placeholder="Nom du chantier">
+    <div class="row" style="margin-top:8px"><button class="btn pri" id="bPrint" type="button">Imprimer / PDF (A3)</button><button class="btn" id="bPng" type="button">Image PNG</button></div>
+    <div class="row" style="margin-top:6px"><button class="btn" id="bClear" type="button" style="color:var(--red)">Tout effacer</button></div>
+  </section>
+  <p class="note">Valeurs indicatives : les cercles de grue viennent des abaques de la page Levage (zone verte = pièce ≤ 80 % de la capacité). Faire valider le plan de levage par le grutiste et le PIC par le coordonnateur SPS.</p>
+</aside>
+
+<div class="stagewrap" id="stage">
+  <svg id="sv" role="img" aria-label="Plan d'installation de chantier"></svg>
+  <div class="empty" id="empty"><div><b>Ouvre ton plan de masse</b>PDF ou image, à gauche (étape 1)</div></div>
+  <div class="hud" id="hud"></div>
+  <div class="zoom"><button class="btn" id="zIn" type="button" aria-label="Zoomer">+</button><button class="btn" id="zOut" type="button" aria-label="Dézoomer">−</button><button class="btn" id="zFit" type="button" aria-label="Voir tout le plan" style="font-size:15px">⤢</button></div>
+  <div class="msg" id="msg"></div>
+</div>
+</div>
+<div id="printArea"></div>
+
+<script>
+{
+// ---------- données ----------
+// Engins : mêmes abaques que la page Levage (levage.html, tableau E). Si un abaque change, le modifier aux deux endroits.
+const E=[
+ {id:"mca",n:"Camion grue MCA",k:"HIAB XS 544 E-6 + fléchette",g:"Camion grue",r:[4,6,8,10,11,13,15,20,25,26],c:[10.7,7.8,5.8,4.55,3.75,3.1,2.68,1.36,1.0,0.84],L0:10,W0:2.55},
+ {id:"ppm",n:"Camion grue PPM · Le Bihan",k:"Palfinger PK 580 TEC G + jib",g:"Camion grue",r:[4,6,8,10,12,15,17,19,21,24,26,28,30,31.5],c:[10.57,7.37,5.36,4.12,3.22,2.63,2.18,1.89,1.68,0.77,0.70,0.64,0.59,0.55],L0:10,W0:2.55},
+ {id:"gm70",n:"Grue mobile 70 t · Le Bihan",k:"Liebherr LTM 1070-4.2",g:"Grue mobile",r:[5,8,10,12,20,30,40,48],c:[39.3,23.6,18.2,13.9,6.4,3.1,1.2,0.7],L0:13,W0:2.75},
+ {id:"igo50",n:"Grue à tour Igo 50 · Duponchel",k:"Potain · GMA (montage automatisé) · flèche 40 m · 4 t jusqu'à 13 m · 1 t en bout · rayon arrière 2,5 m",g:"Grue à tour",loc:"Duponchel",L:40,rmin:3,r:[13, 14, 15, 16, 17, 18, 19, 20, 23, 24.2, 25, 27, 30, 32, 35, 37, 40],c:[4, 3.665, 3.365, 3.105, 2.885, 2.69, 2.52, 2.365, 2, 1.875, 1.8, 1.64, 1.44, 1.33, 1.185, 1.105, 1.0],CJ:2.5,B:4.5,typ:"GMA"},
+ {id:"hup40",n:"Grue à tour Hup 40-30 · Duponchel",k:"Potain · GMA (montage automatisé) · flèche 40 m · 4 t jusqu'à 13,2 m · 1 t en bout · rayon arrière 2,5 m",g:"Grue à tour",loc:"Duponchel",L:40,rmin:2.9,r:[13.2, 14, 15, 16, 17, 18, 19, 20, 22, 25, 27, 30, 32, 35, 37, 40],c:[4, 3.7, 3.4, 3.15, 2.95, 2.75, 2.55, 2.4, 2.15, 1.8, 1.65, 1.45, 1.35, 1.2, 1.1, 1.0],CJ:2.5,B:4.5,typ:"GMA"},
+ {id:"igot130",n:"Grue à tour Igo T 130 · Duponchel",k:"Potain · GMA (montage automatisé) · flèche 50 m · 8 t jusqu'à 13,2 m · 1,4 t en bout · rayon arrière 4 m",g:"Grue à tour",loc:"Duponchel",L:50,rmin:3.5,r:[13.2, 14, 16, 18, 20, 22, 23, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 50],c:[8, 7.4, 6.2, 5.4, 4.7, 4.2, 3.9, 3.7, 3.4, 3.1, 2.8, 2.6, 2.4, 2.2, 2.05, 1.9, 1.8, 1.7, 1.6, 1.5, 1.4],CJ:4,B:5,typ:"GMA"},
+ {id:"mdt139",n:"Grue à tour MDT 139 · Duponchel",k:"Potain · GME (montage par éléments) · flèche 55 m · 6 t jusqu'à 20,9 m · 1,65 t en bout · contre-flèche 16,61 m",g:"Grue à tour",loc:"Duponchel",L:55,rmin:2.1,r:[20.9, 22, 25, 27, 30, 32, 35, 37, 40, 42, 45, 47, 50, 52, 55],c:[6, 5.7, 4.9, 4.5, 4, 3.6, 3.2, 3, 2.7, 2.55, 2.3, 2.15, 1.95, 1.85, 1.65],CJ:16.61,B:4.5,typ:"GME"},
+ {id:"mdt189",n:"Grue à tour MDT 189 J8 · Duponchel",k:"Potain · GME (montage par éléments) · flèche 60 m · 8 t jusqu'à 19,6 m · 1,55 t en bout · contre-flèche 17,16 m",g:"Grue à tour",loc:"Duponchel",L:60,rmin:2.1,r:[19.6, 20, 22, 25, 27, 30, 32, 35, 37, 40, 42, 45, 47, 50, 52, 55, 57, 60],c:[8, 7.8, 7, 5.9, 5.3, 4.6, 4.2, 3.8, 3.5, 3.1, 2.9, 2.65, 2.45, 2.2, 2.05, 1.85, 1.7, 1.55],CJ:17.16,B:4.5,typ:"GME"},
+ {id:"mdt219j8",n:"Grue à tour MDT 219 J8 · Duponchel",k:"Potain · GME (montage par éléments) · flèche 65 m · 8 t jusqu'à 20,1 m · 1,95 t en bout · contre-flèche 17,2 m",g:"Grue à tour",loc:"Duponchel",L:65,rmin:2.9,r:[20.1, 22, 25, 27, 30, 32, 35, 37, 40, 42, 45, 47, 50, 52, 55, 57, 60, 62, 65],c:[8, 7.3, 6.3, 5.8, 5.2, 4.8, 4.3, 4, 3.9, 3.7, 3.3, 3.1, 2.9, 2.75, 2.55, 2.4, 2.2, 2.05, 1.95],CJ:17.2,B:4.5,typ:"GME"},
+ {id:"mdt219j10",n:"Grue à tour MDT 219 J10 · Duponchel",k:"Potain · GME (montage par éléments) · flèche 65 m · 10 t jusqu'à 16,3 m · 1,65 t en bout · contre-flèche 17,2 m",g:"Grue à tour",loc:"Duponchel",L:65,rmin:2.3,r:[16.3, 17, 20, 22, 25, 27, 30, 32, 35, 37, 40, 42, 45, 47, 50, 52, 55, 57, 60, 62, 65],c:[10, 9.6, 8.1, 7.3, 6.3, 5.8, 5.1, 4.9, 4.4, 4.1, 3.7, 3.5, 3.2, 3.1, 2.85, 2.65, 2.4, 2.25, 2, 1.75, 1.65],CJ:17.2,B:4.5,typ:"GME"},
+ {id:"mdt269",n:"Grue à tour MDT 269 J10 · Duponchel",k:"Potain · GME (montage par éléments) · flèche 65 m · 10 t jusqu'à 23 m · 2,85 t en bout · contre-flèche 17,9 m",g:"Grue à tour",loc:"Duponchel",L:65,rmin:2.4,r:[23, 25, 27, 30, 32, 35, 37, 40, 42, 45, 47, 50, 52, 55, 57, 60, 62, 65],c:[10, 9.1, 8.4, 7.4, 6.9, 6.2, 5.8, 5.3, 5, 4.7, 4.4, 4.1, 3.9, 3.6, 3.4, 3.2, 3, 2.85],CJ:17.9,B:6,typ:"GME"},
+ {id:"mdt319",n:"Grue à tour MDT 319 · Duponchel",k:"Potain · GME (montage par éléments) · flèche 70 m · 12 t jusqu'à 22,5 m · 3 t en bout · contre-flèche 19,2 m",g:"Grue à tour",loc:"Duponchel",L:70,rmin:3.1,r:[22.5, 25, 27, 30, 32, 35, 37, 40, 42, 45, 47, 50, 52, 55, 57, 60, 62, 65, 67, 70],c:[12, 10.7, 9.9, 8.8, 8.2, 7.4, 6.9, 6.3, 6, 6, 5.8, 5.3, 5, 4.5, 4.2, 3.9, 3.7, 3.4, 3.2, 3],CJ:19.2,B:6,typ:"GME"}
+];
+const maxR=e=>e.L||e.r[e.r.length-1];
+function reach(e,need){let R=0;for(let i=0;i<e.r.length;i++)if(e.c[i]>=need)R=e.r[i];return R}
+// Bungalows et abris Kiloutou (fiches kiloutou.fr relevées le 09/12/2026) : L × l en m
+const BU={
+ BUCHAK:{n:"Bungalow 13 m² (configurable)",L:6.05,l:2.45,s:13.21},
+ BU1WCD:{n:"Sanitaire 1 WC + 1 douche",L:2.94,l:2.45},
+ BU2WCD:{n:"Sanitaire 2 WC + 2 douches",L:4.85,l:2.45},
+ ABRIS4:{n:"Abri roulant WC 4 m² · 2 pers.",L:3.63,l:2.49,s:4},
+ ABRIS6:{n:"Abri roulant WC 6 m² · 4 pers.",L:5.0,l:2.3,s:6},
+ ABRIS9:{n:"Abri roulant WC 9 m² · 4 pers.",L:5.75,l:2.48,s:9},
+ ABRI11:{n:"Abri roulant WC 11 m² · 8 pers.",L:7.0,l:2.35,s:11}
+};
+const USES=["Réfectoire","Vestiaire","Bureau","Stockage","Sanitaire","Tout-en-un"];
+const TRUCKS={semi:{n:"Semi-remorque",L:16.5,l:2.55},porteur:{n:"Porteur MCA",L:9.5,l:2.55},petit:{n:"Petit porteur 4x2",L:7.5,l:2.5},toupie:{n:"Camion toupie",L:9.0,l:2.55}};
+const ZONES={stockage:{n:"Zone de stockage",c:"#e3ad3b"},assemblage:{n:"Zone d'assemblage",c:"#7aa37f"},dechets:{n:"Tri des déchets",c:"#8a8f8b"},parking:{n:"Parking",c:"#9fb6c9"},autre:{n:"Zone",c:"#c9b79c"}};
+const SYM={elec:{n:"Coffret électrique",c:"#d08a00",ch:"⚡"},eau:{n:"Point d'eau",c:"#2f7fc1",ch:"💧"},extinct:{n:"Extincteur",c:"#c8382c",ch:"🧯"},secours:{n:"Point de rassemblement",c:"#2e9a5b",ch:"⛑"},panneau:{n:"Panneau de chantier",c:"#1e4632",ch:"ℹ"}};
+
+// ---------- état ----------
+const KEY="mca-pic-v1",GKEY="mca-grille-v1";
+let P={ppm:10,scaled:false,ptPerPx:null,nord:0,els:[],H:6,F:0,src:null,W:1600,Hpx:1100};
+let IMG=null; // {url,w,h}
+let sel=null,mode=null,fence=null,cal=null,undo=[];
+const $=id=>document.getElementById(id);
+const sv=$("sv"),NS="http://www.w3.org/2000/svg";
+const el=(t,a,p)=>{const x=document.createElementNS(NS,t);for(const k in a)x.setAttribute(k,a[k]);if(p)p.appendChild(x);return x};
+const fmt=(x,d=2)=>(Math.round(x*10**d)/10**d).toLocaleString("fr-FR");
+const uid=()=>Math.random().toString(36).slice(2,9);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){toast("Mémoire pleine : le PIC n'a pas pu être enregistré.")}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")P=Object.assign(P,s)}catch(e){}}
+function snap(){undo.push(JSON.stringify(P.els));if(undo.length>60)undo.shift();$("bUndo").disabled=false}
+function toast(t,ms=2600){const m=$("msg");m.textContent=t;m.classList.add("on");clearTimeout(toast.t);if(ms)toast.t=setTimeout(()=>m.classList.remove("on"),ms)}
+function nomChantier(){try{const s=JSON.parse(localStorage.getItem(GKEY)||"null");return(s&&s.nom)||""}catch(e){return""}}
+
+// ---------- image du plan (IndexedDB : trop gros pour localStorage) ----------
+function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open("mca-pic",1);r.onupgradeneeded=()=>r.result.createObjectStore("plan");r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
+async function putPlan(v){try{const d=await idb();await new Promise((ok,ko)=>{const t=d.transaction("plan","readwrite");v?t.objectStore("plan").put(v,"img"):t.objectStore("plan").delete("img");t.oncomplete=ok;t.onerror=()=>ko(t.error)})}catch(e){toast("Le plan n'a pas pu être gardé sur cet appareil (il faudra le rouvrir).",4000)}}
+async function getPlan(){try{const d=await idb();return await new Promise(ok=>{const r=d.transaction("plan").objectStore("plan").get("img");r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)})}catch(e){return null}}
+
+// ---------- lecture PDF (pdf.js chargé seulement quand on ouvre un PDF) ----------
+function script(src){return new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>ko(new Error(src));document.head.appendChild(s)})}
+async function pdfLib(){
+  if(!window.pdfjsLib)await script("vendor/pdf.min.js");
+  if(!window.pdfjsWorker)await script("vendor/pdf.worker.min.js"); // travaille sur la page : pas de « worker » séparé
+  return window.pdfjsLib;
+}
+let PDF=null,PDFbytes=null;
+async function openFile(f){
+  if(!f)return;
+  toast("Lecture du plan…",0);
+  try{
+    if(f.type==="application/pdf"||/\.pdf$/i.test(f.name)){
+      const lib=await pdfLib();PDFbytes=new Uint8Array(await f.arrayBuffer());
+      PDF=await lib.getDocument({data:PDFbytes.slice()}).promise;
+      const sp=$("pdfPage");sp.innerHTML="";for(let i=1;i<=PDF.numPages;i++)sp.add(new Option("Page "+i,i));
+      $("pageRow").style.display=PDF.numPages>1?"flex":"none";
+      await renderPdfPage(1,f.name);
+    }else{
+      const url=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(f)});
+      const im=await imgSize(url);await setPlan({url,w:im.w,h:im.h},{name:f.name,page:null},null);
+    }
+  }catch(e){console.error(e);toast("Impossible de lire ce fichier : "+(e.message||e),5000);return}
+  toast(P.scaleSrc==="pdf"?`Plan chargé, échelle 1/${P.ratio} lue sur le plan.`:"Plan chargé. Règle maintenant l'échelle (étape 2).",4000);
+}
+function imgSize(url){return new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok({w:i.naturalWidth,h:i.naturalHeight});i.onerror=()=>ko(new Error("image illisible"));i.src=url})}
+async function renderPdfPage(n,name){
+  const pg=await PDF.getPage(n),v0=pg.getViewport({scale:1});
+  const sc=Math.min(4,4200/Math.max(v0.width,v0.height)); // ~4200 px de large : lisible sans saturer le téléphone
+  const vp=pg.getViewport({scale:sc}),c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+  const cx=c.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,c.width,c.height);
+  await pg.render({canvasContext:cx,viewport:vp}).promise;
+  const url=c.toDataURL("image/jpeg",0.85);
+  // échelle écrite sur le plan (« Éch. 1/500 », « 1:200 »…)
+  let found=[];try{const tc=await pg.getTextContent();found=findScales(tc.items.map(i=>i.str).join(" ")+" \n "+tc.items.map(i=>i.str).join(""))}catch(e){}
+  await setPlan({url,w:c.width,h:c.height},{name:name||(P.src&&P.src.name)||"plan.pdf",page:n},1/sc);
+  P.fmt=paper(v0.width,v0.height);P.found=found;showScale=false;
+  if(found.length)applyRatio(found[0].r,"pdf");else{P.scaleSrc=null;save();scaleInfo()}
+}
+async function setPlan(img,src,ptPerPx){
+  const keep=P.els.length&&confirm("Garder les éléments déjà posés ? (Annuler = les effacer)");
+  if(!keep&&P.els.length){snap();P.els=[]}
+  IMG=img;P.src=src;P.ptPerPx=ptPerPx;if(!ptPerPx){P.found=[];P.fmt=null;P.ratio=null}if(!keep)P.scaleSrc=null;P.W=img.w;P.Hpx=img.h;
+  if(!keep){P.scaled=false;P.ppm=Math.max(img.w,img.h)/150} // 150 m sur la plus grande dimension en attendant l'échelle
+  await putPlan(img);save();fit();draw();panel();
+}
+
+// ---------- vue (viewBox en pixels du plan) ----------
+let V={x:0,y:0,w:1600,h:1100};
+function fit(){const r=sv.getBoundingClientRect(),W=P.W,H=P.Hpx,a=r.width/Math.max(1,r.height);let w=W*1.04,h=H*1.04;if(w/h<a)w=h*a;else h=w/a;V={x:W/2-w/2,y:H/2-h/2,w,h};setVB()}
+function setVB(){const r=sv.getBoundingClientRect(),a=r.width/Math.max(1,r.height);V.h=V.w/a;sv.setAttribute("viewBox",`${V.x} ${V.y} ${V.w} ${V.h}`);hud()}
+const pxPerScreen=()=>V.w/Math.max(1,sv.getBoundingClientRect().width); // px plan par px écran
+function zoomAt(f,cx,cy){const r=sv.getBoundingClientRect();const px=V.x+(cx-r.left)/r.width*V.w,py=V.y+(cy-r.top)/r.height*V.h;const nw=Math.min(Math.max(V.w*f,20),Math.max(P.W,P.Hpx)*8);const k=nw/V.w;V.x=px-(px-V.x)*k;V.y=py-(py-V.y)*k;V.w=nw;setVB();draw()}
+function toPlan(e){const r=sv.getBoundingClientRect();return{x:V.x+(e.clientX-r.left)/r.width*V.w,y:V.y+(e.clientY-r.top)/r.height*V.h}}
+let showScale=false;
+document.addEventListener("click",e=>{if(e.target.id==="bScaleEdit"){showScale=true;hud();$("scaleBox").scrollIntoView({behavior:"smooth",block:"center"})}});
+function hud(){
+  const k=pxPerScreen(),mPerScreen=k/P.ppm,target=120*mPerScreen,steps=[1,2,5,10,20,25,50,100,200,500];
+  const m=steps.find(s=>s>=target*0.6)||500,w=m/mPerScreen;
+  const auto=P.scaleSrc==="pdf"&&!showScale;
+  $("scaleBox").style.display=auto?"none":"";
+  const sc=auto?`<div class="sc">Échelle 1/${P.ratio} lue sur le plan<button type="button" id="bScaleEdit">Modifier</button></div>`:"";
+  $("hud").innerHTML=`${sc}${m} m${P.scaled?"":" (échelle non réglée)"}<div class="bar" style="width:${Math.round(w)}px"></div>`;
+}
+
+// ---------- dessin ----------
+const M=m=>m*P.ppm; // mètres -> px plan
+let LK=1;
+function lab(g,x,y,t,o={}){const k=LK,fs=(o.fs||13)*k;const e=el("text",{x,y,"font-size":fs,"font-weight":o.w||600,"text-anchor":o.a||"middle","dominant-baseline":"middle",fill:o.c||"#1f2622","paint-order":"stroke",stroke:"#fff","stroke-width":3.2*k,"stroke-linejoin":"round","font-family":"Barlow,system-ui,sans-serif"},g);e.textContent=t;return e}
+function draw(target,kx){
+  const s=target||sv;s.innerHTML="";const k=kx||pxPerScreen();LK=k;
+  const defs=el("defs",{},s);
+  const hz=el("pattern",{id:"hz",width:M(1.2),height:M(1.2),patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"},defs);el("rect",{width:M(1.2),height:M(1.2),fill:"#e3ad3b","fill-opacity":.18},hz);el("line",{x1:0,y1:0,x2:0,y2:M(1.2),stroke:"#e3ad3b","stroke-width":M(0.3),"stroke-opacity":.6},hz);
+  // fond
+  if(IMG)el("image",{href:IMG.url,x:0,y:0,width:P.W,height:P.Hpx,preserveAspectRatio:"none"},s);
+  else{el("rect",{x:0,y:0,width:P.W,height:P.Hpx,fill:"#fff"},s);const st=M(10);for(let x=0;x<=P.W;x+=st)el("line",{x1:x,y1:0,x2:x,y2:P.Hpx,stroke:"#e6e9e4","stroke-width":1.2*k},s);for(let y=0;y<=P.Hpx;y+=st)el("line",{x1:0,y1:y,x2:P.W,y2:y,stroke:"#e6e9e4","stroke-width":1.2*k},s)}
+  const L=el("g",{},s);
+  // ordre : zones, grue (cercles), clôture, bâtiments, engins, symboles
+  const order={zone:0,grue:1,nacelle:1,cloture:2,cote:7,benne:3,bung:3,wc:3,camion:4,sym:5,texte:6};
+  P.els.slice().sort((a,b)=>(order[a.t]||0)-(order[b.t]||0)).forEach(o=>drawEl(L,o,k,!!target));
+  // calibration en cours
+  if(!target&&cal&&cal.a){const g=el("g",{},s);const b=cal.b||cal.m||cal.a;el("line",{x1:cal.a.x,y1:cal.a.y,x2:b.x,y2:b.y,stroke:"#d06a26","stroke-width":3*k,"stroke-dasharray":`${8*k} ${5*k}`},g);[cal.a,cal.b].filter(Boolean).forEach(p=>el("circle",{cx:p.x,cy:p.y,r:6*k,fill:"#fff",stroke:"#d06a26","stroke-width":3*k},g))}
+  if(!target&&fence){const g=el("g",{},s),cc=fence.kind==="cote"?"#1f5fa8":"#d06a26",all=[...fence.pts,fence.m].filter(Boolean);if(fence.pts.length)el("polyline",{points:all.map(p=>p.x+","+p.y).join(" "),fill:"none",stroke:cc,"stroke-width":3*k,"stroke-dasharray":`${8*k} ${5*k}`},g);fence.pts.forEach(p=>el("circle",{cx:p.x,cy:p.y,r:5*k,fill:cc},g));
+    if(all.length>=2){const a=all[all.length-2],b=all[all.length-1],tot=plen(all);lab(g,(a.x+b.x)/2,(a.y+b.y)/2-14*k,`${fmt(Math.hypot(b.x-a.x,b.y-a.y)/P.ppm,2)} m${all.length>2?` · total ${fmt(tot,2)} m`:""}`,{fs:14,c:cc})}}
+  // nord
+  drawNorth(s,target?{x:P.W-50*k,y:60*k}:null,k);
+  $("empty").style.display=IMG||P.els.length?"none":"grid";
+}
+function drawNorth(s,pos,k){
+  const x=pos?pos.x:V.x+V.w-60*k,y=pos?pos.y:V.y+V.h-70*k,g=el("g",{transform:`translate(${x} ${y}) rotate(${P.nord})`},s);
+  el("circle",{r:24*k,fill:"#fff","fill-opacity":.9,stroke:"#1f2622","stroke-width":1.5*k},g);
+  el("path",{d:`M0 ${-19*k} L${8*k} ${8*k} L0 ${3*k} L${-8*k} ${8*k}Z`,fill:"#1f2622"},g);
+  const t=el("text",{x:0,y:-29*k,"font-size":14*k,"font-weight":700,"text-anchor":"middle",fill:"#1f2622","font-family":"Barlow,sans-serif","paint-order":"stroke",stroke:"#fff","stroke-width":3*k},g);t.textContent="N";
+}
+function grp(L,o,print){const g=el("g",{"data-id":o.id,transform:`translate(${o.x} ${o.y}) rotate(${o.rot||0})`,style:print?"":"cursor:move"},L);return g}
+function selFrame(g,w,h,k){el("rect",{x:-w/2-4*k,y:-h/2-4*k,width:w+8*k,height:h+8*k,fill:"none",stroke:"#d06a26","stroke-width":2.5*k,"stroke-dasharray":`${6*k} ${4*k}`,rx:4*k},g)}
+function drawEl(L,o,k,print){
+  const isSel=!print&&sel===o.id;
+  if(o.t==="cote"){
+    const g=el("g",{"data-id":o.id,style:print?"":"cursor:move"},L),cc=isSel?"#d06a26":"#1f5fa8",pts=o.pts.map(p=>p.x+","+p.y).join(" ");
+    el("polyline",{points:pts,fill:"none",stroke:"transparent","stroke-width":16*k},g);
+    el("polyline",{points:pts,fill:"none",stroke:cc,"stroke-width":2*k},g);
+    o.pts.forEach((p,i)=>{const q=o.pts[i?i-1:1],a=Math.atan2(q.y-p.y,q.x-p.x)+Math.PI/2,r=7*k;el("line",{x1:p.x-r*Math.cos(a),y1:p.y-r*Math.sin(a),x2:p.x+r*Math.cos(a),y2:p.y+r*Math.sin(a),stroke:cc,"stroke-width":2*k},g)});
+    for(let i=1;i<o.pts.length;i++){const a=o.pts[i-1],b=o.pts[i];lab(g,(a.x+b.x)/2,(a.y+b.y)/2-10*k,fmt(Math.hypot(b.x-a.x,b.y-a.y)/P.ppm,2)+" m",{fs:13,c:cc})}
+    if(o.pts.length>2){const p=o.pts[o.pts.length-1];lab(g,p.x,p.y+16*k,"Total "+fmt(plen(o.pts),2)+" m",{fs:13,c:cc})}
+    return;
+  }
+  if(o.t==="cloture"){
+    const g=el("g",{"data-id":o.id,style:print?"":"cursor:move"},L);const pts=o.pts.map(p=>p.x+","+p.y).join(" ");
+    el("polyline",{points:pts,fill:"none",stroke:"transparent","stroke-width":16*k},g);
+    el("polyline",{points:pts,fill:"none",stroke:isSel?"#d06a26":"#c8382c","stroke-width":Math.max(2.5*k,M(0.25)),"stroke-linejoin":"round"},g);
+    // petites croix tous les 2,5 m
+    for(let i=1;i<o.pts.length;i++){const a=o.pts[i-1],b=o.pts[i],d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.floor(d/M(2.5));for(let j=1;j<=n;j++){const t=j/(n+1),x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,r=Math.max(4*k,M(0.5));el("path",{d:`M${x-r} ${y-r}L${x+r} ${y+r}M${x+r} ${y-r}L${x-r} ${y+r}`,stroke:"#c8382c","stroke-width":1.6*k},g)}}
+    const lp=o.pts[0];if(lp)lab(g,lp.x,lp.y-14*k,o.lab||"Clôture",{c:"#c8382c"});
+    return;
+  }
+  const g=grp(L,o,print);
+  if(o.t==="grue"){
+    const e=E.find(x=>x.id===o.eng)||E[0],w=o.w||1,R100=reach(e,w),R80=reach(e,w/0.8),MR=maxR(e);
+    el("circle",{"pointer-events":"none",r:M(MR),fill:"none",stroke:"#1f2622","stroke-opacity":.5,"stroke-width":1.5*k,"stroke-dasharray":`${6*k} ${6*k}`},g);
+    if(R100>0)el("circle",{"pointer-events":"none",r:M(R100),fill:"#d08a00","fill-opacity":.13,stroke:"#d08a00","stroke-width":2*k},g);
+    if(R80>0)el("circle",{"pointer-events":"none",r:M(R80),fill:"#2e9a5b","fill-opacity":.14,stroke:"#2e9a5b","stroke-width":2*k},g);
+    const rot=-(o.rot||0);
+    if(e.L){const cj=o.cj||e.CJ,pe={"pointer-events":"none"};
+      el("circle",{...pe,r:M(cj),fill:"none",stroke:"#c8382c","stroke-width":1.6*k,"stroke-dasharray":`${3*k} ${4*k}`},g);
+      // flèche (treillis) et contre-flèche avec lest
+      el("rect",{...pe,x:0,y:-M(0.8),width:M(MR),height:M(1.6),fill:"#e3ad3b","fill-opacity":.35,stroke:"#b07f12","stroke-width":1.4*k},g);
+      for(let x=0;x<MR-0.1;x+=4)el("path",{...pe,d:`M${M(x)} ${-M(0.8)}L${M(x+2)} ${M(0.8)}L${M(x+4>MR?MR:x+4)} ${-M(0.8)}`,fill:"none",stroke:"#b07f12","stroke-width":1*k},g);
+      el("rect",{...pe,x:-M(cj),y:-M(0.9),width:M(cj),height:M(1.8),fill:"#e3ad3b","fill-opacity":.35,stroke:"#b07f12","stroke-width":1.4*k},g);
+      el("rect",{...pe,x:-M(cj),y:-M(1.3),width:M(Math.min(4,cj*0.3)),height:M(2.6),fill:"#5b6878",stroke:"#1f2622","stroke-width":1.2*k},g);
+      el("rect",{...pe,x:M(Math.min(R80>0?R80:MR*0.5,MR))-M(0.6),y:-M(1.1),width:M(1.2),height:M(2.2),fill:"#d06a26"},g); // chariot
+      const b=e.B||4.5;el("rect",{x:-M(b/2),y:-M(b/2),width:M(b),height:M(b),fill:"#1e4632",stroke:"#fff","stroke-width":1.5*k},g);el("line",{x1:-M(b/2),y1:-M(b/2),x2:M(b/2),y2:M(b/2),stroke:"#fff","stroke-width":1.2*k},g);el("line",{x1:M(b/2),y1:-M(b/2),x2:-M(b/2),y2:M(b/2),stroke:"#fff","stroke-width":1.2*k},g)}
+    else{const Lm=e.L0,Wm=e.W0,sp=e.g==="Grue mobile"?3.6:2.7;
+      [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{el("line",{x1:a*M(Lm*0.3),y1:0,x2:a*M(Lm*0.3),y2:b*M(sp),stroke:"#1f2622","stroke-width":Math.max(2*k,M(0.25))},g);el("rect",{x:a*M(Lm*0.3)-M(0.4),y:b*M(sp)-M(0.4),width:M(0.8),height:M(0.8),fill:"#1f2622"},g)});
+      el("rect",{x:-M(Lm/2),y:-M(Wm/2),width:M(Lm),height:M(Wm),rx:M(0.3),fill:"#fff",stroke:"#1e4632","stroke-width":2*k},g);
+      el("rect",{x:M(Lm/2-2.2),y:-M(Wm/2),width:M(2.2),height:M(Wm),fill:"#1e4632"},g);
+      el("circle",{r:M(0.9),fill:"#d06a26"},g);}
+    const lg=el("g",{transform:`rotate(${rot})`},g);
+    lab(lg,0,-(e.L?M((e.B||4.5)/2):M(e.W0/2))-30*k,e.n,{fs:13.5});
+    lab(lg,0,-(e.L?M((e.B||4.5)/2):M(e.W0/2))-14*k,R100>0?`${fmt(w)} t : vert jusqu'à ${fmt(R80,1)} m, orange jusqu'à ${fmt(R100,1)} m`:`${fmt(w)} t : trop lourd`,{fs:12,w:500,c:R100>0?"#1f2622":"#c8382c"});
+    if(isSel)selFrame(g,M(e.L?(e.B||4.5):e.L0),M(e.L?(e.B||4.5):e.W0),k);
+    return;
+  }
+  let w,h;
+  if(o.t==="bung"){const b=BU[o.code]||BU.BUCHAK;w=M(b.L);h=M(b.l);
+    el("rect",{x:-w/2,y:-h/2,width:w,height:h,fill:"#fff",stroke:"#1e4632","stroke-width":Math.max(2*k,M(0.08))},g);
+    el("rect",{x:-w/2,y:-h/2,width:w,height:Math.min(h*0.22,M(0.5)),fill:"#1e4632"},g);
+    el("rect",{x:w/2-M(1.2),y:h/2-M(0.12),width:M(0.9),height:M(0.24),fill:"#d06a26"},g); // porte
+    lab(g,0,M(0.2),o.use||"Bungalow",{fs:12.5});lab(g,0,M(0.2)+14*k,o.code,{fs:10.5,w:500,c:"#6b736e"});
+  }else if(o.t==="wc"){w=M(1.2);h=M(1.2);el("rect",{x:-w/2,y:-h/2,width:w,height:h,rx:M(0.1),fill:"#2f7fc1",stroke:"#fff","stroke-width":1.2*k},g);lab(g,0,-h/2-10*k,"WC",{fs:11.5})}
+  else if(o.t==="benne"){w=M(o.L||5.5);h=M(o.l||2.3);el("path",{d:`M${-w/2} ${-h/2}H${w/2}L${w/2-M(0.5)} ${h/2}H${-w/2+M(0.5)}Z`,fill:"#8a8f8b",stroke:"#1f2622","stroke-width":1.5*k},g);lab(g,0,0,o.lab||"Benne",{fs:12,c:"#fff"})}
+  else if(o.t==="camion"){const tk=TRUCKS[o.k]||TRUCKS.semi;w=M(tk.L);h=M(tk.l);const cab=M(2.4);
+    el("rect",{x:-w/2,y:-h/2,width:w-cab-M(0.2),height:h,fill:"#fff",stroke:"#5b6878","stroke-width":2*k},g);
+    el("rect",{x:w/2-cab,y:-h/2+M(0.1),width:cab,height:h-M(0.2),rx:M(0.3),fill:"#5b6878"},g);
+    // aire de déchargement (1 m de chaque côté)
+    el("rect",{"pointer-events":"none",x:-w/2,y:-h/2-M(1),width:w,height:h+M(2),fill:"none",stroke:"#5b6878","stroke-width":1.2*k,"stroke-dasharray":`${4*k} ${4*k}`},g);
+    lab(g,-cab/2,0,tk.n,{fs:12});
+  }else if(o.t==="zone"){const z=ZONES[o.k]||ZONES.autre;w=M(o.L||10);h=M(o.l||6);
+    el("rect",{x:-w/2,y:-h/2,width:w,height:h,fill:o.k==="stockage"?"url(#hz)":z.c,"fill-opacity":o.k==="stockage"?1:.22,stroke:z.c,"stroke-width":2.5*k,"stroke-dasharray":`${10*k} ${5*k}`},g);
+    lab(g,0,-8*k,o.lab||z.n,{fs:13.5});lab(g,0,8*k,`${fmt(o.L||10,1)} × ${fmt(o.l||6,1)} m`,{fs:11,w:500,c:"#6b736e"});
+  }else if(o.t==="nacelle"){w=M(o.L||6);h=M(o.l||2.3);
+    if(o.d>0)el("circle",{"pointer-events":"none",r:M(o.d),fill:"#d06a26","fill-opacity":.08,stroke:"#d06a26","stroke-width":1.5*k,"stroke-dasharray":`${6*k} ${4*k}`},g);
+    el("rect",{x:-w/2,y:-h/2,width:w,height:h,rx:M(0.2),fill:"#d06a26",stroke:"#a9521c","stroke-width":1.5*k},g);
+    lab(g,0,-h/2-12*k,o.lab||"Nacelle",{fs:12.5});
+  }else if(o.t==="sym"){const s=SYM[o.k]||SYM.elec,r=11*k;w=h=2*r;el("circle",{r,fill:"#fff",stroke:s.c,"stroke-width":2.5*k},g);const t=el("text",{"font-size":13*k,"text-anchor":"middle","dominant-baseline":"central"},g);t.textContent=s.ch;lab(g,0,r+11*k,o.lab||s.n,{fs:11.5,c:s.c})}
+  else if(o.t==="texte"){const t=lab(g,0,0,o.lab||"Texte",{fs:o.fs||16,w:700});w=Math.max(40*k,(o.lab||"Texte").length*8*k*(o.fs||16)/16);h=22*k*(o.fs||16)/16}
+  if(isSel)selFrame(g,w,h,k);
+}
+
+// ---------- ajout d'éléments ----------
+const PAL=[
+ ["grue","Grue / camion grue","#2e9a5b",()=>({t:"grue",eng:defEng(),w:defW()})],
+ ["camion","Camion","#5b6878",()=>({t:"camion",k:"semi"})],
+ ["bung","Bungalow","#1e4632",()=>({t:"bung",code:"BUCHAK",use:"Réfectoire"})],
+ ["wc","WC chimique","#2f7fc1",()=>({t:"wc"})],
+ ["zone","Zone de stockage","#e3ad3b",()=>({t:"zone",k:"stockage",L:12,l:6})],
+ ["zone2","Zone d'assemblage","#7aa37f",()=>({t:"zone",k:"assemblage",L:15,l:10})],
+ ["benne","Benne à déchets","#8a8f8b",()=>({t:"benne",L:5.5,l:2.3})],
+ ["nacelle","Nacelle","#d06a26",()=>({t:"nacelle",L:6,l:2.3,d:0})],
+ ["sym","Symbole (élec, eau…)","#d08a00",()=>({t:"sym",k:"elec"})],
+ ["texte","Texte","#1f2622",()=>({t:"texte",lab:"Accès chantier",fs:16})]
+];
+function lev(){try{return JSON.parse(localStorage.getItem("mca-levage-v1")||"null")}catch(e){return null}}
+function defEng(){const s=lev();return s&&E.some(e=>e.id===s.eng)?s.eng:"mca"} // engin choisi dans la page Levage
+function defW(){ // poids choisi dans Levage, sinon repris de la grille (question poids de l'élément le plus lourd)
+  const s=lev();if(s&&s.w>0)return s.w;
+  try{const s=JSON.parse(localStorage.getItem(GKEY)||"null");const a=Object.entries((s&&s.ans)||{}).find(([k])=>/~TC04$/.test(k));if(a){const m=[...a[1].matchAll(/(\d+(?:[.,]\d+)?)\s*(kg|t)?/g)].pop();if(m){let v=parseFloat(m[1].replace(",","."));if(m[2]==="kg")v/=1000;return v}}}catch(e){}return 2}
+function freeSpot(){ // centre de la vue, décalé tant qu'un élément y est déjà
+  let x=V.x+V.w/2,y=V.y+V.h/2;const d=M(4);
+  for(let i=0;i<40;i++){if(!P.els.some(o=>!o.pts&&Math.hypot(o.x-x,o.y-y)<d))break;x+=M(7);if(i%4===3){x-=M(28);y+=M(7)}}
+  return{x,y}}
+function add(o){snap();o.id=uid();if(o.x==null){const f=freeSpot();o.x=f.x;o.y=f.y}o.rot=o.rot||0;P.els.push(o);sel=o.id;save();draw();panel()}
+$("pal").innerHTML=PAL.map(([id,n,c])=>`<button class="btn" type="button" data-add="${id}"><i style="background:${c}"></i>${n}</button>`).join("");
+$("pal").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;const p=PAL.find(x=>x[0]===b.dataset.add);add(p[3]())});
+
+// ---------- panneau de l'élément sélectionné ----------
+const cur=()=>P.els.find(o=>o.id===sel);
+function opt(list,v){return list.map(([k,n])=>`<option value="${k}"${k===v?" selected":""}>${n}</option>`).join("")}
+function panel(){
+  const o=cur(),b=$("selBox");if(!o){b.style.display="none";return}b.style.display="block";
+  const T={grue:"Grue",camion:"Camion",bung:"Bungalow",wc:"WC chimique",zone:"Zone",benne:"Benne",nacelle:"Nacelle",sym:"Symbole",texte:"Texte",cloture:"Clôture",cote:"Mesure"};
+  $("selT").textContent=T[o.t]||"Élément";let h="";
+  if(o.t==="grue"){const e=E.find(x=>x.id===o.eng)||E[0];
+    h+=`<label class="f" for="pEng">Engin</label><select id="pEng" data-p="eng">${opt(E.map(x=>[x.id,x.n]),o.eng)}</select>`;
+    h+=`<label class="f" for="pW">Poids de la pièce la plus lourde (t)</label><input id="pW" data-p="w" type="number" min="0.05" step="0.05" value="${o.w}">`;
+    const R80=reach(e,o.w/0.8),R100=reach(e,o.w);h+=`<p class="k" style="margin-top:6px">${R100>0?`Pose sûre jusqu'à <b>${fmt(R80,1)} m</b> (≤ 80 % de la capacité), à la limite jusqu'à ${fmt(R100,1)} m. Flèche maxi ${fmt(maxR(e),1)} m.${e.L?(e.typ==="GMA"?" Cercle rouge pointillé : rotation de l'arrière de la grue (lest).":" Cercle rouge pointillé : rotation de la contre-flèche."):""}`:`<span class="warn">Trop lourd pour cet engin.</span>`} <a href="levage.html#p=${o.w}">Voir l'abaque →</a></p>`;
+    if(e.L)h+=`<label class="f" for="pCj">${e.typ==="GMA"?"Rayon arrière (m)":"Rayon de la contre-flèche (m)"}</label><input id="pCj" data-p="cj" type="number" min="1" max="40" step="0.1" value="${o.cj||e.CJ}"><p class="k">Valeur de l'abaque Duponchel (flèche la plus longue, base de ${fmt(e.B,1)} × ${fmt(e.B,1)} m). Change-la si la grue est montée avec une autre flèche.</p>`}
+  if(o.t==="camion")h+=`<label class="f" for="pK">Type</label><select id="pK" data-p="k">${opt(Object.entries(TRUCKS).map(([k,v])=>[k,`${v.n} (${fmt(v.L,1)} m)`]),o.k)}</select><p class="k">Pointillés : 1 m de chaque côté pour décharger.</p>`;
+  if(o.t==="bung")h+=`<label class="f" for="pC">Modèle Kiloutou</label><select id="pC" data-p="code">${opt(Object.entries(BU).map(([k,v])=>[k,`${v.n} (${fmt(v.L)} × ${fmt(v.l)} m)`]),o.code)}</select><label class="f" for="pU">Usage</label><select id="pU" data-p="use">${opt(USES.map(u=>[u,u]),o.use)}</select>`;
+  if(o.t==="zone")h+=`<label class="f" for="pZ">Type</label><select id="pZ" data-p="k">${opt(Object.entries(ZONES).map(([k,v])=>[k,v.n]),o.k)}</select><div class="grid2"><div><label class="f" for="pL">Longueur (m)</label><input id="pL" data-p="L" type="number" min="1" step="0.5" value="${o.L}"></div><div><label class="f" for="pl">Largeur (m)</label><input id="pl" data-p="l" type="number" min="1" step="0.5" value="${o.l}"></div></div>`;
+  if(o.t==="benne")h+=`<div class="grid2"><div><label class="f" for="pL">Longueur (m)</label><input id="pL" data-p="L" type="number" min="1" step="0.1" value="${o.L}"></div><div><label class="f" for="pl">Largeur (m)</label><input id="pl" data-p="l" type="number" min="1" step="0.1" value="${o.l}"></div></div>`;
+  if(o.t==="nacelle")h+=`<div class="grid2"><div><label class="f" for="pL">Longueur (m)</label><input id="pL" data-p="L" type="number" min="1" step="0.1" value="${o.L}"></div><div><label class="f" for="pl">Largeur (m)</label><input id="pl" data-p="l" type="number" min="0.5" step="0.1" value="${o.l}"></div></div><label class="f" for="pD">Déport depuis l'axe (m, 0 = pas de cercle)</label><input id="pD" data-p="d" type="number" min="0" step="0.5" value="${o.d||0}"><p class="k"><a href="nacelles.html">Choisir la nacelle →</a></p>`;
+  if(o.t==="sym")h+=`<label class="f" for="pS">Symbole</label><select id="pS" data-p="k">${opt(Object.entries(SYM).map(([k,v])=>[k,v.ch+" "+v.n]),o.k)}</select>`;
+  if(["zone","benne","nacelle","sym","texte","cloture"].includes(o.t))h+=`<label class="f" for="pLab">Texte affiché</label><input id="pLab" data-p="lab" type="text" value="${(o.lab||"").replace(/"/g,"&quot;")}" placeholder="(texte par défaut)">`;
+  if(o.t==="texte")h+=`<label class="f" for="pFs">Taille</label><input id="pFs" data-p="fs" type="range" min="10" max="40" value="${o.fs||16}">`;
+  if(o.t==="cote")h+=`<p class="k">${o.pts.length>2?`${o.pts.length-1} tronçons, total <b>${fmt(plen(o.pts),2)} m</b>`:`Distance : <b>${fmt(plen(o.pts),2)} m</b>`}. La cote reste sur le plan et sort à l'impression : supprime-la si tu n'en as plus besoin.</p>`;
+  if(o.t==="cloture"){const d=o.pts.reduce((s,p,i)=>i?s+Math.hypot(p.x-o.pts[i-1].x,p.y-o.pts[i-1].y):0,0)/P.ppm;h+=`<p class="k">Longueur : <b>${fmt(d,1)} m</b>, soit environ ${Math.ceil(d/3.5)} panneaux de 3,5 m.</p>`}
+  if(o.t!=="cloture"&&o.t!=="cote")h+=`<label class="f" for="pR">Rotation : ${Math.round(o.rot||0)}°</label><input id="pR" data-p="rot" type="range" min="0" max="359" value="${Math.round(((o.rot||0)%360+360)%360)}">`;
+  $("selBody").innerHTML=h;
+  $("bRotL").style.display=$("bRotR").style.display=o.pts?"none":"";
+}
+$("selBody").addEventListener("input",e=>{const i=e.target.closest("[data-p]");if(!i)return;const o=cur();if(!o)return;const p=i.dataset.p;
+  if(!panel.snapped){snap();panel.snapped=true}
+  let v=i.value;if(["w","L","l","d","rot","fs","cj"].includes(p)){v=parseFloat(v);if(!(v>=0))return}
+  o[p]=v;save();draw();if(i.type!=="range"&&i.type!=="text"&&i.type!=="number")panel();
+  if(p==="rot")i.previousElementSibling.textContent=`Rotation : ${Math.round(v)}°`});
+$("selBody").addEventListener("change",e=>{panel.snapped=false;if(e.target.dataset.p==="w")panel()});
+function rot(d){const o=cur();if(!o)return;snap();o.rot=((o.rot||0)+d+360)%360;save();draw();panel()}
+$("bRotL").onclick=()=>rot(-15);$("bRotR").onclick=()=>rot(15);
+$("bDel").onclick=()=>{const o=cur();if(!o)return;snap();P.els=P.els.filter(x=>x!==o);sel=null;save();draw();panel()};
+$("bDup").onclick=()=>{const o=cur();if(!o)return;const c=JSON.parse(JSON.stringify(o));c.id=uid();const off=M(3);if(c.pts)c.pts=c.pts.map(p=>({x:p.x+off,y:p.y+off}));else{c.x+=off;c.y+=off}snap();P.els.push(c);sel=c.id;save();draw();panel()};
+$("bUndo").onclick=()=>{if(!undo.length)return;P.els=JSON.parse(undo.pop());$("bUndo").disabled=!undo.length;if(!cur())sel=null;save();draw();panel()};
+
+// ---------- souris / doigt : sélection, déplacement, zoom ----------
+const ptrs=new Map();let drag=null,pinch=null;
+sv.addEventListener("pointerdown",e=>{
+  sv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),w:V.w};drag=null;return}
+  const p=toPlan(e);
+  if(cal){if(!cal.a){cal.a=p;toast("Clique le 2e point.",0)}else if(!cal.b){cal.b=p;$("calRow").style.display="block";$("calD").focus();toast("Indique la distance réelle à gauche.",3000)}draw();return}
+  if(fence){fence.pts.push(p);draw();return}
+  const g=e.target.closest("[data-id]");
+  if(g){const o=P.els.find(x=>x.id===g.dataset.id);if(o){sel=o.id;drag={o,p0:p,orig:o.pts?o.pts.map(q=>({...q})):{x:o.x,y:o.y},moved:false};draw();panel();return}}
+  if(sel){sel=null;draw();panel()}
+  drag={pan:true,c0:{x:e.clientX,y:e.clientY},v0:{...V}};sv.classList.add("pan");
+});
+sv.addEventListener("pointermove",e=>{
+  if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(d>10){zoomAt(pinch.w*pinch.d/d/V.w,(a.x+b.x)/2,(a.y+b.y)/2)}return}
+  if(cal&&cal.a&&!cal.b){cal.m=toPlan(e);draw();return}
+  if(fence&&fence.pts.length){fence.m=toPlan(e);draw();return}
+  if(!drag)return;
+  if(drag.pan){const r=sv.getBoundingClientRect(),k=V.w/r.width;V.x=drag.v0.x-(e.clientX-drag.c0.x)*k;V.y=drag.v0.y-(e.clientY-drag.c0.y)*k;setVB();return}
+  const p=toPlan(e),dx=p.x-drag.p0.x,dy=p.y-drag.p0.y;
+  if(!drag.moved&&Math.hypot(dx,dy)<3*pxPerScreen())return;
+  if(!drag.moved){snap();drag.moved=true}
+  if(drag.o.pts)drag.o.pts=drag.orig.map(q=>({x:q.x+dx,y:q.y+dy}));else{drag.o.x=drag.orig.x+dx;drag.o.y=drag.orig.y+dy}
+  draw();
+});
+function up(e){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(drag&&drag.moved)save();if(drag&&drag.pan)draw();drag=null;sv.classList.remove("pan")}
+sv.addEventListener("pointerup",up);sv.addEventListener("pointercancel",up);
+sv.addEventListener("dblclick",e=>{if(fence)endFence()});
+sv.addEventListener("wheel",e=>{e.preventDefault();zoomAt(Math.exp(e.deltaY*0.0015),e.clientX,e.clientY)},{passive:false});
+$("zIn").onclick=()=>{const r=sv.getBoundingClientRect();zoomAt(1/1.4,r.left+r.width/2,r.top+r.height/2)};
+$("zOut").onclick=()=>{const r=sv.getBoundingClientRect();zoomAt(1.4,r.left+r.width/2,r.top+r.height/2)};
+$("zFit").onclick=()=>{fit();draw()};
+document.addEventListener("keydown",e=>{
+  if(e.target.matches("input,select,textarea"))return;
+  if((e.ctrlKey||e.metaKey)&&e.key==="z"){e.preventDefault();$("bUndo").click();return}
+  if(e.key==="Escape"){if(fence)endFence();if(cal){cal=null;sv.classList.remove("pick");$("bCal").classList.remove("on");toast("Mesure annulée.")}return}
+  if(e.key==="Enter"&&fence){endFence();return}
+  const o=cur();if(!o)return;
+  if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();$("bDel").click()}
+  else if(e.key==="r"||e.key==="R")rot(e.shiftKey?-15:15);
+  else if(e.key.startsWith("Arrow")&&!o.pts){e.preventDefault();snap();const s=M(e.shiftKey?1:0.1);if(e.key==="ArrowLeft")o.x-=s;if(e.key==="ArrowRight")o.x+=s;if(e.key==="ArrowUp")o.y-=s;if(e.key==="ArrowDown")o.y+=s;save();draw()}
+});
+
+// ---------- clôture ----------
+function endFence(){const pts=fence.pts.filter((p,i,a)=>!i||Math.hypot(p.x-a[i-1].x,p.y-a[i-1].y)>1);const kind=fence.kind||"cloture";fence=null;sv.classList.remove("pick");["bFence","bMes"].forEach(b=>$(b).classList.remove("on"));$("bFence").textContent="✏️ Tracer la clôture";$("bMes").textContent="📏 Mesurer";if(pts.length>=2){add({t:kind,pts,x:0,y:0});if(kind==="cote")toast(`Distance : ${fmt(plen(pts),2)} m`,4000)}else{draw();toast(kind==="cote"?"Mesure annulée.":"Clôture annulée (il faut au moins 2 points).")}}
+const plen=pts=>pts.reduce((s,p,i)=>i?s+Math.hypot(p.x-pts[i-1].x,p.y-pts[i-1].y):0,0)/P.ppm;
+$("bMes").onclick=()=>{if(fence){endFence();return}cal=null;sel=null;panel();fence={pts:[],kind:"cote"};sv.classList.add("pick");$("bMes").classList.add("on");$("bMes").textContent="✓ Terminer la mesure";toast((P.scaled?"":"Attention : échelle non réglée, la distance sera fausse. ")+"Clique le 1er point, puis le 2e (zoome pour être précis). Plusieurs points = chemin. « Terminer » ou double-clic.",0)};
+$("bFence").onclick=()=>{if(fence){endFence();return}cal=null;sel=null;panel();fence={pts:[],kind:"cloture"};sv.classList.add("pick");$("bFence").classList.add("on");$("bFence").textContent="✓ Terminer la clôture";toast("Clique chaque angle de la clôture, puis « Terminer » (ou double-clic).",0)};
+
+// ---------- échelle ----------
+$("bCal").onclick=()=>{if(fence)endFence();cal={};sv.classList.add("pick");$("bCal").classList.add("on");$("calRow").style.display="none";toast("Clique le 1er point d'une cote connue sur le plan.",0)};
+$("bCalOk").onclick=()=>{const d=parseFloat(String($("calD").value).replace(",","."));if(!cal||!cal.a||!cal.b||!(d>0)){toast("Mesure 2 points puis indique la distance.");return}
+  const px=Math.hypot(cal.b.x-cal.a.x,cal.b.y-cal.a.y);setPpm(px/d,true);cal=null;sv.classList.remove("pick");$("bCal").classList.remove("on");$("calRow").style.display="none";$("calD").value="";toast("Échelle réglée.")};
+$("bRatio").onclick=()=>{const r=parseFloat($("ratio").value);if(!(r>0)||!P.ptPerPx)return;applyRatio(r,"saisie");toast("Échelle 1/"+r+" appliquée.")};
+function applyRatio(r,src){if(!P.ptPerPx)return;P.ratio=r;P.scaleSrc=src;$("ratio").value=r;setPpm(1/(P.ptPerPx/72*0.0254*r))}
+const STD=[20,25,50,75,100,125,150,200,250,300,400,500,750,1000,1250,1500,2000,2500,5000,10000];
+function findScales(t){ // échelles écrites dans le texte du PDF, la plus probable d'abord
+  t=t.replace(/[\u00a0\u202f]/g," ");const out={};
+  const re=/(éch(?:elle)?\.?|ech(?:elle)?\.?|scale)?\s*[:=]?\s*(?<![\d.,:\/])1\s*[\/:]\s*(\d{1,2} \d{3}(?!\d)|\d{2,5})(?![\d.,])/gi;let m;
+  while((m=re.exec(t))){const r=parseInt(m[2].replace(/ /g,""),10);if(!STD.includes(r))continue;const o=out[r]||(out[r]={r,n:0,pre:0});o.n++;if(m[1])o.pre++}
+  return Object.values(out).sort((a,b)=>b.pre-a.pre||b.r-a.r);
+}
+function paper(w,h){const a=Math.max(w,h)/72*25.4,b=Math.min(w,h)/72*25.4;const F=[["A0",1189,841],["A1",841,594],["A2",594,420],["A3",420,297],["A4",297,210]];const f=F.find(([,x,y])=>Math.abs(a-x)<12&&Math.abs(b-y)<12);return f?f[0]:`${Math.round(a)} × ${Math.round(b)} mm`}
+function setPpm(v,manual){
+  // les positions restent accrochées au plan ; seules les tailles changent
+  if(manual){P.scaleSrc="cote";P.ratio=null}P.ppm=v;P.scaled=true;save();draw();panel();scaleInfo()}
+function scaleInfo(){
+  const tot=`Plan entier ≈ ${fmt(P.W/P.ppm,0)} × ${fmt(P.Hpx/P.ppm,0)} m.`;
+  let t;
+  if(!P.scaled)t=P.ptPerPx?"Aucune échelle trouvée dans le texte du PDF : tape-la ci-dessous ou mesure une cote connue.":"Échelle non réglée : mesure une cote connue (longueur d'un bâtiment, de la parcelle…).";
+  else if(P.scaleSrc==="pdf")t=`Échelle lue sur le plan : 1/${P.ratio} (format ${P.fmt||"?"}). ${tot} Vérifie avec une cote : si le PDF a été réduit ou agrandi, mesure 2 points.`;
+  else if(P.scaleSrc==="saisie")t=`Échelle 1/${P.ratio} (format ${P.fmt||"?"}). ${tot}`;
+  else t=`Échelle réglée sur une cote : 10 m = ${fmt(P.ppm*10,0)} px du plan. ${tot}`;
+  $("scaleInfo").textContent=t;
+  const fd=(P.found||[]).filter(f=>P.ptPerPx);$("foundRow").innerHTML=fd.length>1?"Autres échelles écrites sur le plan : "+fd.map(f=>`<button class="btn" type="button" data-r="${f.r}" style="min-height:34px;padding:3px 10px">1/${f.r}</button>`).join(" "):"";
+  $("ratioRow").style.display=P.ptPerPx?"block":"none";
+  $("planInfo").textContent=P.src?`${P.src.name}${P.src.page?" · page "+P.src.page:""}`:"Aucun plan : tu peux quand même dessiner sur un fond quadrillé.";hud()}
+$("nord").oninput=e=>{P.nord=+e.target.value;save();draw()};
+$("foundRow").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(b){applyRatio(+b.dataset.r,"pdf");toast("Échelle 1/"+b.dataset.r+" appliquée.")}});
+
+// ---------- base vie ----------
+function bv(){
+  const H=Math.max(0,Math.round(+$("effH").value||0)),F=Math.max(0,Math.round(+$("effF").value||0)),N=H+F;P.H=H;P.F=F;save();
+  if(!N){$("bvRes").innerHTML="<li>Indique l'effectif.</li>";return null}
+  const per=8; // 13,21 m² ÷ 1,5 m² = 8 personnes par bungalow (réfectoire ou vestiaire)
+  const refe=Math.ceil(N/per),vestH=H?Math.ceil(H/per):0,vestF=F?Math.ceil(F/per):0;
+  const wcLaw=Math.ceil(H/20)+2*Math.ceil(F/20),uriLaw=Math.ceil(H/20),lavLaw=Math.ceil(N/10);
+  const wcReco=Math.max(wcLaw,Math.ceil(N/16)),douReco=Math.ceil(N/16),lavReco=Math.ceil(N/4);
+  // sanitaires : modules 2 WC + 2 douches puis 1 WC + 1 douche
+  const need=Math.max(wcReco,douReco);const s2=Math.floor(need/2),s1=need%2;
+  const list=[];for(let i=0;i<refe;i++)list.push(["BUCHAK","Réfectoire"]);for(let i=0;i<vestH;i++)list.push(["BUCHAK",F?"Vestiaire hommes":"Vestiaire"]);for(let i=0;i<vestF;i++)list.push(["BUCHAK","Vestiaire femmes"]);for(let i=0;i<s2;i++)list.push(["BU2WCD","Sanitaire"]);for(let i=0;i<s1;i++)list.push(["BU1WCD","Sanitaire"]);
+  const surf=list.reduce((s,[c])=>s+(BU[c].s||BU[c].L*BU[c].l*0.88),0);
+  const s=n=>n>1?"s":"";
+  let h=`<li><b>${refe}</b> réfectoire${s(refe)}</li><li><b>${vestH+vestF}</b> vestiaire${s(vestH+vestF)}${F?` (${vestH} H, ${vestF} F)`:""}</li>`;
+  if(s2)h+=`<li><b>${s2}</b> sanitaire${s(s2)} 2 WC + 2 douches</li>`;if(s1)h+=`<li><b>${s1}</b> sanitaire${s(s1)} 1 WC + 1 douche</li>`;
+  h+=`<li><b>${lavReco}</b> lavabo${s(lavReco)}</li>`;
+  let d=`<li>Réfectoire : bungalow 13,21 m², 8 places assises. Vestiaire : 1 armoire et 1 siège par personne${F?", hommes et femmes séparés":""}.</li>`;
+  d+=`<li>Sanitaires : ${wcReco} WC, ${douReco} douche${s(douReco)}${H?`, ${uriLaw} urinoir${s(uriLaw)}`:""}. Lavabos : ${lavLaw} obligatoire${s(lavLaw)} (loi), ${lavReco} recommandé${s(lavReco)}, nombre par module à demander à Kiloutou.</li>`;
+  d+=`<li>Surface ≈ ${fmt(surf,0)} m² (recommandé : ${fmt(3.75*N,0)} m²).</li>`;
+  if(N<=8)d+=`<li>Petite équipe : un abri roulant tout-en-un (ABRI11, 8 pers. avec WC) peut suffire. Chantier de 4 mois ou moins : dérogations possibles (R4534-137).</li>`;
+  $("bvRes").innerHTML=h;$("bvMore").innerHTML=d;return list;
+}
+["effH","effF"].forEach(id=>$(id).addEventListener("input",bv));
+$("bBV").onclick=()=>{const list=bv();if(!list||!list.length)return;snap();const cx=V.x+V.w/2,cy=V.y+V.h/2;
+  // en ligne, pignon contre pignon, 0,5 m entre modules
+  const tot=list.reduce((s,[c])=>s+BU[c].L+0.5,-0.5);let x=cx-M(tot)/2;
+  list.forEach(([c,u])=>{const b=BU[c];const o={t:"bung",code:c,use:u,x:x+M(b.L)/2,y:cy,rot:0,id:uid()};P.els.push(o);x+=M(b.L+0.5)});
+  sel=null;save();draw();panel();toast(`${list.length} modules posés : déplace-les ensemble ou un par un.`)};
+
+// ---------- export ----------
+function legendItems(){
+  const L=[],has=t=>P.els.some(o=>o.t===t),hasZ=k=>P.els.some(o=>o.t==="zone"&&o.k===k);
+  if(has("grue"))L.push(["#2e9a5b","Grue : pose sûre (pièce ≤ 80 % de la capacité)"],["#d08a00","Grue : à la limite"]);
+  if(P.els.some(o=>o.t==="grue"&&(E.find(x=>x.id===o.eng)||{}).L))L.push(["#c8382c","Grue à tour : rotation de la contre-flèche ou de l'arrière"]);
+  if(has("bung"))L.push(["#1e4632","Base vie (bungalows Kiloutou)"]);
+  Object.entries(ZONES).forEach(([k,z])=>{if(hasZ(k))L.push([z.c,z.n])});
+  if(has("cloture"))L.push(["#c8382c","Clôture de chantier"]);
+  if(has("camion"))L.push(["#5b6878","Camion et aire de déchargement"]);
+  if(has("nacelle"))L.push(["#d06a26","Nacelle"]);
+  if(has("benne"))L.push(["#8a8f8b","Benne à déchets"]);
+  if(has("wc"))L.push(["#2f7fc1","WC chimique"]);
+  return L;
+}
+function exportSvg(){
+  // tout le plan, plus un cartouche à droite
+  const W=P.W,H=P.Hpx,cw=Math.max(W,H)*0.28,s=document.createElementNS(NS,"svg");
+  s.setAttribute("xmlns",NS);s.setAttribute("viewBox",`0 0 ${W+cw} ${Math.max(H,1)}`);
+  const k=Math.max(W,H)/1400,x0=W+30*k;
+  const g=el("g",{},s);draw(g,k);
+  el("rect",{x:W,y:0,width:cw,height:H,fill:"#fff"},s);el("line",{x1:W,x2:W,y1:0,y2:H,stroke:"#1e4632","stroke-width":3*k},s);
+  const T=(y,t,fs,w,c)=>{const e=el("text",{x:x0,y,"font-size":fs*k,"font-weight":w||400,fill:c||"#1f2622","font-family":"Barlow,system-ui,sans-serif"},s);e.textContent=t;return e};
+  el("rect",{x:W,y:0,width:cw,height:70*k,fill:"#1e4632"},s);
+  const t1=el("text",{x:x0,y:45*k,"font-size":30*k,"font-weight":700,fill:"#fff","font-family":"Barlow Condensed,Barlow,sans-serif"},s);t1.textContent="PIC · MCA Scop";
+  let y=110*k;T(y,$("nom").value||nomChantier()||"Chantier",24*k/k,700);y+=30*k;
+  T(y,"Plan d'installation de chantier",16,500,"#6b736e");y+=24*k;T(y,new Date().toLocaleDateString("fr-FR"),16,500,"#6b736e");y+=24*k;
+  if(P.src)T(y,"Fond : "+P.src.name+(P.src.page?" p."+P.src.page:""),13,400,"#6b736e"),y+=22*k;
+  T(y,P.scaled?"Échelle graphique :":"Échelle non réglée",15,600,P.scaled?"#1f2622":"#c8382c");y+=14*k;
+  if(P.scaled){const steps=[5,10,20,25,50,100];const m=steps.find(v=>M(v)>=cw*0.35)||100;const bw=M(m);for(let i=0;i<4;i++)el("rect",{x:x0+bw/4*i,y,width:bw/4,height:10*k,fill:i%2?"#fff":"#1f2622",stroke:"#1f2622","stroke-width":1.5*k},s);y+=28*k;T(y,`0 — ${m} m`,13,500)}
+  y+=40*k;T(y,"Légende",18,700);y+=26*k;
+  legendItems().forEach(([c,n])=>{el("rect",{x:x0,y:y-12*k,width:18*k,height:14*k,fill:c,"fill-opacity":.75,stroke:c},s);T(y,"   "+n,14,500).setAttribute("x",x0+24*k);y+=24*k});
+  const syms=[...new Set(P.els.filter(o=>o.t==="sym").map(o=>o.k))];syms.forEach(kk=>{T(y,SYM[kk].ch+"  "+SYM[kk].n,14,500);y+=24*k});
+  const gr=P.els.filter(o=>o.t==="grue");if(gr.length){y+=10*k;gr.forEach(o=>{const e=E.find(x=>x.id===o.eng)||E[0];T(y,`${e.n} · ${fmt(o.w)} t → ${fmt(reach(e,o.w/0.8),1)} m sûr`,13,500);y+=20*k})}
+  const nb=P.els.filter(o=>o.t==="bung").length;if(nb){T(y,`Base vie : ${nb} module${nb>1?"s":""} · effectif ${P.H+P.F}`,13,500);y+=20*k}
+  y=H-40*k;T(y,"Valeurs indicatives : plan de levage à valider avec le grutiste,",11.5,400,"#6b736e");T(y+16*k,"PIC à valider avec le coordonnateur SPS.",11.5,400,"#6b736e");
+  return s;
+}
+$("bPrint").onclick=()=>{if(!P.els.length&&!IMG){toast("Rien à imprimer pour l'instant.");return}const a=$("printArea");a.innerHTML="";a.appendChild(exportSvg());setTimeout(()=>window.print(),80)};
+$("bPng").onclick=async()=>{
+  if(!P.els.length&&!IMG){toast("Rien à exporter pour l'instant.");return}
+  toast("Préparation de l'image…",0);
+  const s=exportSvg(),vb=s.getAttribute("viewBox").split(" ").map(Number),sc=Math.min(1,6000/vb[2]);
+  const blob=new Blob([new XMLSerializer().serializeToString(s)],{type:"image/svg+xml"}),url=URL.createObjectURL(blob);
+  try{const im=new Image();await new Promise((ok,ko)=>{im.onload=ok;im.onerror=ko;im.src=url});
+    const c=document.createElement("canvas");c.width=Math.round(vb[2]*sc);c.height=Math.round(vb[3]*sc);const cx=c.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,c.width,c.height);cx.drawImage(im,0,0,c.width,c.height);
+    const a=document.createElement("a");a.download=`PIC_${($("nom").value||nomChantier()||"chantier").replace(/[^\w-]+/g,"_")}.png`;a.href=c.toDataURL("image/png");document.body.appendChild(a);a.click();a.remove();toast("Image enregistrée.")}
+  catch(e){toast("L'image n'a pas pu être créée sur ce navigateur : utilise Imprimer / PDF.",5000)}
+  finally{URL.revokeObjectURL(url)}};
+$("nom").addEventListener("input",()=>{P.nom=$("nom").value;save()});
+$("bClear").onclick=async()=>{if(!confirm("Effacer le plan et tous les éléments du PIC ?"))return;snap();P.els=[];P.src=null;P.ptPerPx=null;P.scaled=false;P.W=1600;P.Hpx=1100;P.ppm=10;IMG=null;await putPlan(null);$("pageRow").style.display="none";save();fit();draw();panel();scaleInfo()};
+$("bNoPlan").onclick=async()=>{if(!IMG)return;IMG=null;P.src=null;P.ptPerPx=null;await putPlan(null);$("pageRow").style.display="none";save();draw();scaleInfo()};
+$("file").addEventListener("change",async e=>{await openFile(e.target.files[0]);e.target.value="";scaleInfo()});
+$("pdfPage").addEventListener("change",async e=>{toast("Lecture de la page…",0);await renderPdfPage(+e.target.value);scaleInfo();toast("Page chargée.")});
+
+// ---------- démarrage ----------
+load();$("effH").value=P.H;$("effF").value=P.F;$("nord").value=P.nord||0;$("nom").value=P.nom||nomChantier();
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{setVB();draw()},120)});
+(async()=>{const im=await getPlan();if(im&&im.url){IMG=im;P.W=im.w;P.Hpx=im.h}fit();draw();panel();scaleInfo();bv();
+  const q=new URLSearchParams(location.hash.slice(1));
+  if(q.get("add")==="grue"){const eng=E.some(e=>e.id===q.get("eng"))?q.get("eng"):defEng(),w=parseFloat(q.get("w"))>0?parseFloat(q.get("w")):defW();
+    try{history.replaceState(null,"",location.href.split("#")[0])}catch(e){}add({t:"grue",eng,w});toast(`${E.find(e=>e.id===eng).n} posée au centre : fais-la glisser à sa place.`,4000)}
+})();
+}
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body>
+</html>

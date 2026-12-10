@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Préparation de chantier MCA</title>
+<meta name="theme-color" content="#1e4632">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="nav.css?v=5">
+<style>
+:root{color-scheme:light;--g:#1e4632;--gt:light-dark(#1e4632,#9fd0b2);--or:#d06a26;--ort:light-dark(#b4561a,#f0a06a);--gold:#e3ad3b;
+--bg:light-dark(#fff,#111719);--card:light-dark(#fff,#1a2225);--ink:light-dark(#1f2622,#e8ece9);--mute:light-dark(#6b736e,#9aa59f);--line:light-dark(#e6e2d8,#2b3532);--soft:light-dark(#f2efe7,#222b2e);--alt:light-dark(#f8f5ee,#1f282b);
+--sel:light-dark(#1e4632,#2f7a55);--red:#c8382c;
+--c-ok:light-dark(#edf6f0,#173025);--b-ok:light-dark(#3a9a64,#4fbf80);--t-ok:light-dark(#1d5a37,#b4e5c7);
+--c-wa:light-dark(#fdf5e4,#352b14);--b-wa:light-dark(#e3ad3b,#e3ad3b);--t-wa:light-dark(#6e4c07,#f3d79a);
+--c-ko:light-dark(#fcefed,#3a1d1b);--b-ko:light-dark(#c8382c,#ef6a5f);--t-ko:light-dark(#8a2219,#ffc4be);
+--c-q:light-dark(#f1f2f1,#252d2f);--b-q:light-dark(#9aa39e,#7d8883);--t-q:light-dark(#3d4541,#d0d7d3);
+--c-in:light-dark(#fbf1e8,#33241a);--b-in:light-dark(#d06a26,#e88a4c);--t-in:light-dark(#7a3a10,#f6c8a6)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+.top{background:var(--g);color:#fff;padding:22px max(4vw,14px) 24px}
+.top>*{max-width:860px;margin-left:auto;margin-right:auto}
+.top h1{font-size:clamp(30px,6vw,44px)}
+.top p{margin:6px auto 0;color:#cfe0d5;font-size:15.5px}
+.nom{margin-top:18px}
+.nom label{display:block;font-weight:600;font-size:14px;color:#cfe0d5;margin-bottom:6px}
+.nom input{width:100%;min-height:48px;padding:10px 14px;border-radius:10px;border:0;background:#fff;color:#1f2622;font-size:17px}
+.top-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+.top .btn{background:transparent;border-color:#5f8a72;color:#fff}
+.top .btn:hover{border-color:#fff}
+.top .btn.red{border-color:#f0a59d;color:#ffd5d0}
+.top .btn.red:hover{background:var(--red);border-color:var(--red);color:#fff}
+.btn.solid-red{background:var(--red)!important;border-color:var(--red)!important;color:#fff!important}
+.btn:focus-visible,.opt:focus-visible,select:focus-visible,.nom input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.confirm{display:none;background:#fff;color:#8a2219;border-left:5px solid var(--red);border-radius:10px;padding:12px 14px;font-weight:700;margin-top:12px}
+.confirm.on{display:block}
+.confirm .btn{background:#fff;color:#1f2622;border-color:#d5d0c4}
+.toast{display:none;color:#b4e5c7;font-weight:700;margin-top:10px}.toast.on{display:block}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:9px max(4vw,14px)}
+.cnt{max-width:860px;margin:0 auto;font-weight:600;font-size:15px;color:var(--mute)}
+.cnt b{font-family:"Barlow Condensed",sans-serif;font-size:22px;margin-right:2px}
+.cnt .z{color:var(--ort)}.cnt .p{color:var(--gt)}
+main{max-width:860px;margin:0 auto;padding:18px max(3vw,12px) 70px}
+.lot{display:flex;align-items:center;gap:10px;background:var(--g);color:#fff;font:700 clamp(20px,4.5vw,25px) "Barlow Condensed",sans-serif;letter-spacing:.03em;padding:14px 18px;border-radius:14px;margin:44px 0 6px;border-left:6px solid var(--gold)}
+.ph{display:flex;align-items:center;gap:12px;color:var(--ort);font:700 14px Barlow,sans-serif;letter-spacing:.14em;margin:34px 4px 4px}
+.ph::after{content:"";flex:1;height:1px;background:var(--line)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px 20px;margin:14px 0;box-shadow:0 1px 2px light-dark(#0000000a,#0003)}
+.q.alt{background:var(--alt)}
+.q.sub{margin-left:clamp(16px,5vw,40px);box-shadow:none;border-style:dashed}
+.qh{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.num{flex:0 0 auto;min-width:30px;height:30px;border-radius:15px;background:light-dark(#fbeee3,#3a2618);color:var(--ort);font:700 15px/30px Barlow,sans-serif;text-align:center;padding:0 7px}
+.arr{flex:0 0 auto;color:var(--ort);font-weight:700;font-size:18px;line-height:26px;width:30px;text-align:center}
+.qt{flex:1;font-weight:600;font-size:17px;line-height:1.35;padding-top:2px}
+.qh:has(.tools){flex-wrap:wrap}.qh:has(.tools) .qt{flex:1 1 60%}
+.tool.hot{background:var(--or);border-color:var(--or);color:#fff}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-self:center;justify-content:flex-end;margin-left:auto}
+.tool{flex:0 0 auto;font-weight:600;font-size:14px;color:var(--gt);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;white-space:nowrap;align-self:center}
+.tool:hover{border-color:var(--gt)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.opt{flex:1 1 auto;min-height:46px;padding:9px 16px;border-radius:10px;border:1px solid light-dark(#d9d4c8,#37423e);background:var(--card);font-weight:600;font-size:15.5px;line-height:1.2;cursor:pointer;text-align:center;transition:border-color .15s,background-color .15s}
+.opt:hover{border-color:var(--gt)}
+.opt[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:#fff}
+.opt[aria-pressed=true]::before{content:"✓ "}
+@media(min-width:600px){.opt{flex:0 1 auto}}
+select,input.free{width:100%;min-height:48px;padding:9px 12px;border-radius:10px;border:1px solid light-dark(#d9d4c8,#37423e);background:var(--card);font-weight:600;font-size:16px}
+.pa{display:none;font-weight:700}
+.cons{margin-top:14px;border-radius:10px;border-left:4px solid;padding:10px 14px;font-weight:700;line-height:1.4}
+.cons.ok{background:var(--c-ok);border-color:var(--b-ok);color:var(--t-ok)}
+.cons.wa{background:var(--c-wa);border-color:var(--b-wa);color:var(--t-wa)}
+.cons.ko{background:var(--c-ko);border-color:var(--b-ko);color:var(--t-ko)}
+.cons.qq{background:var(--c-q);border-color:var(--b-q);color:var(--t-q)}
+.cons.in{background:var(--c-in);border-color:var(--b-in);color:var(--t-in)}
+.empty{color:var(--mute);text-align:center;padding:28px 0}
+.foot{color:var(--mute);font-size:13px;text-align:center;margin-top:40px}
+.err{background:var(--c-ko);color:var(--t-ko);padding:16px;border-radius:10px;font-weight:600}
+.printhead{display:none}
+@media (prefers-reduced-motion:reduce){.opt{transition:none}}
+@media(max-width:480px){.q{padding:16px 14px 16px}.q.sub{margin-left:12px}.qh{gap:10px}.arr{width:auto}}
+@media print{
+  @page{margin:12mm}
+  body{background:#fff;color:#000;font-size:11pt}
+  .top,.bar,.tool,.foot{display:none!important}
+  .printhead{display:block;margin-bottom:8px}
+  .printhead img{height:34px}
+  .printhead h1{font-size:20pt;margin-top:6px}.printhead p{margin:2px 0}
+  main{max-width:none;padding:0}
+  .q{break-inside:avoid;border:1px solid #ccc;box-shadow:none;padding:5px 8px;margin:3px 0}
+  .qh{margin-bottom:3px}
+  .seg,select,input.free{display:none!important}.pa{display:block;background:#f2efe7;padding:2px 6px;border-radius:4px}
+  .lot,.ph,.num,.cons,.pa{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .lot{margin:12px 0 4px;break-after:avoid;padding:6px 10px}.ph{margin:10px 0 3px;break-after:avoid}
+  .cons{margin-top:4px;padding:4px 8px}
+}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chantier MCA">
+</head>
+<body>
+<nav class="mcanav" aria-label="Pages"><a class="mcalogo" href="index.html" aria-label="MCA Scop, accueil de la grille"><img src="logo.svg" alt="MCA Scop" width="110" height="38"></a><div class="mcalinks"><a href="index.html" aria-current="page">Grille</a><a href="reservations.html">Réservations</a><a href="camions.html">Camions</a><a href="levage.html">Levage</a><a href="nacelles.html">Nacelles</a><a href="pic.html">PIC</a></div></nav>
+<header class="top">
+  <h1>Préparation de chantier</h1>
+  <p>Choisis le type de chantier puis réponds aux questions : les points à prévoir s'affichent sous chaque réponse. Les réponses restent enregistrées sur cet appareil.</p>
+  <div class="nom"><label for="nom">Nom du chantier</label><input id="nom" type="text" autocomplete="off" placeholder="Ex. : Maison Le Gall, Quimper"></div>
+  <div class="acts top-acts">
+    <button class="btn" id="bPrint" type="button">Imprimer / PDF</button>
+    <button class="btn" id="bCopy" type="button">Copier le récap</button>
+    <button class="btn red" id="bClear" type="button">Tout effacer</button>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="confirm" id="confirm" role="alertdialog" aria-labelledby="cfmT">
+    <div id="cfmT">Effacer toutes les réponses et le nom du chantier ? Cette action ne peut pas être annulée.</div>
+    <div class="acts"><button class="btn solid-red" id="cYes" type="button">Oui, tout effacer</button><button class="btn" id="cNo" type="button">Annuler</button></div>
+  </div>
+</header>
+<div class="bar"><div class="cnt" id="cnt" aria-live="polite"></div></div>
+<main>
+  <div class="printhead" id="ph"></div>
+  <div id="grid"><p class="empty">Chargement…</p></div>
+  <p class="foot" id="foot"></p>
+</main>
+<script>
+(()=>{
+const KEY="mca-grille-v1";
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const txt=t=>esc(t).replace(/ ([?!:;»])/g,"\u00a0$1"); // espace insécable devant la ponctuation (affichage seulement)
+let D,U,S={nom:"",lots:[],ans:{}},R=null;
+
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object"){S.nom=s.nom||"";S.lots=Array.isArray(s.lots)?s.lots:[];S.ans=s.ans&&typeof s.ans==="object"?s.ans:{};if(s.resa&&typeof s.resa==="object")S.resa=s.resa}}catch(e){}}
+function save(){try{let o=null;try{o=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+  const out=Object.assign({},S);delete out.wipe;if(!S.wipe&&o&&o.resa)out.resa=o.resa;
+  localStorage.setItem(KEY,JSON.stringify(out));if(out.resa)S.resa=out.resa;else delete S.resa;delete S.wipe}catch(e){}}
+window.addEventListener("storage",e=>{if(e.key!==KEY||!D)return;try{const s=JSON.parse(e.newValue||"null");if(s&&s.resa){S.resa=s.resa;render()}}catch(_){}});
+
+// ---------- logique ----------
+const isType=v=>v&&v!==U.aucun&&D.lists[U.list_type].includes(v);
+function getLots(){const out=[];for(let i=0;i<U.max_lots;i++){const v=S.lots[i];if(!isType(v))break;out.push(v)}return out}
+function lotMode(lots){
+  const c=lots.some(t=>U.lots_charpente.includes(t)),f=lots.some(t=>U.lots_facade.includes(t));
+  return c&&f?"M":f?"F":"C";
+}
+function sym(t){const ch=[...(t||"")][0]||"";return ["✓","⚠","✗","?"].includes(ch)?ch:""}
+function consClass(t){return {"✓":"ok","⚠":"wa","✗":"ko","?":"qq"}[sym(t)]||"in"}
+
+// Calcule tout l'état affiché : blocs, questions visibles, réponses valides, consignes
+function compute(){
+  const lots=getLots(),mode=lotMode(lots);
+  // questions de type de chantier (lot 1 + « autre type ? »)
+  const lotQs=[];
+  lotQs.push({k:0,text:U.q_type,opts:D.lists[U.list_type]});
+  for(let i=1;i<U.max_lots&&i<=lots.length;i++)lotQs.push({k:i,text:U.q_autre,opts:D.lists[U.list_autre]});
+  // nettoyage des réponses de lot au-delà de ce qui est visible
+  S.lots=S.lots.slice(0,lotQs.length);
+  lotQs.forEach(q=>{if(S.lots[q.k]&&!q.opts.includes(S.lots[q.k]))S.lots[q.k]=""});
+  const blocks=[];
+  if(lots.length)blocks.push({key:"C",type:U.commun_type,title:U.commun_title});
+  lots.forEach((t,i)=>blocks.push({key:"L"+(i+1),type:t,title:`LOT ${i+1} — ${t.toUpperCase()}`}));
+  const keep=new Set(),consOf={};
+  for(const b of blocks){
+    const qs=D.questions.filter(q=>q.type===b.type);
+    const byId={};qs.forEach(q=>byId[q.id]=q);
+    const ak=id=>`${b.key}~${b.type}~${id}`;
+    const opts=q=>{const dl=U.dyn_lists[q.list];return D.lists[dl?dl[mode]:q.list]||[]};
+    const memo={};
+    const ans=id=>{const q=byId[id];if(!q||!vis(q))return "";return S.ans[ak(id)]||""};
+    function vis(q){
+      if(q.id in memo)return memo[q.id];
+      memo[q.id]=false; // anti-boucle
+      let v=true;
+      if(q.parent){const p=byId[q.parent];if(!p||!vis(p))v=false;else{const pa=S.ans[ak(p.id)]||"";v=q.cond==="*"?pa!=="":pa===q.cond}}
+      return memo[q.id]=v;
+    }
+    // réponses invalides (hors liste) effacées d'abord
+    qs.forEach(q=>{if(q.list&&q.list!=="TEXTE"){const a=S.ans[ak(q.id)];if(a&&!opts(q).includes(a))delete S.ans[ak(q.id)]}});
+    b.items=[];b.cons={};
+    consOf[b.key]=b.cons;
+    let phase=null;
+    for(const q of qs){
+      if(!q.list){phase={ph:q.text,items:[]};b.items.push(phase);continue}
+      if(!vis(q))continue;
+      const a=ans(q.id);if(a)keep.add(ak(q.id));
+      const it={q,key:ak(q.id),a,opts:opts(q),c:a?consigne(q,a,ans,b.key,consOf):""};
+      b.cons[q.id]=it.c;
+      (phase?phase.items:b.items).push(it);
+    }
+    b.items=b.items.filter(x=>!x.ph||x.items.length);
+  }
+  // efface les réponses des questions cachées ou des lots changés
+  for(const k of Object.keys(S.ans))if(!keep.has(k))delete S.ans[k];
+  return {lots,mode,lotQs,blocks};
+}
+function consigne(q,a,ans,bk,consOf){
+  const pa=q.parent?ans(q.parent):"";
+  let c=D.combos[`${q.id}|${pa}|${a}`];if(c)return c;
+  const src=U.symbol_source,sc=(consOf[bk]&&consOf[bk][src])||(consOf.C&&consOf.C[src])||"",s=sym(sc);
+  if(s){c=D.combos[`${q.id}|${s}|${a}`];if(c)return c}
+  const rs=q.rules||[];
+  const ex=rs.find(r=>r[0]===a&&r[1]);if(ex)return ex[1];
+  const st=rs.find(r=>r[0]==="*"&&r[1]);return st?st[1]:"";
+}
+
+// ---------- liens vers les outils ----------
+function lastNum(txt){ // « 500 kg à 2 t » -> 2 ; « Moins de 500 kg » -> 0,5
+  const m=[...txt.matchAll(/(\d+(?:[.,]\d+)?)\s*(kg|t|m)?/g)];if(!m.length)return null;
+  const l=m[m.length-1];let v=parseFloat(l[1].replace(",","."));if(l[2]==="kg")v/=1000;return v;
+}
+function findAns(list){ // réponse (bloc commun en priorité) à une question utilisant cette liste
+  for(const b of R.blocks)for(const x of flat(b))if(x.q.list===list&&x.a)return x.a;return "";
+}
+function toolLink(q){
+  const t=(U.links_id||{})[q.id]||U.links[q.list];if(!t)return "";
+  if(t==="resa"){const a=(Object.entries(S.ans).find(([k])=>k.endsWith("~"+q.id))||[])[1]||"",hot=a==="Non"||a==="Je ne sais pas",m=resaMissing();
+    return `<a class="tool${hot?" hot":""}" href="reservations.html">Réservations${m?` (${m} à suivre)`:""} →</a>`}
+  if(t==="acces")return `<a class="tool" href="camions.html">Camions →</a>`;
+  if(t==="pic")return `<a class="tool" href="pic.html">PIC →</a>`;
+  if(t==="camions")return `<a class="tool" href="camions.html">🚚 Camions</a>`;
+  if(t==="nacelles"){const h=lastNum(findAns("L_HAUT"));return `<a class="tool" href="nacelles.html${h?"#h"+h:""}">Nacelles${h?" "+h+" m":""} →</a>`}
+  if(t==="levage"){const p=lastNum(findAns("L_POIDS")),d=lastNum(findAns("L_DIST"));const hs=[p!=null?"p="+p:"",d!=null?"d="+d:""].filter(Boolean).join("&");return `<a class="tool" href="levage.html${hs?"#"+hs:""}">Levage →</a>`}
+  return "";
+}
+const flat=b=>b.items.flatMap(x=>x.ph?x.items:[x]);
+
+// ---------- affichage ----------
+function ansCtl(key,a,opts,label,free){
+  let h=`<div class="ans">`;
+  if(free){
+    h+=`<input class="free" type="text" data-k="${esc(key)}" value="${esc(a)}" placeholder="Écrire la réponse (ex. RAL 7016)" aria-label="${esc(label)}" enterkeyhint="done">`;
+  }else if(opts.length<=5){
+    h+=`<div class="seg" role="group" aria-label="${esc(label)}">`+opts.map(o=>`<button type="button" class="opt" data-k="${esc(key)}" data-v="${esc(o)}" aria-pressed="${o===a}">${esc(o)}</button>`).join("")+`</div>`;
+  }else{
+    h+=`<select data-k="${esc(key)}" aria-label="${esc(label)}"><option value="">— Choisir —</option>`+opts.map(o=>`<option${o===a?" selected":""}>${esc(o)}</option>`).join("")+`</select>`;
+  }
+  return h+`<div class="pa">${a?esc(a):"— sans réponse —"}</div></div>`;
+}
+function consHtml(c){if(!c)return "";const k=consClass(c);return `<div class="cons ${k}">${k==="in"?"➜ ":""}${txt(c)}</div>`}
+function render(){
+  const f=document.activeElement,fk=f&&f.dataset?f.dataset.k:null,fv=f&&f.dataset?f.dataset.v:null;
+  R=compute();save();
+  let n=0,h="",todo=0,pts=0;
+  R.lotQs.forEach(q=>{
+    n++;const a=S.lots[q.k]||"";if(!a)todo++;
+    h+=`<div class="q${a?"":" todo"}${n%2===0?" alt":""}"><div class="qh"><span class="num">${n}</span><span class="qt">${txt(q.text)}${q.k?` <span style="color:var(--mute);font-weight:500">(lot ${q.k+1})</span>`:""}</span></div>${ansCtl("LOT"+q.k,a,q.opts,q.text)}</div>`;
+  });
+  if(!R.lots.length)h+=`<p class="empty">Choisis le type de chantier pour afficher les questions.</p>`;
+  for(const b of R.blocks){
+    h+=`<h2 class="lot">${esc(b.title)}</h2>`;
+    const one=it=>{
+      const sub=!!it.q.parent;if(!sub)n++;if(!it.a)todo++;if(it.c)pts++;
+      return `<div class="q${sub?" sub":""}${it.a?"":" todo"}${n%2===0?" alt":""}"><div class="qh">${sub?`<span class="arr">↳</span>`:`<span class="num">${n}</span>`}<span class="qt">${txt(it.q.text)}</span>${toolLink(it.q)}</div>${ansCtl(it.key,it.a,it.opts,it.q.text,it.q.list==="TEXTE")}${consHtml(it.c)}</div>`;
+    };
+    for(const x of b.items){
+      if(x.ph){h+=`<h3 class="ph">${esc(x.ph)}</h3>`+x.items.map(one).join("")}
+      else h+=one(x);
+    }
+  }
+  $("grid").innerHTML=h;
+  $("cnt").innerHTML=`<b class="z">${todo}</b> question${todo>1?"s":""} sans réponse · <b class="p">${pts}</b> point${pts>1?"s":""} à prévoir`;
+  R.todo=todo;R.pts=pts;
+  $("ph").innerHTML=`<img src="logo.svg" alt="MCA Scop"><h1>Préparation de chantier${S.nom?" — "+esc(S.nom):""}</h1><p>${R.lots.length?"Lots : "+esc(R.lots.join(", "))+" · ":""}${todo} question(s) sans réponse · ${pts} point(s) à prévoir · ${new Date().toLocaleDateString("fr-FR")}</p>`;
+  if(fk){const el=[...document.querySelectorAll("[data-k]")].find(e=>e.dataset.k===fk&&(fv==null||e.dataset.v===fv));if(el)el.focus({preventScroll:true})}
+}
+function setAns(k,v){
+  if(k.startsWith("LOT")){const i=+k.slice(3);if(S.lots[i]===v)return;S.lots[i]=v;if(!isType(v))S.lots=S.lots.slice(0,i+1)}
+  else{if(v)S.ans[k]=v;else delete S.ans[k]}
+  render();
+}
+
+// ---------- réservations (page Réservations, même enregistrement) ----------
+function resaMissing(){const r=D.reservations;if(!r||!r.items)return 0;const it=(S.resa&&S.resa.it)||{};return r.items.filter(x=>{const st=(it[x.lot+"|"+x.el]||{}).st;return st!=="Reçu"&&st!=="Sans objet"}).length}
+function resaLine(){const r=D.reservations;if(!r||!r.items)return "";const it=(S.resa&&S.resa.it)||{},c={};r.items.forEach(x=>{const st=(it[x.lot+"|"+x.el]||{}).st||"à renseigner";c[st]=(c[st]||0)+1});
+  return "Réservations des autres corps d'état : "+[["Reçu","reçu(s)"],["Manquant","manquant(s)"],["Relancé","relancé(s)"],["à renseigner","à renseigner"]].filter(([k])=>c[k]).map(([k,l])=>`${c[k]} ${l}`).join(" · ")}
+
+// ---------- récap ----------
+function recap(){
+  const L=[];L.push("PRÉPARATION DE CHANTIER"+(S.nom?" — "+S.nom:""));
+  L.push("Date : "+new Date().toLocaleDateString("fr-FR"));
+  L.push("Lots : "+(R.lots.length?R.lots.map((t,i)=>`${i+1}. ${t}`).join(" · "):"aucun"));
+  L.push(`${R.todo} question(s) sans réponse · ${R.pts} point(s) à prévoir`);
+  if(resaLine())L.push(resaLine());
+  for(const b of R.blocks){
+    const it=flat(b).filter(x=>x.c);if(!it.length)continue;
+    L.push("");L.push(b.title);
+    it.forEach(x=>L.push(`- ${x.q.text} → ${x.a}\n  À prévoir : ${x.c}`));
+  }
+  const miss=R.blocks.flatMap(b=>flat(b).filter(x=>!x.a).map(x=>`- [${b.key==="C"?"Commun":b.title}] ${x.q.text}`));
+  if(miss.length){L.push("");L.push("QUESTIONS SANS RÉPONSE");L.push(...miss)}
+  return L.join("\n");
+}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),3500)}
+async function copy(){
+  const t=recap();
+  try{await navigator.clipboard.writeText(t);toast("✓ Récap copié : colle-le dans ton mail.");return}catch(e){}
+  const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();
+  let ok=false;try{ok=document.execCommand("copy")}catch(e){}ta.remove();
+  toast(ok?"✓ Récap copié : colle-le dans ton mail.":"Copie impossible sur ce navigateur.");
+}
+
+
+// ---------- PDF (sur claude.ai, où l'impression est bloquée) ----------
+// Sur un vrai site (GitHub Pages, local) : window.print(). Dans claude.ai : PDF fabriqué avec jsPDF puis téléchargé.
+const inClaude=()=>!!(window.claude&&window.claude.use);
+let DL=null;
+function loadJsPDF(){return new Promise((ok,ko)=>{if(window.jspdf)return ok();const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";s.onload=()=>ok();s.onerror=ko;document.head.appendChild(s)})}
+let LOGO=null;
+function loadLogo(){const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=348;c.height=132;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,348,132);x.drawImage(im,0,0,348,132);LOGO=c.toDataURL("image/png")}catch(e){}};im.src="logo.svg"}
+const WA="€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ";
+function pt(s){return String(s||"").replace(/[  ]/g," ").replace(/[→➜]/g,"->").replace(/≈/g,"env. ").replace(/≤/g,"<=").replace(/≥/g,">=").replace(/[✓⚠✗]\s*/g,"").replace(/[^\x00-\xff]/g,c=>WA.includes(c)?c:"")}
+const CC={"✓":[46,125,82],"⚠":[201,138,0],"✗":[192,57,43],"?":[130,130,130]};
+function buildPDF(){
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4",compress:true});
+  const W=210,M=14,TW=W-2*M,BOT=284;let y=0;
+  const need=h=>{if(y+h>BOT){doc.addPage();y=14}};
+  const txt=(s,x,w,size,style,col)=>{doc.setFont("helvetica",style);doc.setFontSize(size);doc.setTextColor(...(col||[20,32,46]));const ls=doc.splitTextToSize(pt(s),w);const lh=size*0.42;ls.forEach(l=>{need(lh);doc.text(l,x,y+lh*0.8);y+=lh});return ls.length};
+  // en-tête
+  doc.setFillColor(30,70,50);doc.rect(0,0,W,30,"F");doc.setFillColor(208,106,38);doc.rect(0,30,W,1.2,"F");
+  if(LOGO){doc.setFillColor(255,255,255);doc.roundedRect(M,6,46,18,2,2,"F");doc.addImage(LOGO,"PNG",M+2,7,42,16)}
+  doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(18);doc.text("Préparation de chantier",LOGO?M+52:M,16);
+  doc.setFont("helvetica","normal");doc.setFontSize(10);doc.text(pt((S.nom||"Chantier sans nom")+" · "+new Date().toLocaleDateString("fr-FR")),LOGO?M+52:M,23);
+  y=38;
+  txt("Lots : "+(R.lots.length?R.lots.map((t,i)=>`${i+1}. ${t}`).join("  ·  "):"aucun"),M,TW,10.5,"bold");
+  txt(`${R.todo} question(s) sans réponse · ${R.pts} point(s) à prévoir`,M,TW,10,"normal",[91,104,120]);y+=3;
+  const item=x=>{
+    need(14);
+    txt(x.q.text,M+2,TW-4,10.5,"bold");
+    txt(x.a?"Réponse : "+x.a:"Réponse : — (sans réponse)",M+2,TW-4,10,"normal",x.a?[20,32,46]:[192,57,43]);
+    if(x.c){const s=sym(x.c),col=CC[s]||[208,106,38];y+=1;const y0=y;txt((s?"":"-> ")+x.c,M+5,TW-8,10,"normal",[40,40,40]);doc.setFillColor(...col);doc.rect(M+2,y0,1.2,Math.max(y-y0,4),"F")}
+    y+=2.5;doc.setDrawColor(225,225,225);doc.line(M,y,W-M,y);y+=2.5;
+  };
+  for(const b of R.blocks){
+    need(22);y+=2;doc.setFillColor(30,70,50);doc.rect(M,y,TW,8,"F");doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text(pt(b.title),M+3,y+5.5);y+=11;
+    for(const x of b.items){
+      if(x.ph){need(18);txt(x.ph,M,TW,9.5,"bold",[208,106,38]);y+=1;x.items.forEach(item)}else item(x);
+    }
+  }
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(140,140,140);doc.text(`MCA Scop · page ${i}/${n}`,W-M,292,{align:"right"})}
+  return doc.output("blob");
+}
+async function printOrPdf(){
+  if(!inClaude()){window.print();return}
+  if(!window.jspdf||!DL){toast("PDF en préparation, réessaie dans 2 secondes…");prepPdf();return}
+  let blob;try{blob=buildPDF()}catch(e){toast("Impossible de fabriquer le PDF.");return}
+  const nom=(S.nom||"chantier").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\w-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,60)||"chantier";
+  try{await DL.save({filename:`Preparation_${nom}.pdf`,data:blob});toast("✓ PDF enregistré : tu peux l'imprimer ou l'envoyer.")}
+  catch(e){const c=e&&e.code;toast(c==="declined"?"Téléchargement annulé.":c==="host_unavailable"?"Cette appli ne peut pas enregistrer de fichier : ouvre le lien dans un navigateur.":"Téléchargement impossible ici.")}
+}
+let prepping=null;
+function prepPdf(){return prepping||(prepping=Promise.all([loadJsPDF(),window.claude.use("downloads").then(d=>{DL=d})]).catch(()=>{prepping=null}))}
+let pdfOn=false;function pdfMode(){if(pdfOn||!inClaude())return;pdfOn=true;$("bPrint").textContent="Télécharger le PDF";loadLogo();prepPdf()}
+pdfMode();setTimeout(pdfMode,800);setTimeout(pdfMode,3000);
+
+// ---------- évènements ----------
+$("grid").addEventListener("click",e=>{const b=e.target.closest("button.opt");if(b)setAns(b.dataset.k,b.dataset.v)});
+$("grid").addEventListener("change",e=>{const s=e.target.closest("select[data-k],input.free[data-k]");if(s)setAns(s.dataset.k,s.value.trim())});
+$("grid").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input.free"))e.target.blur()});
+$("nom").addEventListener("input",e=>{S.nom=e.target.value;save()});
+$("bPrint").onclick=printOrPdf;
+$("bCopy").onclick=copy;
+$("bClear").onclick=()=>{$("confirm").classList.add("on");$("cNo").focus()};
+$("cNo").onclick=()=>{$("confirm").classList.remove("on");$("bClear").focus()};
+$("cYes").onclick=()=>{S={nom:"",lots:[],ans:{},wipe:1};$("nom").value="";$("confirm").classList.remove("on");render();window.scrollTo(0,0);toast("Toutes les réponses ont été effacées.")};
+window.addEventListener("beforeprint",()=>{if(R)render()});
+
+fetch("data.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+  D=d;U=d.ui;load();$("nom").value=S.nom;render();
+  $("foot").textContent=`Données : ${d.source}, mises à jour le ${d.generated}.`;
+}).catch(err=>{$("grid").innerHTML=`<p class="err">Impossible de lire data.json (${esc(err.message)}). Si tu ouvres le fichier directement depuis l'ordinateur, passe par le lien en ligne ou un petit serveur local (voir README).</p>`});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+// accès au moteur pour les tests
+window.MCA={get state(){return S},get view(){return R}};
+})();
+</script>
+</body>
+</html>
