@@ -40,6 +40,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
 .max{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.max b{font:700 42px/1 "Barlow Condensed",sans-serif;color:var(--g)}.max span{color:var(--mute)}
 .ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px;margin-top:8px}.ctl label b{font-size:18px;white-space:nowrap}
 input[type=range]{width:100%;accent-color:var(--or);height:30px;margin:0}
+.rk{margin-top:8px}.rk button{font-weight:500;font-size:14.5px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .btn.pri{background:var(--g);border-color:var(--g);color:#fff}.btn[disabled]{opacity:.45;cursor:not-allowed}
 .msg{font-weight:600;color:#1d5a37;margin:8px 0 0;min-height:0}.msg:empty{display:none}
@@ -97,6 +98,7 @@ const G=[
  ["poids","Route limitée en poids"],
  ["tour","Pas de demi-tour possible"],
  ["nsp","Je ne sais pas encore"]];
+const RACKS=[["Rack neuf",6.06,"6,06 × 1,12 × 2,44 m"],["Rack ancien",5,"5,00 × 0,94 × 2,41 m"]]; // longueur × largeur × hauteur
 const SEUL=["rien","nsp"]; // ces réponses excluent les autres
 const KEY="mca-acces-v2",GKEY="mca-grille-v1";
 let S={g:[],len:null};
@@ -207,7 +209,7 @@ function truck(t,L,W){
 function dessin(id,t){const s=$(id);if(!s)return;const w=s.clientWidth||380,d=truck(t,S.len||0.01,w);s.setAttribute("viewBox",`0 0 ${w} ${d.H}`);s.style.height=d.H+"px";s.innerHTML=d.svg}
 function questions(){
   $("qs").innerHTML=`<div class="q"><div class="qh"><span class="qt" id="tq">Qu'est-ce qui gêne l'accès au chantier ?<small>Tu peux cocher plusieurs réponses.</small></span></div><div class="seg" role="group" aria-labelledby="tq">${G.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S.g.includes(v)}">${l}</button>`).join("")}</div></div>
-  <div class="q"><div class="ctl"><label for="len" style="margin:0;font-size:17px">Ta pièce la plus longue <b id="lenv"></b></label><input id="len" type="range" min="1" max="16" step="0.1" value="${S.len||7.5}"></div><div id="cam"></div></div>`;
+  <div class="q"><div class="ctl"><label for="len" style="margin:0;font-size:17px">Ta pièce la plus longue <b id="lenv"></b></label><input id="len" type="range" min="1" max="16" step="0.1" value="${S.len||7.5}"></div><div class="seg rk" role="group" aria-label="Racks de murs, longueur × largeur × hauteur">${RACKS.map(([n,l,d])=>`<button type="button" data-r="${l}"><b>${n}</b> ${d}</button>`).join("")}</div><div id="cam"></div></div>`;
   $("len").addEventListener("input",e=>{S.len=+e.target.value;render()});
 }
 let C=null;
@@ -217,7 +219,7 @@ function render(){
   $("res").innerHTML=`<h2>${V.h}</h2>${V.p?`<div>${V.p}</div>`:""}${V.r.length?`<ul>${V.r.map(x=>`<li>${x[0].toUpperCase()+x.slice(1)}</li>`).join("")}</ul>`:""}`;
   const pret=!C.manque&&C.best<2&&!S.g.includes("nsp");
   $("max").innerHTML=pret?`<b>${fr(C.max,2)} m</b><span>${C.maxSur?"longueur maximale à donner au BE":"longueur maximale, si l'accès est validé"}${C.maxSur&&C.maxVal>C.max?` (jusqu'à ${fr(C.maxVal,2)} m si un camion « à valider » est accepté)`:""}</span>`:`<span>${C.best===2?"Aucune pièce livrable en camion par cet accès.":"S'affiche quand l'accès est connu."}</span>`;
-  $("lenv").textContent=S.len?fr(S.len)+" m":"à régler";
+  $("lenv").textContent=S.len?fr(S.len,2)+" m":"à régler";document.querySelectorAll("#qs [data-r]").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.r===S.len));
   const ok=pret&&S.len?conseil(C):[],b=ok[0];
   let h="";
   if(pret&&S.len){
@@ -231,11 +233,13 @@ function render(){
   $("bG").disabled=$("bBE").disabled=!!C.manque&&C.best<2;
 }
 function dit(m){$("msg").textContent=m;clearTimeout(dit.t);dit.t=setTimeout(()=>$("msg").textContent="",7000)}
-$("qs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;
+$("qs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.r){S.len=+b.dataset.r;$("len").value=S.len;render();return}
+  const v=b.dataset.v;
   if(S.g.includes(v))S.g=S.g.filter(x=>x!==v);
   else{S.g=SEUL.includes(v)?[v]:[...S.g.filter(x=>!SEUL.includes(x)),v];
     if(v==="etroit")S.g=S.g.filter(x=>x!=="tres");if(v==="tres")S.g=S.g.filter(x=>x!=="etroit")}
-  document.querySelectorAll("#qs button").forEach(x=>x.setAttribute("aria-pressed",S.g.includes(x.dataset.v)));render()});
+  document.querySelectorAll("#qs [data-v]").forEach(x=>x.setAttribute("aria-pressed",S.g.includes(x.dataset.v)));render()});
 $("bX").onclick=()=>{S={g:[],len:null};questions();render();window.scrollTo(0,0)};
 $("bG").onclick=()=>{
   let g=null;try{g=JSON.parse(localStorage.getItem(GKEY)||"null")}catch(e){}
