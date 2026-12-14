@@ -98,8 +98,7 @@ function counter(){const c=counts();
 function render(){
   $("list").innerHTML=groups().map((g,gi)=>`<section class="lot${gi%2?" alt":""}"><div class="lh"><h2>${esc(g.lot)}</h2><label class="ent">Entreprise <input data-ent="${esc(g.lot)}" value="${esc(G.resa.ent[g.lot]||"")}" placeholder="Nom de l'entreprise"></label></div>`+
     g.items.map(x=>{const k=ik(x),v=G.resa.it[k]||{};return `<div class="it" data-k="${esc(k)}"><div class="el">${esc(x.el)}</div><div class="seg" role="group" aria-label="Statut : ${esc(x.el)}">${D.statuts.map(s=>`<button type="button" data-st="${esc(s)}" data-c="${CL[s]||"na"}" aria-pressed="${v.st===s}">${esc(s)}</button>`).join("")}</div>`+
-      `<div class="more"><div><label>Relancé le</label><input type="date" data-f="date" value="${esc(v.date||"")}"></div><div><label>Remarque</label><input type="text" data-f="rem" value="${esc(v.rem||"")}" placeholder="Ex. : plans reçus partiellement"></div></div></div>`}).join("")+`</section>`).join("")+
-    (D.source?`<p class="note">${esc(D.source)}</p>`:"");
+      `<div class="more"><div><label>Relancé le</label><input type="date" data-f="date" value="${esc(v.date||"")}"></div><div><label>Remarque</label><input type="text" data-f="rem" value="${esc(v.rem||"")}" placeholder="Ex. : plans reçus partiellement"></div></div></div>`}).join("")+`</section>`).join("");
   counter();
 }
 const itemOf=el=>{const it=el.closest(".it");return it&&it.dataset.k};

@@ -141,7 +141,6 @@ select,input.free{width:100%;min-height:48px;padding:9px 12px;border-radius:10px
 <main>
   <div class="printhead" id="ph"></div>
   <div id="grid"><p class="empty">Chargement…</p></div>
-  <p class="foot" id="foot"></p>
 </main>
 </div>
 <script>
@@ -419,7 +418,6 @@ window.addEventListener("beforeprint",()=>{if(R)render()});
 
 fetch("data.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
   D=d;U=d.ui;load();$("nom").value=S.nom;render();
-  $("foot").textContent=`Données : ${d.source}, mises à jour le ${d.generated}.`;
 }).catch(err=>{$("grid").innerHTML=`<p class="err">Impossible de lire data.json (${esc(err.message)}). Si tu ouvres le fichier directement depuis l'ordinateur, passe par le lien en ligne ou un petit serveur local (voir README).</p>`});
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 // accès au moteur pour les tests
