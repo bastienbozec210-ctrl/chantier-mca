@@ -38,7 +38,8 @@
   "links_id": {
    "TC02": "acces",
    "TC22": "resa",
-   "TC18": "pic"
+   "TC18": "pic",
+   "AP10": "resa"
   },
   "tower_prefix": "Grue à tour louée",
   "resa_first_row": 7,
@@ -448,6 +449,18 @@
    ]
   },
   {
+   "id": "AP10",
+   "type": "Tous",
+   "text": "Les demandes de réservations sont-elles envoyées aux autres lots ?",
+   "list": "L_ON",
+   "rules": [
+    [
+     "Non",
+     "Les envoyer maintenant (liste dans l'onglet Réservations)"
+    ]
+   ]
+  },
+  {
    "type": "Tous",
    "id": "AP02",
    "text": "Y a-t-il un échantillon de bardage à faire valider ?",
@@ -694,7 +707,7 @@
   {
    "id": "TC22",
    "type": "Tous",
-   "text": "Toutes les réservations des autres corps d'état sont-elles reçues ?",
+   "text": "Toutes les réservations sont-elles reçues avant la fabrication ?",
    "list": "L_ONS",
    "rules": [
     [
