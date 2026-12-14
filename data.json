@@ -406,57 +406,53 @@
   {
    "type": "Tous",
    "id": "PH30",
-   "text": "AVANT-PROJET : À LA RÉCEPTION DU CHANTIER"
+   "text": "1 · AVANT-PROJET : DOCUMENTS"
   },
   {
+   "id": "AP06",
    "type": "Tous",
-   "id": "AP01",
-   "text": "Les plans de l'architecte sont-ils à jour (dernier indice reçu) ?",
-   "list": "L_ONS",
-   "rules": [
-    [
-     "Non",
-     "Demander les derniers plans à l'architecte avant de lancer les études BE"
-    ],
-    [
-     "Je ne sais pas",
-     "Vérifier l'indice et la date des plans avec l'architecte"
-    ]
-   ]
-  },
-  {
-   "id": "TC22",
-   "type": "Tous",
-   "text": "Toutes les réservations des autres corps d'état sont-elles reçues ?",
+   "text": "Le chantier se fait-il en plusieurs phases ?",
    "list": "L_ONS",
    "rules": [
     [
      "Oui",
-     "Vérifier qu'elles sont reportées sur les plans BE avant fabrication"
-    ],
-    [
-     "Non",
-     "Envoyer la demande de réservation MCA aux lots qui manquent et cocher la liste de l'onglet Réservations"
+     "Remplir la grille pour la phase 1, l'imprimer, puis la refaire pour la phase suivante : l'accès, la grue et le poids maximal peuvent changer"
     ],
     [
      "Je ne sais pas",
-     "Faire le point avec la liste de l'onglet Réservations (couverture, menuiseries, serrurerie, plafonds, sols, CVC, électricité)"
+     "Regarder le CCTP et le PIC"
+    ]
+   ]
+  },
+  {
+   "type": "Tous",
+   "id": "AP01",
+   "text": "Les plans et le CCTP sont-ils à jour et d'accord entre eux ?",
+   "list": "L_ONS",
+   "rules": [
+    [
+     "Non",
+     "Demander les derniers plans à l'architecte et lui signaler les différences avant de lancer les études BE"
+    ],
+    [
+     "Je ne sais pas",
+     "Vérifier l'indice et la date des plans, et les comparer au CCTP"
     ]
    ]
   },
   {
    "type": "Tous",
    "id": "AP02",
-   "text": "Y a-t-il des échantillons de bardage à commander ?",
+   "text": "Y a-t-il un échantillon de bardage ou un prototype à faire valider ?",
    "list": "L_ONS",
    "rules": [
     [
      "Oui",
-     "Commander les échantillons et faire valider teinte et finition par l'architecte ou le client avant la commande du bardage"
+     "Le faire valider par l'architecte avant la commande du bardage et la fabrication en série"
     ],
     [
      "Je ne sais pas",
-     "À poser la question à l'architecte ou au client"
+     "Regarder le CCTP ou demander à l'architecte"
     ]
    ]
   },
@@ -493,25 +489,9 @@
    "cond": "Oui"
   },
   {
-   "id": "TC13",
-   "type": "Tous",
-   "text": "Les commandes (menuiseries, bardage, isolant, autres) sont-elles passées ?",
-   "list": "L_ONS",
-   "rules": [
-    [
-     "Non",
-     "Passer les commandes et demander les délais de livraison"
-    ],
-    [
-     "Je ne sais pas",
-     "Vérifier l'état des commandes avec la personne qui les passe"
-    ]
-   ]
-  },
-  {
    "type": "Tous",
    "id": "PH32",
-   "text": "ACCÈS ET VISITE DU CHANTIER"
+   "text": "1 · AVANT-PROJET : ACCÈS"
   },
   {
    "id": "TC02",
@@ -556,47 +536,6 @@
    ]
   },
   {
-   "id": "TC01",
-   "type": "Tous",
-   "text": "Le travail du maçon a-t-il été vérifié sur place (relevé, implantation, arases, réservations) ?",
-   "list": "L_ON",
-   "rules": [
-    [
-     "Non",
-     "Se déplacer sur place pour vérifier et faire un relevé"
-    ]
-   ]
-  },
-  {
-   "id": "TC18",
-   "type": "Tous",
-   "text": "Le chantier est-il prêt (propre, zone de stockage, sanitaires, électricité) ?",
-   "list": "L_ON",
-   "rules": [
-    [
-     "Non",
-     "Demander au maçon de ranger et libérer la zone ; vérifier sanitaires et électricité"
-    ]
-   ]
-  },
-  {
-   "id": "PH23",
-   "type": "Tous",
-   "text": "TRANSPORT ET CHARGEMENT"
-  },
-  {
-   "id": "TC20",
-   "type": "Tous",
-   "text": "Le plan de chargement du BE (dimensions et poids des éléments) est-il disponible ?",
-   "list": "L_ON",
-   "rules": [
-    [
-     "Non",
-     "Demander au BE le plan de chargement"
-    ]
-   ]
-  },
-  {
    "id": "TC03u",
    "type": "Tous",
    "text": "Quelle est la pièce la plus longue ?",
@@ -605,42 +544,25 @@
    "cond": "*"
   },
   {
-   "id": "TC19",
+   "id": "AP07",
    "type": "Tous",
-   "text": "Le chargement (matériel et quincaillerie) est-il pointé avant le départ du camion ?",
+   "text": "Le site est-il occupé (école, habitants) ou en bord de rue ?",
    "list": "L_ONS",
    "rules": [
     [
-     "Non",
-     "Pointer le chargement avec la liste du BE avant le départ, surtout si le chantier est éloigné"
+     "Oui",
+     "Prévoir les horaires de livraison et l'arrêté de voirie ; vérifier que la grue ne passe pas au-dessus des gens"
     ],
     [
      "Je ne sais pas",
-     "Voir avec le chef d'atelier qui pointe le chargement"
-    ]
-   ]
-  },
-  {
-   "type": "Tous",
-   "id": "PH31",
-   "text": "ATELIER ET PLANNING"
-  },
-  {
-   "id": "TC16",
-   "type": "Tous",
-   "text": "Le chantier est-il inscrit au planning de l'atelier ?",
-   "list": "L_ON",
-   "rules": [
-    [
-     "Non",
-     "Faire inscrire le chantier avec le chef d'atelier : coupe, montage, bardage / chargement, livraison"
+     "À vérifier à la visite du chantier"
     ]
    ]
   },
   {
    "id": "PH24",
    "type": "Tous",
-   "text": "LEVAGE"
+   "text": "1 · AVANT-PROJET : LEVAGE"
   },
   {
    "id": "TC04",
@@ -650,7 +572,7 @@
    "rules": [
     [
      "Je ne sais pas",
-     "Voir le plan de chargement du BE"
+     "Demander une estimation au BE : sans le poids, impossible de choisir la grue"
     ]
    ]
   },
@@ -670,7 +592,7 @@
    "rules": [
     [
      "Oui",
-     "Caler les dates d'utilisation avec le maçon"
+     "Caler les dates et signer la convention de grue avec le maçon"
     ],
     [
      "Non",
@@ -685,7 +607,7 @@
   {
    "id": "PH25",
    "type": "Tous",
-   "text": "NACELLES"
+   "text": "1 · AVANT-PROJET : NACELLES ET GARDE-CORPS"
   },
   {
    "id": "TC07",
@@ -718,11 +640,6 @@
    "cond": "Oui"
   },
   {
-   "id": "PH26",
-   "type": "Tous",
-   "text": "SÉCURITÉ"
-  },
-  {
    "id": "TC11",
    "type": "Tous",
    "text": "Qui fournit les garde-corps ?",
@@ -747,6 +664,132 @@
    ]
   },
   {
+   "type": "Tous",
+   "id": "PH31",
+   "text": "2 · PRÉPARATION"
+  },
+  {
+   "id": "TC22",
+   "type": "Tous",
+   "text": "Toutes les réservations des autres corps d'état sont-elles reçues ?",
+   "list": "L_ONS",
+   "rules": [
+    [
+     "Oui",
+     "Vérifier qu'elles sont reportées sur les plans BE avant fabrication"
+    ],
+    [
+     "Non",
+     "Envoyer la demande de réservation MCA aux lots qui manquent et cocher la liste de l'onglet Réservations"
+    ],
+    [
+     "Je ne sais pas",
+     "Faire le point avec la liste de l'onglet Réservations (couverture, menuiseries, serrurerie, plafonds, sols, CVC, électricité)"
+    ]
+   ]
+  },
+  {
+   "id": "TC01",
+   "type": "Tous",
+   "text": "Le travail du maçon a-t-il été vérifié sur place (relevé, implantation, arases, réservations) ?",
+   "list": "L_ON",
+   "rules": [
+    [
+     "Non",
+     "Se déplacer sur place pour vérifier et faire un relevé"
+    ]
+   ]
+  },
+  {
+   "id": "TC20",
+   "type": "Tous",
+   "text": "Le plan de chargement du BE (dimensions et poids des éléments) est-il disponible ?",
+   "list": "L_ON",
+   "rules": [
+    [
+     "Non",
+     "Demander au BE le plan de chargement"
+    ]
+   ]
+  },
+  {
+   "id": "TC13",
+   "type": "Tous",
+   "text": "Les commandes (menuiseries, bardage, isolant, autres) sont-elles passées ?",
+   "list": "L_ONS",
+   "rules": [
+    [
+     "Non",
+     "Passer les commandes et demander les délais de livraison"
+    ],
+    [
+     "Je ne sais pas",
+     "Vérifier l'état des commandes avec la personne qui les passe"
+    ]
+   ]
+  },
+  {
+   "id": "AP08",
+   "type": "Tous",
+   "text": "La protection du bois contre la pluie est-elle prévue ?",
+   "list": "L_ONS",
+   "rules": [
+    [
+     "Non",
+     "Prévoir les bâches et voir dans le CCTP qui protège jusqu'à l'arrivée du couvreur"
+    ],
+    [
+     "Je ne sais pas",
+     "Voir dans le CCTP qui protège jusqu'à l'arrivée du couvreur"
+    ]
+   ]
+  },
+  {
+   "id": "TC16",
+   "type": "Tous",
+   "text": "Le chantier est-il inscrit au planning de l'atelier ?",
+   "list": "L_ON",
+   "rules": [
+    [
+     "Non",
+     "Faire inscrire le chantier avec le chef d'atelier : coupe, montage, bardage / chargement, livraison"
+    ]
+   ]
+  },
+  {
+   "id": "PH23",
+   "type": "Tous",
+   "text": "3 · AVANT LE DÉPART"
+  },
+  {
+   "id": "TC18",
+   "type": "Tous",
+   "text": "Le chantier est-il prêt (propre, zone de stockage, sanitaires, électricité) ?",
+   "list": "L_ON",
+   "rules": [
+    [
+     "Non",
+     "Demander au maçon de ranger et libérer la zone ; vérifier sanitaires et électricité"
+    ]
+   ]
+  },
+  {
+   "id": "TC19",
+   "type": "Tous",
+   "text": "Le chargement (matériel et quincaillerie) est-il pointé avant le départ du camion ?",
+   "list": "L_ONS",
+   "rules": [
+    [
+     "Non",
+     "Pointer le chargement avec la liste du BE avant le départ, surtout si le chantier est éloigné"
+    ],
+    [
+     "Je ne sais pas",
+     "Voir avec le chef d'atelier qui pointe le chargement"
+    ]
+   ]
+  },
+  {
    "id": "TC21",
    "type": "Tous",
    "text": "Toute l'équipe a-t-elle ses EPI (casque, harnais, chaussures, gants, lunettes) ?",
@@ -763,10 +806,10 @@
   "TC05|✓|Oui": "Le camion grue MCA suffit (priorité à l'interne) ; grue du maçon en appoint si plus pratique",
   "TC05|✓|Non": "Camion grue MCA (même sur plusieurs jours)",
   "TC05|✓|Je ne sais pas": "Le camion grue MCA suffit : pas besoin de la grue du maçon",
-  "TC05|⚠|Oui": "Grue du maçon conseillée : caler les dates et vérifier sa charge à cette distance ; sinon grue mobile (Le Bihan ou Mediaco) ou grue à tour Duponchel",
+  "TC05|⚠|Oui": "Grue du maçon conseillée : caler les dates, signer la convention et vérifier sa charge à cette distance ; sinon grue mobile (Le Bihan ou Mediaco) ou grue à tour Duponchel",
   "TC05|⚠|Non": "Grue mobile (Le Bihan ou Mediaco) ou grue à tour Duponchel : à réserver",
   "TC05|⚠|Je ne sais pas": "À poser au maçon ; sinon grue mobile (Le Bihan ou Mediaco) ou grue à tour Duponchel",
-  "TC05|✗|Oui": "Grue du maçon : caler les dates et vérifier sa charge à cette distance",
+  "TC05|✗|Oui": "Grue du maçon : caler les dates, signer la convention et vérifier sa charge à cette distance",
   "TC05|✗|Non": "Engin proposé à la question précédente : réserver auprès du loueur (Le Bihan, Mediaco ou Duponchel)",
   "TC05|✗|Je ne sais pas": "À poser au maçon ; sinon engin proposé à la question précédente",
   "TC08u|Jusqu'à 8 m|Façade – sol dur": "Kiloutou SCI830 (ciseaux 8,2 m) · Loxam 4970 (ciseaux 10 m) · Acces ciseaux élec. 8 m",
