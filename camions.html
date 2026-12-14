@@ -60,17 +60,13 @@ details{border:1px solid var(--line);border-radius:14px;padding:0 18px}summary{c
 <header class="top">
   <a class="mcaback" href="index.html">← Retour à la grille</a>
   <h1>Quel camion peut accéder au chantier ?</h1>
-  <p>Réponds avec ce que tu as relevé pendant la visite. Tu obtiens le camion possible et la longueur maximale des pièces à donner au BE.</p>
+  <p>Coche ce qui gêne l'accès : tu obtiens le camion possible et la longueur maximale des pièces à donner au BE.</p>
 </header>
 <div class="cols">
   <main id="qs"></main>
   <div class="side">
     <div class="res qq" id="res" role="status"></div>
     <section class="box"><h2>Longueur maximale des pièces</h2><div class="max" id="max"></div></section>
-    <section class="box"><h2>Ta pièce la plus longue</h2>
-      <div class="ctl"><label for="len">Longueur <b id="lenv"></b></label><input id="len" type="range" min="1" max="16" step="0.1" value="7.5">
-      <label for="kg">Poids total chargé (facultatif) <b id="kgv"></b></label><input id="kg" type="range" min="0" max="26" step="0.5" value="0"></div>
-      <div id="cam"></div></section>
     <div class="acts" style="margin:0 0 4px"><button class="btn pri" id="bG" type="button">Remplir la grille</button><button class="btn" id="bBE" type="button">Copier pour le BE</button><button class="btn" id="bX" type="button">Effacer</button></div>
     <p class="msg" id="msg" role="status"></p>
     <details style="margin-top:12px"><summary>Voir tous les camions</summary><div id="all"></div></details>
@@ -92,38 +88,38 @@ const T=[
  {n:"Semi plateau classique",c:"Le Bihan",p:12.0,kg:25000,h:1.35,k:"semi",cl:"semi",s:1},
  {n:"Semi bâchée",c:"Le Bihan",p:13.2,kg:25000,h:1.35,k:"semi",cl:"semi",s:1},
  {n:"Semi plateau directionnel",c:"Le Bihan · essieux directeurs",p:13.4,kg:25000,h:1.35,k:"semi",cl:"sdir",s:1}];
-const NSP=["?","Je ne sais pas"];
-const Q=[
- {id:"larg",t:"Largeur la plus étroite (route, portail, entrée) ?",d:"Un camion fait 2,55 m de large, environ 3 m avec les rétroviseurs.",o:[["a","Moins de 3 m"],["b","3 à 3,5 m"],["c","3,5 m ou plus"],NSP],w:"la largeur"},
- {id:"haut",t:"Hauteur libre la plus basse (câbles, porche, pont, arbres) ?",d:"À comparer avec la hauteur du camion chargé, surtout avec des murs debout.",o:[["a","Moins de 3,5 m"],["b","3,5 à 4,3 m"],["c","Plus de 4,3 m ou rien au-dessus"],NSP],w:"la hauteur libre"},
- {id:"tonn",t:"Y a-t-il un panneau de limite de poids sur la route ?",d:"Un semi pèse jusqu'à 44 t en charge.",o:[["c","Pas de limite"],["b","26 t"],["a","19 t"],["z","Moins de 19 t"],NSP],w:"la limite de poids"},
- {id:"vir",t:"Y a-t-il un virage serré avant le chantier ?",d:"Serré : angle droit avec une route étroite, des murs ou des voitures garées.",o:[["c","Non"],["a","Oui, serré"],NSP],w:"les virages"},
- {id:"tour",t:"Le camion peut-il faire demi-tour ou ressortir en marche avant ?",d:"",o:[["c","Oui"],["a","Non"],NSP],w:"le demi-tour"}];
-const KEY="mca-acces-v1",GKEY="mca-grille-v1";
-let S={a:{},len:null,kg:0};
-try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.a){S.a=s.a;S.len=s.len>0?s.len:null;S.kg=s.kg>0?s.kg:0}}catch(e){}
+const G=[
+ ["rien","Rien, l'accès est large"],
+ ["etroit","Passage de moins de 3,5 m"],
+ ["tres","Passage de moins de 3 m"],
+ ["bas","Câbles ou porche à moins de 4,3 m"],
+ ["virage","Virage serré"],
+ ["poids","Route limitée en poids"],
+ ["tour","Pas de demi-tour possible"],
+ ["nsp","Je ne sais pas encore"]];
+const SEUL=["rien","nsp"]; // ces réponses excluent les autres
+const KEY="mca-acces-v2",GKEY="mca-grille-v1";
+let S={g:[],len:null};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&Array.isArray(s.g)){S.g=s.g.filter(x=>G.some(o=>o[0]===x));S.len=s.len>0?s.len:null}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 // ---------- règles : 0 = passe, 1 = à valider, 2 = ne passe pas ----------
 function acces(t){
-  const a=S.a,R=[],add=(n,m)=>R.push([n,m]);
-  if(a.larg==="a")add(t.cl==="p4"?1:2,"passage de moins de 3 m : trop étroit");
-  if(a.larg==="b"&&t.s)add(1,"passage de 3 à 3,5 m : juste pour un semi");
-  if(a.haut==="a")add(t.s?2:1,"moins de 3,5 m de hauteur libre"+(t.s?"":" : mesurer le camion chargé"));
-  if(a.haut==="b")add(1,"hauteur libre de 3,5 à 4,3 m : mesurer le camion chargé");
-  if(a.tonn==="z")add(2,"route limitée à moins de 19 t");
-  if(a.tonn==="a"){if(t.s||t.cl==="p6")add(2,"route limitée à 19 t");else if(t.cl==="pm")add(1,"route limitée à 19 t : vérifier le PTAC sur la carte grise")}
-  if(a.tonn==="b"&&t.s)add(2,"route limitée à 26 t");
-  if(a.vir==="a"&&t.s)add(t.cl==="semi"?2:1,t.cl==="semi"?"virage trop serré pour un semi long":"virage serré : à valider avec le chauffeur");
-  if(a.tour==="a"&&t.s)add(1,"pas de demi-tour : marche arrière à guider");
-  Q.forEach(q=>{if(!a[q.id]||a[q.id]==="?")add(1,q.w+" reste à vérifier sur place")});
+  const on=x=>S.g.includes(x),R=[],add=(n,m)=>R.push([n,m]);
+  if(on("tres"))add(t.cl==="p4"?1:2,"passage de moins de 3 m : trop étroit");
+  else if(on("etroit")&&t.s)add(1,"passage de moins de 3,5 m : juste pour un semi");
+  if(on("bas"))add(1,"hauteur libre : mesurer le camion chargé");
+  if(on("poids"))add(t.s?2:1,t.s?"route limitée en poids : semi trop lourd":"limite de poids : comparer le panneau au poids du porteur");
+  if(on("virage")&&t.s)add(t.cl==="semi"?2:1,t.cl==="semi"?"virage trop serré pour un semi long":"virage serré : à valider avec le chauffeur");
+  if(on("tour")&&t.s)add(1,"pas de demi-tour : marche arrière à guider");
+  if(on("nsp"))add(1,"accès à voir sur place, avec des photos pour le chauffeur");
   return {n:R.reduce((m,r)=>Math.max(m,r[0]),0),R};
 }
 const CL=["ok","wa","ko"];
 function compute(){
   const L=T.map(t=>({t,...acces(t)})),semi=L.filter(x=>x.t.s),por=L.filter(x=>!x.t.s);
   const mn=l=>Math.min(...l.map(x=>x.n)),sn=mn(semi),pn=mn(por);
-  const manque=Q.filter(q=>!S.a[q.id]).length,best=Math.min(sn,pn);
+  const manque=S.g.length?0:1,best=Math.min(sn,pn);
   const pass=L.filter(x=>x.n<2),sur=L.filter(x=>x.n===0);
   const base=sur.length?sur:pass,max=base.length?Math.max(...base.map(x=>x.t.p)):0;
   const maxVal=pass.length?Math.max(...pass.map(x=>x.t.p)):0;
@@ -131,12 +127,13 @@ function compute(){
 }
 function conseil(C){
   const len=S.len||0;
-  return C.L.filter(x=>x.n<2&&x.t.p>=len&&S.kg*1000<=x.t.kg).sort((a,b)=>a.n-b.n||(b.t.mca||0)-(a.t.mca||0)||a.t.p-b.t.p);
+  return C.L.filter(x=>x.n<2&&x.t.p>=len).sort((a,b)=>a.n-b.n||(b.t.mca||0)-(a.t.mca||0)||a.t.p-b.t.p);
 }
 const uniq=a=>[...new Set(a)];
 function verdict(C){
   if(C.best===2)return {c:"ko",h:"Aucun camion ne passe",r:uniq([...C.por,...C.semi].flatMap(x=>x.R.filter(r=>r[0]===2).map(r=>r[1]))),p:"Décharger hors du chantier et finir avec un petit véhicule, ou trouver un autre accès."};
-  if(C.manque)return {c:"qq",h:`Encore ${C.manque} question${C.manque>1?"s":""}`,r:[],p:"Réponds aux questions pour savoir quel camion peut accéder."};
+  if(C.manque)return {c:"qq",h:"Coche ce qui gêne l'accès",r:[],p:"Si rien ne gêne, coche « Rien, l'accès est large »."};
+  if(S.g.includes("nsp"))return {c:"qq",h:"Accès à voir sur place",r:[],p:"Fais une visite et prends des photos pour le chauffeur, puis reviens cocher ce qui gêne."};
   if(C.sn===0)return {c:"ok",h:"Un semi-remorque peut accéder",r:[],p:"Tous les camions passent."};
   if(C.sn===1){const l=C.semi.filter(x=>x.n===1),part=l.length<C.semi.length;
     return {c:"wa",h:part?"Semi long impossible, autre semi à valider":"Semi possible, à valider",r:uniq((part?C.semi:l).flatMap(x=>x.R.map(r=>r[1]))),p:(part?"Semi à valider avec le chauffeur : "+l.map(x=>x.t.n).join(", ")+". ":"")+(C.pn===0?"Un porteur passe.":"Un porteur est aussi à valider.")}}
@@ -209,34 +206,37 @@ function truck(t,L,W){
 
 function dessin(id,t){const s=$(id);if(!s)return;const w=s.clientWidth||380,d=truck(t,S.len||0.01,w);s.setAttribute("viewBox",`0 0 ${w} ${d.H}`);s.style.height=d.H+"px";s.innerHTML=d.svg}
 function questions(){
-  $("qs").innerHTML=Q.map((q,i)=>`<div class="q"><div class="qh"><span class="num">${i+1}</span><span class="qt" id="t-${q.id}">${q.t}${q.d?`<small>${q.d}</small>`:""}</span></div><div class="seg" role="group" aria-labelledby="t-${q.id}">${q.o.map(([v,l])=>`<button type="button" data-q="${q.id}" data-v="${v}" aria-pressed="${S.a[q.id]===v}">${l}</button>`).join("")}</div></div>`).join("");
+  $("qs").innerHTML=`<div class="q"><div class="qh"><span class="qt" id="tq">Qu'est-ce qui gêne l'accès au chantier ?<small>Tu peux cocher plusieurs réponses.</small></span></div><div class="seg" role="group" aria-labelledby="tq">${G.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S.g.includes(v)}">${l}</button>`).join("")}</div></div>
+  <div class="q"><div class="ctl"><label for="len" style="margin:0;font-size:17px">Ta pièce la plus longue <b id="lenv"></b></label><input id="len" type="range" min="1" max="16" step="0.1" value="${S.len||7.5}"></div><div id="cam"></div></div>`;
+  $("len").addEventListener("input",e=>{S.len=+e.target.value;render()});
 }
 let C=null;
 function render(){
   save();C=compute();const V=verdict(C);
   $("res").className="res "+V.c;
   $("res").innerHTML=`<h2>${V.h}</h2>${V.p?`<div>${V.p}</div>`:""}${V.r.length?`<ul>${V.r.map(x=>`<li>${x[0].toUpperCase()+x.slice(1)}</li>`).join("")}</ul>`:""}`;
-  const pret=!C.manque&&C.best<2;
-  $("max").innerHTML=pret?`<b>${fr(C.max,2)} m</b><span>${C.maxSur?"longueur maximale à donner au BE":"longueur maximale, si l'accès est validé"}${C.maxSur&&C.maxVal>C.max?` (jusqu'à ${fr(C.maxVal,2)} m si un camion « à valider » est accepté)`:""}</span>`:`<span>${C.best===2?"Aucune pièce livrable en camion par cet accès.":"S'affiche quand les 5 questions sont remplies."}</span>`;
-  $("lenv").textContent=S.len?fr(S.len)+" m":"à régler";$("kgv").textContent=S.kg?fr(S.kg)+" t":"non vérifié";
+  const pret=!C.manque&&C.best<2&&!S.g.includes("nsp");
+  $("max").innerHTML=pret?`<b>${fr(C.max,2)} m</b><span>${C.maxSur?"longueur maximale à donner au BE":"longueur maximale, si l'accès est validé"}${C.maxSur&&C.maxVal>C.max?` (jusqu'à ${fr(C.maxVal,2)} m si un camion « à valider » est accepté)`:""}</span>`:`<span>${C.best===2?"Aucune pièce livrable en camion par cet accès.":"S'affiche quand l'accès est connu."}</span>`;
+  $("lenv").textContent=S.len?fr(S.len)+" m":"à régler";
   const ok=pret&&S.len?conseil(C):[],b=ok[0];
   let h="";
   if(pret&&S.len){
     if(b)h=`<div class="cam"><div class="l"><div><b>${b.t.n}</b><span class="k">${b.t.c} · plateau ${fr(b.t.p,2)} m</span></div><span class="bd ${CL[b.n]}">${b.n?"⚠ à valider":"✓ conseillé"}</span></div><svg id="sv" role="img" aria-label="${b.t.n} avec la pièce de ${fr(S.len)} m"></svg></div>`;
-    else{const lourd=C.L.some(x=>x.n<2&&x.t.p>=S.len);h=`<div class="res ko" style="margin:10px 0 0"><b>${lourd?"Chargement trop lourd pour les camions qui passent":`Pièce trop longue pour cet accès`}</b><div>${lourd?"Livrer en plusieurs voyages.":(()=>{const m=Math.max(...C.L.filter(x=>x.n<2).map(x=>x.t.p));return `Elle dépasse de ${fr(S.len-m,2)} m. Revoir le découpage avec le BE (${fr(m,2)} m maximum).`})()}</div></div>`}
+    else h=`<div class="res ko" style="margin:10px 0 0"><b>Pièce trop longue pour cet accès</b><div>Elle dépasse de ${fr(S.len-C.maxVal,2)} m. Revoir le découpage avec le BE (${fr(C.maxVal,2)} m maximum).</div></div>`;
   }
   $("cam").innerHTML=h;if(b)dessin("sv",b.t);
   $("all").innerHTML=C.L.slice().sort((a,b)=>a.n-b.n||a.t.p-b.t.p).map(x=>{
-    const ko=x.n===2?"accès":S.len&&S.len>x.t.p?"trop court":S.kg*1000>x.t.kg?"trop lourd":"";
+    const ko=x.n===2?"accès":S.len&&S.len>x.t.p?"trop court":"";
     const n=ko?2:x.n;return `<div class="cam"><div class="l"><div><b>${x.t.n}</b><span class="k">${x.t.c} · plateau ${fr(x.t.p,2)} m · ${fr(x.t.kg/1000)} t</span></div><span class="bd ${CL[n]}">${ko?"✗ "+ko:n?"⚠ à valider":"✓ passe"}</span></div></div>`}).join("");
   $("bG").disabled=$("bBE").disabled=!!C.manque&&C.best<2;
 }
 function dit(m){$("msg").textContent=m;clearTimeout(dit.t);dit.t=setTimeout(()=>$("msg").textContent="",7000)}
-$("qs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const{q,v}=b.dataset;if(S.a[q]===v)delete S.a[q];else S.a[q]=v;
-  document.querySelectorAll(`#qs [data-q=${q}]`).forEach(x=>x.setAttribute("aria-pressed",S.a[q]===x.dataset.v));render()});
-$("len").addEventListener("input",e=>{S.len=+e.target.value;render()});
-$("kg").addEventListener("input",e=>{S.kg=+e.target.value;render()});
-$("bX").onclick=()=>{S={a:{},len:null,kg:0};$("len").value=7.5;$("kg").value=0;questions();render();window.scrollTo(0,0)};
+$("qs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;
+  if(S.g.includes(v))S.g=S.g.filter(x=>x!==v);
+  else{S.g=SEUL.includes(v)?[v]:[...S.g.filter(x=>!SEUL.includes(x)),v];
+    if(v==="etroit")S.g=S.g.filter(x=>x!=="tres");if(v==="tres")S.g=S.g.filter(x=>x!=="etroit")}
+  document.querySelectorAll("#qs button").forEach(x=>x.setAttribute("aria-pressed",S.g.includes(x.dataset.v)));render()});
+$("bX").onclick=()=>{S={g:[],len:null};questions();render();window.scrollTo(0,0)};
 $("bG").onclick=()=>{
   let g=null;try{g=JSON.parse(localStorage.getItem(GKEY)||"null")}catch(e){}
   if(!g||!Array.isArray(g.lots)||!g.lots[0]){dit("Choisis d'abord le type de chantier dans la grille, puis reviens ici.");return}
@@ -247,12 +247,12 @@ $("bG").onclick=()=>{
 };
 $("bBE").onclick=async()=>{
   const V=verdict(C);let nom="";try{nom=(JSON.parse(localStorage.getItem(GKEY)||"{}")||{}).nom||""}catch(e){}
-  const t=[`Accès camion${nom?" — "+nom:""}`,V.h+(V.r.length?" : "+V.r.join(" ; "):"")+".",C.best<2?`Longueur maximale des pièces : ${fr(C.max,2)} m${C.maxSur?"":" (accès à valider)"}.`:"",...Q.map(q=>`- ${q.t} ${(q.o.find(o=>o[0]===S.a[q.id])||["","—"])[1]}`)].filter(Boolean).join("\n");
+  const t=[`Accès camion${nom?" — "+nom:""}`,V.h+(V.r.length?" : "+V.r.join(" ; "):"")+".",C.best<2?`Longueur maximale des pièces : ${fr(C.max,2)} m${C.maxSur?"":" (accès à valider)"}.`:"","Accès : "+G.filter(o=>S.g.includes(o[0])).map(o=>o[1]).join(" ; ")].filter(Boolean).join("\n");
   let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{ok=document.execCommand("copy")}catch(_){}a.remove()}
   dit(ok?"✓ Copié : colle-le dans ton mail au BE.":"Copie impossible sur ce navigateur.");
 };
 let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(render,120)});
-if(S.len)$("len").value=S.len;$("kg").value=S.kg;questions();render();
+questions();render();
 }
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
