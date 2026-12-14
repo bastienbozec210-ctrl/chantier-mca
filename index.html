@@ -87,7 +87,6 @@ select,input.free{width:100%;min-height:48px;padding:9px 12px;border-radius:10px
 .som .nb.ok{background:var(--c-ok);color:var(--t-ok)}
 .som button[aria-current=true]{background:var(--g);border-color:var(--g);color:#fff}
 .som button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
-.som .gr{display:none}
 .lot,.ph,.q.first{scroll-margin-top:126px}
 @media(min-width:1000px){
   .cols{display:grid;grid-template-columns:270px minmax(0,860px);justify-content:center;align-items:start;gap:0 12px}
@@ -97,7 +96,6 @@ select,input.free{width:100%;min-height:48px;padding:9px 12px;border-radius:10px
   .som button{border-color:transparent;padding:8px 12px;font-size:16px;white-space:normal;line-height:1.2}
   .som button:hover:not([aria-current=true]){background:var(--alt)}
   .som .nb{margin-left:auto}
-  .som .gr{display:block;color:var(--ort);font-weight:700;font-size:13.5px;padding:12px 12px 4px}
   .lot,.ph,.q.first{scroll-margin-top:66px}
 }
 @media (prefers-reduced-motion:reduce){.opt{transition:none}}
@@ -249,19 +247,19 @@ function toolLink(q){
 const flat=b=>b.items.flatMap(x=>x.ph?x.items:[x]);
 
 // ---------- sommaire par phase ----------
-const PHASES={PH30:["📐","Avant-projet"],PH31:["🏭","Atelier et planning"],PH32:["👷","Accès et visite"],PH23:["🚚","Transport"],PH24:["🏗️","Levage"],PH25:["🪜","Nacelles"],PH26:["🦺","Sécurité"]};
-const LOTS={"Charpente traditionnelle":"🪵","Charpente fermettes":"🔺","Portiques / poteaux-poutres":"🏛️","MOB":"🏠","FOB":"🧱"};
+// chaque entrée regroupe des phases qui se suivent dans la grille
+const GROUPES=[["📐","Études et atelier",["PH30","PH31"]],["🚚","Accès et transport",["PH32","PH23"]],["🏗️","Levage et nacelles",["PH24","PH25"]],["🦺","Sécurité",["PH26"]]];
 let somCur="s-type",somLock=0;
 function sommaire(){
   const it=[["s-type","📋","Type de chantier",R.lotQs.filter(q=>!S.lots[q.k]).length]],out=[];
   const b1=(id,ic,n,r)=>`<button type="button" data-s="${id}"><span class="ic" aria-hidden="true">${ic}</span><span>${esc(n)}</span><span class="nb${r?"":" ok"}" aria-label="${r?r+" sans réponse":"terminé"}">${r||"✓"}</span></button>`;
   out.push(b1(...it[0]));
   const left=x=>x.filter(i=>!i.a).length;
-  for(const b of R.blocks){
-    if(b.key==="C"){out.push(`<span class="gr">Phases du chantier</span>`);
-      b.items.filter(x=>x.ph).forEach(x=>{const p=PHASES[x.id]||["📌",x.ph[0]+x.ph.slice(1).toLowerCase()];out.push(b1("s-"+x.id,p[0],p[1],left(x.items)))})}
-    else{if(b.key==="L1")out.push(`<span class="gr">Selon le type de chantier</span>`);out.push(b1("s-"+b.key,LOTS[b.type]||"📌",b.type,left(flat(b))))}
-  }
+  const com=R.blocks.find(b=>b.key==="C"),lots=R.blocks.filter(b=>b.key!=="C");
+  if(com){const ph=com.items.filter(x=>x.ph);
+    GROUPES.forEach(([ic,n,ids])=>{const p=ph.filter(x=>ids.includes(x.id));if(p.length)out.push(b1("s-"+p[0].id,ic,n,left(p.flatMap(x=>x.items))))});
+    const reste=ph.filter(x=>!GROUPES.some(g=>g[2].includes(x.id)));if(reste.length)out.push(b1("s-"+reste[0].id,"📌","Autres points",left(reste.flatMap(x=>x.items))))}
+  if(lots.length)out.push(b1("s-"+lots[0].key,"🪵",lots.length>1?"Par type de chantier":lots[0].type,left(lots.flatMap(flat))));
   $("som").innerHTML=out.join("");if(!document.getElementById(somCur))somCur="s-type";somMark();
 }
 function somMark(){
@@ -307,7 +305,7 @@ function render(){
       return `<div class="q${sub?" sub":""}${it.a?"":" todo"}${n%2===0?" alt":""}"><div class="qh">${sub?`<span class="arr">↳</span>`:`<span class="num">${n}</span>`}<span class="qt">${txt(it.q.text)}</span>${toolLink(it.q)}</div>${ansCtl(it.key,it.a,it.opts,it.q.text,it.q.list==="TEXTE")}${consHtml(it.c)}</div>`;
     };
     for(const x of b.items){
-      if(x.ph){h+=`<h3 class="ph"${b.key==="C"?` id="s-${x.id}"`:""}>${b.key==="C"&&PHASES[x.id]?PHASES[x.id][0]+" ":""}${esc(x.ph)}</h3>`+x.items.map(one).join("")}
+      if(x.ph){h+=`<h3 class="ph"${b.key==="C"?` id="s-${x.id}"`:""}>${esc(x.ph)}</h3>`+x.items.map(one).join("")}
       else h+=one(x);
     }
   }
