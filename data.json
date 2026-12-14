@@ -510,23 +510,6 @@
   },
   {
    "type": "Tous",
-   "id": "PH31",
-   "text": "ATELIER ET PLANNING"
-  },
-  {
-   "id": "TC16",
-   "type": "Tous",
-   "text": "Le chantier est-il inscrit au planning de l'atelier ?",
-   "list": "L_ON",
-   "rules": [
-    [
-     "Non",
-     "Faire inscrire le chantier avec le chef d'atelier : coupe, montage, bardage / chargement, livraison"
-    ]
-   ]
-  },
-  {
-   "type": "Tous",
    "id": "PH32",
    "text": "ACCÈS ET VISITE DU CHANTIER"
   },
@@ -634,6 +617,23 @@
     [
      "Je ne sais pas",
      "Voir avec le chef d'atelier qui pointe le chargement"
+    ]
+   ]
+  },
+  {
+   "type": "Tous",
+   "id": "PH31",
+   "text": "ATELIER ET PLANNING"
+  },
+  {
+   "id": "TC16",
+   "type": "Tous",
+   "text": "Le chantier est-il inscrit au planning de l'atelier ?",
+   "list": "L_ON",
+   "rules": [
+    [
+     "Non",
+     "Faire inscrire le chantier avec le chef d'atelier : coupe, montage, bardage / chargement, livraison"
     ]
    ]
   },

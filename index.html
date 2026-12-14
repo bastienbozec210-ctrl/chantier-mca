@@ -248,7 +248,7 @@ const flat=b=>b.items.flatMap(x=>x.ph?x.items:[x]);
 
 // ---------- sommaire par phase ----------
 // chaque entrée regroupe des phases qui se suivent dans la grille
-const GROUPES=[["📐","Études et atelier",["PH30","PH31"]],["🚚","Accès et transport",["PH32","PH23"]],["🏗️","Levage et nacelles",["PH24","PH25"]],["🦺","Sécurité",["PH26"]]];
+const GROUPES=[["📐","Avant-projet",["PH30"]],["🚚","Accès et transport",["PH32","PH23"]],["🏗️","Planning, levage, nacelles",["PH31","PH24","PH25"]],["🦺","Sécurité",["PH26"]]];
 let somCur="s-type",somLock=0;
 function sommaire(){
   const it=[["s-type","📋","Type de chantier",R.lotQs.filter(q=>!S.lots[q.k]).length]],out=[];
