@@ -531,18 +531,6 @@
    "text": "ACCÈS ET VISITE DU CHANTIER"
   },
   {
-   "id": "TC01",
-   "type": "Tous",
-   "text": "Le travail du maçon a-t-il été vérifié sur place (relevé, implantation, arases, réservations) ?",
-   "list": "L_ON",
-   "rules": [
-    [
-     "Non",
-     "Se déplacer sur place pour vérifier et faire un relevé"
-    ]
-   ]
-  },
-  {
    "id": "TC02",
    "type": "Tous",
    "text": "Un semi-remorque peut-il accéder au chantier ?",
@@ -581,6 +569,18 @@
     [
      "Je ne sais pas",
      "Prendre des photos pour les chauffeurs et faire une visite sur place"
+    ]
+   ]
+  },
+  {
+   "id": "TC01",
+   "type": "Tous",
+   "text": "Le travail du maçon a-t-il été vérifié sur place (relevé, implantation, arases, réservations) ?",
+   "list": "L_ON",
+   "rules": [
+    [
+     "Non",
+     "Se déplacer sur place pour vérifier et faire un relevé"
     ]
    ]
   },
