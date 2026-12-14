@@ -47,7 +47,14 @@
    "Manquant",
    "Relancé",
    "Sans objet"
-  ]
+  ],
+  "remplace": {
+   "TC04u": {
+    "si": "TC05",
+    "rep": "Oui",
+    "texte": "Vérifier avec le maçon que sa grue peut lever ce poids à cette distance"
+   }
+  }
  },
  "lists": {
   "L_TYPE": [
@@ -803,13 +810,10 @@
   }
  ],
  "combos": {
-  "TC05|✓|Oui": "Le camion grue MCA suffit (priorité à l'interne) ; grue du maçon en appoint si plus pratique",
   "TC05|✓|Non": "Camion grue MCA (même sur plusieurs jours)",
   "TC05|✓|Je ne sais pas": "Le camion grue MCA suffit : pas besoin de la grue du maçon",
-  "TC05|⚠|Oui": "Grue du maçon conseillée : caler les dates, signer la convention et vérifier sa charge à cette distance ; sinon grue mobile (Le Bihan ou Mediaco) ou grue à tour Duponchel",
   "TC05|⚠|Non": "Grue mobile (Le Bihan ou Mediaco) ou grue à tour Duponchel : à réserver",
   "TC05|⚠|Je ne sais pas": "À poser au maçon ; sinon grue mobile (Le Bihan ou Mediaco) ou grue à tour Duponchel",
-  "TC05|✗|Oui": "Grue du maçon : caler les dates, signer la convention et vérifier sa charge à cette distance",
   "TC05|✗|Non": "Engin proposé plus bas : réserver auprès du loueur (Le Bihan, Mediaco ou Duponchel)",
   "TC05|✗|Je ne sais pas": "À poser au maçon ; sinon engin proposé plus bas",
   "TC08u|Jusqu'à 8 m|Façade – sol dur": "Kiloutou SCI830 (ciseaux 8,2 m) · Loxam 4970 (ciseaux 10 m) · Acces ciseaux élec. 8 m",

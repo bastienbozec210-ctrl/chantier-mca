@@ -217,6 +217,7 @@ function compute(){
   return {lots,mode,lotQs,blocks};
 }
 function consigne(q,a,ans,bk,consOf){
+  const rp=(U.remplace||{})[q.id];if(rp&&ans(rp.si)===rp.rep)return rp.texte; // grue du maçon prise : pas d'autre grue proposée
   const pa=q.parent?ans(q.parent):"";
   let c=D.combos[`${q.id}|${pa}|${a}`];if(c)return c;
   const src=U.symbol_source,sc=(consOf[bk]&&consOf[bk][src])||(consOf.C&&consOf.C[src])||"",s=sym(sc);
