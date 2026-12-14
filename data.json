@@ -427,16 +427,16 @@
   {
    "type": "Tous",
    "id": "AP01",
-   "text": "Les plans et le CCTP sont-ils à jour et d'accord entre eux ?",
+   "text": "Les plans de l'architecte sont-ils à jour ?",
    "list": "L_ONS",
    "rules": [
     [
      "Non",
-     "Demander les derniers plans à l'architecte et lui signaler les différences avant de lancer les études BE"
+     "Demander les derniers plans à l'architecte avant de lancer les études BE"
     ],
     [
      "Je ne sais pas",
-     "Vérifier l'indice et la date des plans, et les comparer au CCTP"
+     "Vérifier l'indice et la date des plans avec l'architecte"
     ]
    ]
   },
@@ -546,16 +546,16 @@
   {
    "id": "AP07",
    "type": "Tous",
-   "text": "Le site est-il occupé (école, habitants) ou en bord de rue ?",
+   "text": "Faut-il un arrêté de voirie ou des horaires de livraison ?",
    "list": "L_ONS",
    "rules": [
     [
      "Oui",
-     "Prévoir les horaires de livraison et l'arrêté de voirie ; vérifier que la grue ne passe pas au-dessus des gens"
+     "Faire la demande à la mairie et prévenir les chauffeurs des horaires"
     ],
     [
      "Je ne sais pas",
-     "À vérifier à la visite du chantier"
+     "À vérifier à la visite du chantier (école, rue étroite, circulation)"
     ]
    ]
   },
