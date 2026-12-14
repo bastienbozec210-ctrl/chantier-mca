@@ -443,12 +443,28 @@
   {
    "type": "Tous",
    "id": "AP02",
-   "text": "Y a-t-il un échantillon de bardage ou un prototype à faire valider ?",
+   "text": "Y a-t-il un échantillon de bardage à faire valider ?",
    "list": "L_ONS",
    "rules": [
     [
      "Oui",
-     "Le faire valider par l'architecte avant la commande du bardage et la fabrication en série"
+     "Le faire valider par l'architecte avant de commander le bardage"
+    ],
+    [
+     "Je ne sais pas",
+     "Regarder le CCTP ou demander à l'architecte"
+    ]
+   ]
+  },
+  {
+   "id": "AP09",
+   "type": "Tous",
+   "text": "Y a-t-il un prototype de mur à faire valider ?",
+   "list": "L_ONS",
+   "rules": [
+    [
+     "Oui",
+     "Le faire valider par l'architecte avant de fabriquer les autres murs"
     ],
     [
      "Je ne sais pas",
