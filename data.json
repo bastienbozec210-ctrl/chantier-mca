@@ -729,22 +729,6 @@
    ]
   },
   {
-   "id": "AP08",
-   "type": "Tous",
-   "text": "La protection du bois contre la pluie est-elle prévue ?",
-   "list": "L_ONS",
-   "rules": [
-    [
-     "Non",
-     "Prévoir les bâches et voir dans le CCTP qui protège jusqu'à l'arrivée du couvreur"
-    ],
-    [
-     "Je ne sais pas",
-     "Voir dans le CCTP qui protège jusqu'à l'arrivée du couvreur"
-    ]
-   ]
-  },
-  {
    "id": "TC16",
    "type": "Tous",
    "text": "Le chantier est-il inscrit au planning de l'atelier ?",
