@@ -71,7 +71,16 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffd27a;outline-offse
 .topic:hover{background:#163627}
 .seg .lb{display:block;font-size:11.5px;font-weight:600;opacity:.75;line-height:1.1}
 .reco button{font:600 15px Barlow,sans-serif;min-height:42px;padding:7px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#1b1206;cursor:pointer}
-.eng button .star{color:var(--ok);font-weight:700}
+.fam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.fam button{display:flex;align-items:center;gap:14px;min-height:72px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.fam button:hover{border-color:#1e4632}
+.fam svg{flex:0 0 52px;width:52px;height:44px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.fam b{display:block;font-size:17px;line-height:1.2}.fam small{display:block;font-size:14px;font-weight:600;margin-top:2px}
+.fam .ok{color:var(--ok)}.fam .lim{color:var(--warn)}.fam .no{color:var(--mute)}
+.fam button[aria-pressed=true]{background:#1e4632;border-color:#1e4632;color:#fff}.fam button[aria-pressed=true] small{color:#fff}
+@media(max-width:600px){.fam{gap:6px}.fam button{flex-direction:column;gap:4px;padding:8px 4px;text-align:center}.fam svg{flex-basis:34px;height:34px}.fam b{font-size:15px}.fam small{font-size:13px}}
+.eng .st{font-weight:700;margin-right:5px}.eng .st.ok{color:var(--ok)}.eng .st.lim{color:var(--warn)}.eng .st.no{color:var(--red)}
+.eng button[aria-pressed=true] .st{color:inherit}
 .eng{margin-bottom:12px}.eng button{color:var(--ink);border-color:var(--line);background:var(--card)}.eng button[aria-pressed=true]{color:#1b1206}
 .hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
@@ -99,7 +108,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffd27a;outline-offse
 
 <main class="wrap">
   <div class="reco" id="reco"></div>
-  <div class="seg eng" id="eng" role="group" aria-label="Engin affiché"></div>
+  <div class="fam" id="fam" role="group" aria-label="Type d'engin"></div>
+  <div class="seg eng" id="eng" role="group" aria-label="Modèle affiché"></div>
   <div class="hero">
     <section class="card pl">
       <div class="phead"><h2 id="ename">—</h2><span class="k" id="ekind"></span></div>
@@ -270,14 +280,15 @@ function rows(){
   const AX=Math.max(75,S.r*1.05);
   document.getElementById("ax").innerHTML=`<div></div><div>${[0,10,20,30,40,50,60,70].filter(x=>x<=AX).map(x=>`<span style="left:${x/AX*100}%">${x} m</span>`).join("")}</div><div></div>`;
   const R=document.getElementById("rows");R.innerHTML="";
-  const list=E.map(e=>({e,r80:reach(e,S.w/0.8),r100:reach(e,S.w),v:verdict(e,S.w,S.r)}));
+  const fam=E.find(x=>x.id===S.sel).g;
+  const list=E.filter(e=>e.g===fam).map(e=>({e,r80:reach(e,S.w/0.8),r100:reach(e,S.w),v:verdict(e,S.w,S.r)}));
   list.forEach(({e,r80,r100,v})=>{
     const b=document.createElement("button");b.className="row";b.setAttribute("aria-pressed",e.id===S.sel?"true":"false");
     b.innerHTML=`<div><b>${e.n}</b><div class="k">${e.k}</div></div><div class="trk"><span class="f2" style="width:${Math.min(100,r100/AX*100)}%"></span><span class="f" style="width:${Math.min(100,r80/AX*100)}%"></span><span class="d" style="left:${Math.min(100,S.r/AX*100)}%"></span></div><div class="v"><span class="badge ${VT[v][0]}" style="padding:3px 10px;font-size:14px">${VT[v][1]}</span><div class="k" style="margin-top:2px">${r80?"sûr jusqu'à "+fmt(r80)+" m":r100?"limite "+fmt(r100)+" m":"—"}</div></div>`;
     b.onclick=()=>{S.sel=e.id;render();window.scrollTo({top:document.querySelector(".wrap").offsetTop-10,behavior:"smooth"})};
     R.appendChild(b);
   });
-  document.getElementById("ctitle").textContent=`Jusqu'où chaque engin peut poser ${fmt(S.w)} t`;
+  document.getElementById("ctitle").textContent=`${fam} : jusqu'où chaque modèle peut poser ${fmt(S.w)} t`;
 }
 
 function recommend(){
@@ -296,6 +307,20 @@ function reco(){
   const g=document.getElementById("go");if(g)g.onclick=()=>{S.sel=x.e.id;render()};
   return R;
 }
+// choix en deux temps : la famille d'engin, puis seulement ses modèles
+const FAM=[["Camion grue",'<path d="M3 34h46M6 34V24h9l4 10M22 30h27M12 24V12l26-7M38 5v9"/><circle cx="13" cy="37" r="4"/><circle cx="36" cy="37" r="4"/><circle cx="45" cy="37" r="4"/>'],
+ ["Grue mobile",'<path d="M4 33h44M6 33v-7h10v7M22 33v-8h14v8M34 25 14 4M14 4v11"/><circle cx="13" cy="37" r="4"/><circle cx="25" cy="37" r="4"/><circle cx="39" cy="37" r="4"/>'],
+ ["Grue à tour",'<path d="M10 41h14M14 41V4M20 41V4M14 10l6 7-6 7 6 7-6 7M4 11h45M17 3l26 8M17 3 6 11M40 11v12M5 11v6h5v-6"/>']];
+const court=e=>e.id==="mca"?"MCA":e.n.replace("Grue à tour ","").replace("Grue mobile ","").replace("Camion grue ","").replace(/ · .*/,"");
+const ET={ok:["ok","✓"],lim:["lim","⚠"],no:["no","✗"],out:["no","✗"]};
+function choix(e,RC){
+  const f=document.activeElement&&document.activeElement.closest("#fam,#eng")&&document.activeElement.dataset; // garder le focus clavier
+  document.getElementById("fam").innerHTML=FAM.map(([g,ic])=>{const V=E.filter(x=>x.g===g).map(x=>verdict(x,S.w,S.r)),n=V.filter(x=>x==="ok").length,l=V.filter(x=>x==="lim").length;
+    return `<button type="button" data-g="${g}" aria-pressed="${g===e.g}"><svg viewBox="0 0 52 44" aria-hidden="true">${ic}</svg><span><b>${g}</b><small class="${n?"ok":l?"lim":"no"}">${n?`✓ ${n} modèle${n>1?"s":""} OK`:l?"⚠ à la limite":"✗ ne passe pas"}</small></span></button>`}).join("");
+  document.getElementById("eng").innerHTML=E.filter(x=>x.g===e.g).map(x=>{const t=ET[verdict(x,S.w,S.r)],top=RC.best&&RC.best.e.id===x.id;
+    return `<button type="button" data-v="${x.id}" aria-pressed="${x.id===e.id}"><span class="st ${t[0]}">${t[1]}</span>${court(x)}<small class="lb">${top?"★ conseillé":`portée ${fmt(maxR(x))} m`}</small></button>`}).join("");
+  if(f){const b=document.querySelector(f.g?`#fam [data-g="${f.g}"]`:`#eng [data-v="${f.v}"]`);if(b)b.focus({preventScroll:true})}
+}
 function render(){
   const RC=reco();
   const e=E.find(x=>x.id===S.sel);
@@ -308,15 +333,18 @@ function render(){
   const R80=reach(e,S.w/0.8),R100=reach(e,S.w);
   document.getElementById("szone").innerHTML=R80?`Ta pièce passe jusqu'à <b>${fmt(R80)} m</b> autour de l'axe`+(R100>R80?`, à la limite jusqu'à <b>${fmt(R100)} m</b>`:""):(R100?`Seulement à la limite, jusqu'à <b>${fmt(R100)} m</b>`:`Pièce trop lourde pour cet engin`);
   document.getElementById("r").value=S.r;
-  [...document.querySelectorAll("#eng button")].forEach(b=>{b.setAttribute("aria-pressed",b.dataset.v===S.sel?"true":"false");const st=b.querySelector(".star");st.textContent=RC.best&&RC.best.e.id===b.dataset.v?"★ ":""});
+  choix(e,RC);
   plan(e);prof(e);rows();
   // mémorisé pour la page PIC (engin et poids repris sur les grues posées)
   try{localStorage.setItem(LKEY,JSON.stringify({eng:S.sel,w:S.w,r:S.r}))}catch(x){}
   document.getElementById("toPic").href=`pic.html#add=grue&eng=${S.sel}&w=${S.w}`;
 }
-const seg=document.getElementById("eng");
-seg.innerHTML=E.map(e=>`<button data-v="${e.id}" aria-pressed="false"><span class="star"></span>${e.n.replace("Grue à tour ","GT ").replace("Camion grue PPM","PPM").replace(" · "+e.loc,"")}${e.loc?`<small class="lb">${e.loc}</small>`:""}</button>`).join("");
-seg.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;S.sel=b.dataset.v;render()});
+document.getElementById("fam").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const g=b.dataset.g,R=recommend();
+  if(E.find(x=>x.id===S.sel).g===g)return;
+  // premier modèle de la famille qui passe, sinon le plus fort à cette distance
+  const L=E.filter(e=>e.g===g),o=v=>L.find(e=>verdict(e,S.w,S.r)===v);
+  S.sel=(R.best&&R.best.e.g===g?R.best.e:o("ok")||o("lim")||L.slice().sort((a,b)=>cap(b,S.r)-cap(a,S.r))[0]).id;render()});
+document.getElementById("eng").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;S.sel=b.dataset.v;render()});
 const w=document.getElementById("w"),r=document.getElementById("r");
 const auto=()=>{const R=recommend();if(R.best)S.sel=R.best.e.id};
 w.oninput=()=>{S.w=+w.value;auto();render()};r.oninput=()=>{S.r=+r.value;auto();render()};
