@@ -378,23 +378,6 @@
    ]
   },
   {
-   "id": "PH18",
-   "type": "FOB",
-   "text": "ACCÈS À LA FAÇADE"
-  },
-  {
-   "id": "FOc",
-   "type": "FOB",
-   "text": "La façade est-elle longue et continue ?",
-   "list": "L_ON",
-   "rules": [
-    [
-     "Oui",
-     "Comparer nacelle et échafaudage"
-    ]
-   ]
-  },
-  {
    "id": "PH20",
    "type": "FOB",
    "text": "BARDAGE"
