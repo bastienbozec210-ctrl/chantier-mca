@@ -525,6 +525,22 @@
    "cond": "Oui"
   },
   {
+   "id": "TC13",
+   "type": "Tous",
+   "text": "Les commandes (menuiseries, bardage, isolant, autres) sont-elles passées ?",
+   "list": "L_ONS",
+   "rules": [
+    [
+     "Non",
+     "Demander les délais maintenant, et commander dès que les plans et les RAL sont validés"
+    ],
+    [
+     "Je ne sais pas",
+     "Vérifier l'état des commandes avec la personne qui les passe"
+    ]
+   ]
+  },
+  {
    "type": "Tous",
    "id": "PH32",
    "text": "1 · AVANT-PROJET : ACCÈS"
@@ -745,22 +761,6 @@
     [
      "Non",
      "Demander au BE le plan de chargement"
-    ]
-   ]
-  },
-  {
-   "id": "TC13",
-   "type": "Tous",
-   "text": "Les commandes (menuiseries, bardage, isolant, autres) sont-elles passées ?",
-   "list": "L_ONS",
-   "rules": [
-    [
-     "Non",
-     "Passer les commandes et demander les délais de livraison"
-    ],
-    [
-     "Je ne sais pas",
-     "Vérifier l'état des commandes avec la personne qui les passe"
     ]
    ]
   },
