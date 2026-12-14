@@ -248,6 +248,16 @@ function init3D(){
   cv.addEventListener("keydown",e=>{const k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,.08],ArrowDown:[0,-.08]}[e.key];if(!k)return;e.preventDefault();v.yaw+=k[0];v.pit=Math.max(.04,Math.min(1.2,v.pit+k[1]));v.draw()});
   return v;
 }
+// logo MCA sur fond blanc, pour les portes des camions MCA (pas ceux de Le Bihan)
+let LOGO=null;
+function logoTex(){
+  if(LOGO)return LOGO;
+  const c=document.createElement("canvas");c.width=1024;c.height=448;LOGO=new THREE.CanvasTexture(c);LOGO.anisotropy=8;
+  const x=c.getContext("2d"),r=60,im=new Image();
+  x.fillStyle="#fff";x.beginPath();x.moveTo(r,0);x.arcTo(1024,0,1024,448,r);x.arcTo(1024,448,0,448,r);x.arcTo(0,448,0,0,r);x.arcTo(0,0,1024,0,r);x.fill();
+  im.onload=()=>{const k=Math.min(900/(im.width||110),350/(im.height||38)),w=(im.width||110)*k,H=(im.height||38)*k;x.drawImage(im,(1024-w)/2,(448-H)/2,w,H);LOGO.needsUpdate=true;if(V3)V3.draw()};
+  im.src="logo.svg";return LOGO;
+}
 function camion3D(g,t,L,rk){ // mêmes cotes que le dessin de profil : avant de la cabine à x = 0
   const M=c=>new THREE.MeshLambertMaterial({color:c}),
     add=(m,x,y,z)=>{m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m);return m},
@@ -262,6 +272,7 @@ function camion3D(g,t,L,rk){ // mêmes cotes que le dessin de profil : avant de 
   prof([[.22,1.98],[.42,2.82],[.98,2.82],[.98,1.98]],2.43,0xa9c8e6);prof([[1.08,1.98],[1.08,2.82],[2.0,2.82],[2.0,1.98]],2.43,0xa9c8e6);
   box(-.06,.5,0,.4,.42,2.42,0x2b2f36);box(-.03,1.1,0,.1,.5,1.5,0x1d2f52);[1.18,1.32,1.46].forEach(y=>box(-.05,y,0,.1,.05,1.4,0x9fb0c6));
   [-1,1].forEach(s=>{box(-.07,.95,s*.95,.14,.15,.34,0xfff0b8);box(-.12,2.1,s*1.4,.1,.6,.22,0x2b2f36);box(-.05,2.6,s*1.28,.3,.05,.2,0x2b2f36)});
+  if(t.mca)[-1,1].forEach(s=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(1.16,.5),new THREE.MeshLambertMaterial({map:logoTex(),transparent:true}));if(s<0)p.rotation.y=Math.PI;add(p,1.6,1.54,s*1.222).castShadow=false});
   let x0,h=t.h,fin;
   const plateau=(x,l,y,e)=>{box(x,y-e,0,l,e,2.5,0x8a95a3);[-1,1].forEach(s=>box(x,y-e-.02,s*1.25,l,e+.04,.05,0x5b6574))};
   if(t.k==="porteur"){

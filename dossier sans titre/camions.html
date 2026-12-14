@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accès camion MCA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="nav.css?v=5">
+<style>
+:root{color-scheme:light;--g:#1e4632;--or:#d06a26;--ort:#b4561a;--gold:#e3ad3b;--bg:#fff;--card:#fff;--ink:#1f2622;--mute:#626b65;--line:#e6e2d8;--alt:#f8f5ee;--red:#c8382c;--wood:#d79a52;--deck:#8a96a6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+.top{background:var(--g);color:#fff;padding:22px max(4vw,14px) 24px}
+.top>*{max-width:1142px;margin-left:auto;margin-right:auto}
+.top .mcaback{display:block;margin:0 auto 10px}
+.top h1{font-size:clamp(30px,6vw,44px)}
+.top p{margin:6px auto 0;font-size:15.5px}
+.cols{max-width:calc(1142px + 8vw);margin:0 auto;padding:22px max(4vw,14px) 30px;display:grid;gap:18px}
+@media(min-width:1000px){.cols{grid-template-columns:minmax(0,1fr) 430px;gap:26px;align-items:start}.side{position:sticky;top:18px}}
+.q{border:1px solid var(--line);border-radius:14px;padding:16px 18px 18px;margin:0 0 12px;background:var(--card)}
+.q:nth-of-type(even){background:var(--alt)}
+.qh{display:flex;gap:12px;margin-bottom:12px}
+.num{flex:0 0 30px;height:30px;border-radius:15px;background:#fbeee3;color:var(--ort);font:700 15px/30px Barlow,sans-serif;text-align:center}
+.qt{font-weight:600;font-size:17px;line-height:1.35;padding-top:3px}
+.qt small{display:block;font-weight:400;font-size:14.5px;color:var(--mute);margin-top:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button,.btn{min-height:46px;padding:9px 15px;border-radius:10px;border:1px solid #d9d4c8;background:#fff;font-weight:600;font-size:15.5px;line-height:1.2;cursor:pointer}
+.seg button:hover,.btn:hover{border-color:var(--g)}
+.seg button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+.seg button[aria-pressed=true]::before{content:"✓ "}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.res{border-radius:14px;border:1px solid;padding:16px 18px;margin-bottom:12px}
+.res h2{font-size:27px}.res ul{margin:8px 0 0;padding-left:19px}.res li{margin:3px 0}
+.res.ok{background:#edf6f0;border-color:#3a9a64;color:#1d5a37}.res.wa{background:#fdf5e4;border-color:#e3ad3b;color:#6e4c07}.res.ko{background:#fcefed;border-color:#c8382c;color:#8a2219}.res.qq{background:#f1f2f1;border-color:#c9cec9;color:#3d4541}
+.box{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+.box h2{font-size:22px;margin-bottom:8px}
+.max{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.max b{font:700 42px/1 "Barlow Condensed",sans-serif;color:var(--g)}.max span{color:var(--mute)}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px;margin-top:8px}.ctl label b{font-size:18px;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--or);height:30px;margin:0}
+.rk{margin-top:8px}.rk span{flex:1 0 100%;font-size:14.5px;color:var(--mute)}.rk button{font-weight:500;font-size:14.5px}
+.v3{display:block;width:100%;height:300px;cursor:grab;touch-action:pan-y;border-radius:10px;margin-top:6px}.v3:active{cursor:grabbing}.v3:focus-visible{outline:3px solid var(--gold)}
+.tour{margin:2px 0 0;text-align:center;color:var(--mute);font-size:14px}
+@media(max-width:600px){.v3{height:230px}}@media print{.tour{display:none}}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn.pri{background:var(--g);border-color:var(--g);color:#fff}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.msg{font-weight:600;color:#1d5a37;margin:8px 0 0;min-height:0}.msg:empty{display:none}
+.cam{border-top:1px solid var(--line);padding:10px 0 4px}.cam:first-of-type{border-top:0}
+.cam .l{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.cam b{display:block}.cam .k{color:var(--mute);font-size:14px}
+.bd{flex:0 0 auto;border-radius:999px;padding:4px 10px;font-weight:700;font-size:14px;white-space:nowrap}
+.bd.ok{background:#e0f0e6;color:#1d5a37}.bd.wa{background:#fbeccb;color:#6e4c07}.bd.ko{background:#f9dedb;color:#8a2219}
+.cam svg{display:block;width:100%;margin-top:4px}
+details{border:1px solid var(--line);border-radius:14px;padding:0 18px}summary{cursor:pointer;font-weight:600;padding:13px 0}
+.note{max-width:1142px;margin:0 auto;padding:0 max(4vw,14px) 40px;color:var(--mute);font-size:13.5px}
+@media print{.acts,.seg button[aria-pressed=false]{display:none}.cols{display:block}}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chantier MCA">
+<meta name="theme-color" content="#1e4632">
+</head>
+<body>
+<nav class="mcanav" aria-label="Pages"><a class="mcalogo" href="index.html" aria-label="MCA Scop, accueil de la grille"><img src="logo.svg" alt="MCA Scop" width="110" height="38"></a><div class="mcalinks"><a href="index.html">Grille</a><a href="reservations.html">Réservations</a><a href="camions.html" aria-current="page">Accès camion</a><a href="levage.html">Levage</a><a href="nacelles.html">Nacelles</a><a href="pic.html">PIC</a></div></nav>
+<header class="top">
+  <a class="mcaback" href="index.html">← Retour à la grille</a>
+  <h1>Quel camion peut accéder au chantier ?</h1>
+  <p>Coche ce qui gêne l'accès : tu obtiens le camion possible et la longueur maximale des pièces à donner au BE.</p>
+</header>
+<div class="cols">
+  <main id="qs"></main>
+  <div class="side">
+    <div class="res qq" id="res" role="status"></div>
+    <section class="box"><h2>Longueur maximale des pièces</h2><div class="max" id="max"></div></section>
+    <div class="acts" style="margin:0 0 4px"><button class="btn pri" id="bG" type="button">Remplir la grille</button><button class="btn" id="bBE" type="button">Copier pour le BE</button><button class="btn" id="bX" type="button">Effacer</button></div>
+    <p class="msg" id="msg" role="status"></p>
+    <details style="margin-top:12px"><summary>Voir tous les camions</summary><div id="all"></div></details>
+  </div>
+</div>
+<p class="note">Résultat indicatif, à valider avec le chauffeur.</p>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fr=(x,d=1)=>x.toLocaleString("fr-FR",{maximumFractionDigits:d});
+// s : semi ; pt : PTAC (t) ; cl : type pour les règles d'accès
+const T=[
+ {n:"Porteur MCA",c:"MCA · CAM-01",p:6.2,kg:10000,h:1.5,k:"porteur",cl:"pm",mca:1},
+ {n:"Semi MCA",c:"MCA · CAM-02, col de cygne 3,35 m",p:8.3,kg:25000,h:1.0,k:"semi",cl:"smca",s:1,mca:1},
+ {n:"Petit porteur 4x2",c:"Le Bihan · charge ≈ 5 t estimée",p:5.5,kg:5000,h:1.1,k:"porteur",cl:"p4"},
+ {n:"Porteur 6x2",c:"Le Bihan · charge ≈ 12 t estimée",p:7.0,kg:12000,h:1.2,k:"porteur",cl:"p6"},
+ {n:"Semi porte-engins",c:"Le Bihan · 8,3 m + allonge 2,25 m",p:10.55,kg:25000,h:.88,k:"semi",cl:"semi",s:1},
+ {n:"Semi extra-surbaissé",c:"Le Bihan · 6,35 m + allonge 4,95 m",p:11.3,kg:20000,h:.45,k:"semi",cl:"semi",s:1},
+ {n:"Semi plateau classique",c:"Le Bihan",p:12.0,kg:25000,h:1.35,k:"semi",cl:"semi",s:1},
+ {n:"Semi bâchée",c:"Le Bihan",p:13.2,kg:25000,h:1.35,k:"semi",cl:"semi",s:1},
+ {n:"Semi plateau directionnel",c:"Le Bihan · essieux directeurs",p:13.4,kg:25000,h:1.35,k:"semi",cl:"sdir",s:1}];
+const G=[
+ ["rien","Rien, l'accès est large"],
+ ["etroit","Passage de moins de 3,5 m"],
+ ["tres","Passage de moins de 3 m"],
+ ["bas","Câbles ou porche à moins de 4,3 m"],
+ ["virage","Virage serré"],
+ ["poids","Route limitée en poids"],
+ ["tour","Pas de demi-tour possible"],
+ ["nsp","Je ne sais pas encore"]];
+const RACKS=[["Rack neuf",6.06,"6,06 × 1,12 × 2,44 m",2.44,1.12],["Rack ancien",5,"5,00 × 0,94 × 2,41 m",2.41,.94]]; // longueur × largeur × hauteur
+const SEUL=["rien","nsp"]; // ces réponses excluent les autres
+const KEY="mca-acces-v2",GKEY="mca-grille-v1";
+let S={g:[],len:null};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&Array.isArray(s.g)){S.g=s.g.filter(x=>G.some(o=>o[0]===x));S.len=s.len>0?s.len:null;S.rack=RACKS.some(r=>r[0]===s.rack)?s.rack:null}}catch(e){}
+// les racks ne servent que pour les murs MOB / FOB : cachés si la grille est sur un autre type de chantier
+let lots=[];try{lots=((JSON.parse(localStorage.getItem(GKEY)||"null")||{}).lots||[]).filter(Boolean)}catch(e){}
+const MURS=!lots.length||lots.some(l=>l==="MOB"||l==="FOB");if(!MURS)S.rack=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+// ---------- règles : 0 = passe, 1 = à valider, 2 = ne passe pas ----------
+function acces(t){
+  const on=x=>S.g.includes(x),R=[],add=(n,m)=>R.push([n,m]);
+  if(on("tres"))add(t.cl==="p4"?1:2,"passage de moins de 3 m : trop étroit");
+  else if(on("etroit")&&t.s)add(1,"passage de moins de 3,5 m : juste pour un semi");
+  if(on("bas"))add(1,"hauteur libre : mesurer le camion chargé");
+  if(on("poids"))add(t.s?2:1,t.s?"route limitée en poids : semi trop lourd":"limite de poids : comparer le panneau au poids du porteur");
+  if(on("virage")&&t.s)add(t.cl==="semi"?2:1,t.cl==="semi"?"virage trop serré pour un semi long":"virage serré : à valider avec le chauffeur");
+  if(on("tour")&&t.s)add(1,"pas de demi-tour : marche arrière à guider");
+  if(on("nsp"))add(1,"accès à voir sur place, avec des photos pour le chauffeur");
+  return {n:R.reduce((m,r)=>Math.max(m,r[0]),0),R};
+}
+const CL=["ok","wa","ko"];
+function compute(){
+  const L=T.map(t=>({t,...acces(t)})),semi=L.filter(x=>x.t.s),por=L.filter(x=>!x.t.s);
+  const mn=l=>Math.min(...l.map(x=>x.n)),sn=mn(semi),pn=mn(por);
+  const manque=S.g.length?0:1,best=Math.min(sn,pn);
+  const pass=L.filter(x=>x.n<2),sur=L.filter(x=>x.n===0);
+  const base=sur.length?sur:pass,max=base.length?Math.max(...base.map(x=>x.t.p)):0;
+  const maxVal=pass.length?Math.max(...pass.map(x=>x.t.p)):0;
+  return {L,semi,por,sn,pn,manque,best,max,maxVal,maxSur:sur.length>0};
+}
+function conseil(C){
+  const len=S.len||0;
+  return C.L.filter(x=>x.n<2&&x.t.p>=len).sort((a,b)=>a.n-b.n||(b.t.mca||0)-(a.t.mca||0)||a.t.p-b.t.p);
+}
+const uniq=a=>[...new Set(a)];
+function verdict(C){
+  if(C.best===2)return {c:"ko",h:"Aucun camion ne passe",r:uniq([...C.por,...C.semi].flatMap(x=>x.R.filter(r=>r[0]===2).map(r=>r[1]))),p:"Décharger hors du chantier et finir avec un petit véhicule, ou trouver un autre accès."};
+  if(C.manque)return {c:"qq",h:"Coche ce qui gêne l'accès",r:[],p:"Si rien ne gêne, coche « Rien, l'accès est large »."};
+  if(S.g.includes("nsp"))return {c:"qq",h:"Accès à voir sur place",r:[],p:"Fais une visite et prends des photos pour le chauffeur, puis reviens cocher ce qui gêne."};
+  if(C.sn===0)return {c:"ok",h:"Un semi-remorque peut accéder",r:[],p:"Tous les camions passent."};
+  if(C.sn===1){const l=C.semi.filter(x=>x.n===1),part=l.length<C.semi.length;
+    return {c:"wa",h:part?"Semi long impossible, autre semi à valider":"Semi possible, à valider",r:uniq((part?C.semi:l).flatMap(x=>x.R.map(r=>r[1]))),p:(part?"Semi à valider avec le chauffeur : "+l.map(x=>x.t.n).join(", ")+". ":"")+(C.pn===0?"Un porteur passe.":"Un porteur est aussi à valider.")}}
+  const why=uniq(C.semi.flatMap(x=>x.R.filter(r=>r[0]===2).map(r=>r[1])));
+  if(C.pn===0)return {c:"wa",h:"Porteur seulement",r:why,p:"Un semi-remorque ne passe pas. Prévenir le BE : les pièces doivent tenir sur le porteur."};
+  const l=C.por.filter(x=>x.n===1);return {c:"wa",h:l.length===1?l[0].t.n+" seulement, à valider":"Porteur à valider, pas de semi",r:uniq([...why,...l.flatMap(x=>x.R.map(r=>r[1]))]),p:"Un semi-remorque ne passe pas."};
+}
+const DEFS=`<defs><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f2fc"/><stop offset="1" stop-color="#8fb3d9"/></linearGradient><linearGradient id="cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d64a6"/><stop offset=".55" stop-color="#2a4b82"/><stop offset="1" stop-color="#1c355f"/></linearGradient><linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9b574"/><stop offset="1" stop-color="#c98a43"/></linearGradient><pattern id="hz" width=".35" height=".35" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".35" height=".35" fill="#e0352b"/><rect width=".17" height=".35" fill="#f26a5f"/></pattern></defs>`;
+function wheel(x,r=.5){return `<g><circle cx="${x}" cy="${r}" r="${r}" fill="#1b1f25"/><circle cx="${x}" cy="${r}" r="${r*.62}" fill="#aeb7c2"/><circle cx="${x}" cy="${r}" r="${r*.5}" fill="#d4dae1"/><circle cx="${x}" cy="${r}" r="${r*.18}" fill="#6b7480"/>${[0,1,2,3,4,5].map(k=>`<circle cx="${x+Math.cos(k*1.047)*r*.33}" cy="${r+Math.sin(k*1.047)*r*.33}" r=".035" fill="#6b7480"/>`).join("")}</g>`}
+function arch(x,r=.5){return `<path d="M${x-r-.12} ${r+.05} Q${x-r-.1} ${r*2+.18} ${x} ${r*2+.2} Q${x+r+.1} ${r*2+.18} ${x+r+.12} ${r+.05}" fill="none" stroke="#15181d" stroke-width=".12"/>`}
+function cab(){ // cabine de 2,35 m, avant à x=0
+ return `<path d="M.05 .55 L.02 1.95 Q.06 2.55 .22 2.95 L.35 3.05 L2.25 3.08 Q2.35 3.07 2.35 2.95 L2.35 .75 L.05 .55Z" fill="url(#cb)"/>
+ <path d="M.12 1.98 L.3 2.85 L.95 2.88 L.95 1.98Z" fill="url(#gl)" opacity=".95"/>
+ <path d="M1.05 1.98 L1.05 2.86 L2.02 2.88 Q2.12 2.88 2.12 2.78 L2.12 1.98Z" fill="url(#gl)" opacity=".9"/>
+ <path d="M1.0 .8 L1.0 1.9 M2.18 .8 L2.18 2.9" stroke="#162a4c" stroke-width=".035" fill="none"/>
+ <rect x="1.65" y="1.45" width=".28" height=".06" rx=".03" fill="#c9d3df"/>
+ <rect x="-.02" y=".55" width=".5" height=".4" rx=".06" fill="#2b2f36"/>
+ <rect x=".0" y="1.05" width=".14" height=".55" fill="#1d2f52"/>${[1.12,1.24,1.36,1.48].map(y=>`<rect x=".01" y="${y}" width=".12" height=".05" fill="#9fb0c6"/>`).join("")}
+ <rect x="-.01" y=".98" width=".16" height=".14" rx=".03" fill="#fff4c4"/>
+ <path d="M.2 2.2 L-.22 2.3 L-.22 2.75 L-.12 2.75 L-.12 2.35 L.2 2.3" fill="#2b2f36"/>
+ <rect x=".3" y="3.05" width="1.9" height=".12" rx=".05" fill="#2a4b82"/>
+ <rect x="1.2" y=".38" width=".5" height=".12" fill="#5e6772"/>`}
+function deck(x0,len,h,th=.18){ // plateau + ridelles
+ let st="";for(let x=x0+.6;x<x0+len-.2;x+=1.3)st+=`<rect x="${x}" y="${h}" width=".07" height=".28" fill="#5f6b79"/>`;
+ return `<rect x="${x0}" y="${h-th}" width="${len}" height="${th}" fill="#7d8898"/><rect x="${x0}" y="${h-th}" width="${len}" height=".05" fill="#5b6574"/><rect x="${x0}" y="${h-.02}" width="${len}" height=".04" fill="#a9b3c0"/>${st}`}
+function truck(t,L,W){
+ const MAXM=19.2,pad=10;const s=Math.min(42,(W-pad*2)/MAXM);const rk=RACKS.find(r=>r[0]===S.rack);const H=Math.round((rk?4.2:3.5)*s+40);const gy=H-30;
+ let g="",x0,h=t.h;
+ if(t.k==="porteur"){
+  x0=2.55;
+  g+=`<rect x=".3" y=".75" width="${x0+t.p-.6}" height=".22" fill="#2c3138"/>`; // châssis
+  g+=`<rect x="2.4" y=".75" width=".9" height=".42" rx=".12" fill="#9aa4b0"/>`; // réservoir
+  g+=deck(x0,t.p,h);
+  const ra=x0+t.p*.66;const rears=t.p>6?[ra-.7,ra+.7]:[ra-.62,ra+.62];
+  g+=cab();g+=[1.2,...rears].map(x=>arch(x)).join("")+[1.2,...rears].map(x=>wheel(x)).join("");
+  g+=`<rect x="${x0+t.p-.08}" y=".55" width=".12" height=".35" fill="#c0392b"/>`;
+ }else{
+  // tracteur
+  g+=`<rect x=".3" y=".75" width="5.2" height=".24" fill="#2c3138"/><rect x="2.45" y=".72" width="1.0" height=".45" rx=".12" fill="#9aa4b0"/><rect x="4.15" y="1.02" width="1.1" height=".14" rx=".04" fill="#3a3f46"/>`;
+  g+=cab();g+=[1.2,4.75].map(x=>arch(x)).join("")+[1.2,4.75].map(x=>wheel(x)).join("");
+  // remorque
+  const gn=t.n==="Semi MCA"?3.35:t.h<1?3.6:0; // col de cygne
+  const gx=3.7,gh=1.45;
+  if(gn>0){
+   g+=`<path d="M${gx} ${gh-.24} L${gx+gn} ${gh-.24} L${gx+gn+.6} ${h-.18} L${gx+gn+.6} ${h} L${gx+gn} ${gh} L${gx} ${gh}Z" fill="#6d7887"/>`;
+   g+=deck(gx,gn,gh,.24);x0=gx+gn+.6;
+  }else x0=gx;
+  g+=deck(x0,t.p,h,.24);
+  const end=x0+t.p,ax=[end-1.0,end-2.35,end-3.7];
+  g+=`<rect x="${x0+1.3}" y=".05" width=".1" height="${h-.25}" fill="#5f6b79"/><rect x="${x0+1.15}" y=".02" width=".4" height=".07" fill="#3a3f46"/>`; // béquille
+  g+=ax.map(x=>arch(x,.42)).join("")+ax.map(x=>wheel(x,.42)).join("");
+  g+=`<rect x="${end-.08}" y=".5" width=".12" height=".3" fill="#c0392b"/>`;
+ }
+ // chargement
+ const on=Math.min(L,t.p),over=Math.max(0,L-t.p),lh=.42,ly=h+.08;
+ let load=`<rect x="${x0+.4}" y="${h}" width=".12" height=".08" fill="#7a5530"/><rect x="${x0+Math.max(.6,on-.6)}" y="${h}" width=".12" height=".08" fill="#7a5530"/>`;
+ load+=`<rect class="beam" x="${x0}" y="${ly}" width="${on}" height="${lh}" fill="url(#wd)" stroke="#a46d31" stroke-width=".03"/>`;
+ load+=`<path d="M${x0} ${ly+lh*.35} H${x0+on} M${x0} ${ly+lh*.7} H${x0+on}" stroke="#b47a3a" stroke-width=".02"/>`;
+ load+=`<rect x="${x0+on*.3}" y="${ly-.02}" width=".05" height="${lh+.04}" fill="#e0352b"/><rect x="${x0+on*.75}" y="${ly-.02}" width=".05" height="${lh+.04}" fill="#e0352b"/>`; // sangles
+ if(rk){ // rack : murs debout dans un cadre acier
+  const rh=rk[3],a=x0+.04,w=on-.08,m=(x,y,ww,hh,c)=>`<rect x="${x}" y="${y}" width="${ww}" height="${hh}" fill="${c}"/>`;
+  load=m(a+.12,h+.2,w-.24,rh-.45,"url(#wd)");
+  for(let k=1;k<9;k++)load+=m(a+.12+(w-.24)*k/9-.02,h+.2,.04,rh-.45,"#a46d31");
+  load+=m(a+.12,h+rh-.33,w-.24,.08,"#a46d31")+m(a,h,w,.16,"#1e4632")+m(a,h+rh*.5,w,.07,"#1e4632")+[a,a+w/2-.05,a+w-.1].map(x=>m(x,h,.1,rh,"#1e4632")).join("");
+ }else if(over>0){
+  load+=`<rect class="beam" x="${x0+on}" y="${ly}" width="${over}" height="${lh}" fill="url(#hz)"/>`;
+  const fx=x0+on+over;load+=`<path d="M${fx-.02} ${ly+lh} L${fx-.02} ${ly-.55}" stroke="#333" stroke-width=".03"/><path d="M${fx-.02} ${ly-.1} L${fx+.5} ${ly-.3} L${fx-.02} ${ly-.5}Z" fill="#e0352b"/>`; // fanion
+ }
+ const T=x=>pad+x*s;
+ let txt=`<line x1="${T(x0)}" y1="${gy+14}" x2="${T(x0+t.p)}" y2="${gy+14}" stroke="var(--mute)" stroke-width="1"/><line x1="${T(x0)}" y1="${gy+9}" x2="${T(x0)}" y2="${gy+19}" stroke="var(--mute)"/><line x1="${T(x0+t.p)}" y1="${gy+9}" x2="${T(x0+t.p)}" y2="${gy+19}" stroke="var(--mute)"/><text x="${T(x0+t.p/2)}" y="${gy+27}" text-anchor="middle" font-size="12" fill="var(--mute)">plateau ${fr(t.p,1)} m</text>`;
+ if(over>0)txt+=`<text x="${Math.min(T(x0+on+over)+10,W-50)}" y="${gy-(ly+lh)*s-8}" font-size="13" font-weight="700" fill="var(--red)">+${fr(over)} m</text>`;
+ const road=`<line x1="0" y1="${gy}" x2="${W}" y2="${gy}" stroke="var(--line)" stroke-width="2"/><ellipse cx="${T((x0+t.p)/2)}" cy="${gy+1}" rx="${(x0+t.p)/2*s}" ry="4" fill="#000" opacity=".08"/>`;
+ return {H,svg:DEFS+road+`<g transform="translate(${pad} ${gy}) scale(${s} ${-s})">${g}${load}</g>`+txt};
+}
+
+function dessin(id,t){const s=$(id);if(!s)return;const w=s.clientWidth||380,d=truck(t,S.len||0.01,w);s.setAttribute("viewBox",`0 0 ${w} ${d.H}`);s.style.height=d.H+"px";s.innerHTML=d.svg}
+
+// ---------- vue 360° (three.js, chargée seulement quand un camion s'affiche ; dessin de profil en secours) ----------
+let V3=null,v3p=null;
+function charger3D(){
+  if(v3p)return v3p;
+  return v3p=(window.THREE?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement("script");s.src="vendor/three.min.js";s.onload=ok;s.onerror=ko;document.head.append(s)})).then(()=>{V3=init3D()}).catch(()=>{V3=null});
+}
+function init3D(){
+  const cv=document.createElement("canvas");cv.className="v3";cv.tabIndex=0;cv.setAttribute("role","img");
+  const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});
+  ren.setPixelRatio(Math.min(2,devicePixelRatio));ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.1,200),grp=new THREE.Group();sc.add(grp);
+  sc.add(new THREE.HemisphereLight(0xffffff,0xb9b2a4,.75));
+  const sun=new THREE.DirectionalLight(0xffffff,.7);sun.position.set(-9,16,11);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;
+  Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:45});sc.add(sun);
+  const app=new THREE.DirectionalLight(0xffffff,.4);app.position.set(9,8,-11);sc.add(app);
+  const sol=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.ShadowMaterial({opacity:.16}));sol.rotation.x=-Math.PI/2;sol.receiveShadow=true;sc.add(sol);
+  const v={cv,ren,sc,cam,grp,yaw:-.65,pit:.26,len:10,key:"",raf:0};
+  v.draw=()=>{if(v.raf)return;v.raf=requestAnimationFrame(()=>{v.raf=0;
+    const w=cv.clientWidth,H=cv.clientHeight;if(!w||!H)return;
+    ren.setSize(w,H,false);cam.aspect=w/H;cam.updateProjectionMatrix();
+    const t=Math.tan(cam.fov*Math.PI/360),T=t*cam.aspect,d=Math.max((v.len/2+1.2)*Math.hypot(1/T,1),(2.2+v.len/2*Math.abs(Math.sin(v.yaw))*Math.sin(v.pit))/t+v.len/2*Math.abs(Math.sin(v.yaw))+1);
+    cam.position.set(Math.sin(v.yaw)*Math.cos(v.pit)*d,1.75+Math.sin(v.pit)*d,Math.cos(v.yaw)*Math.cos(v.pit)*d);cam.lookAt(0,1.75,0);ren.render(sc,cam)})};
+  let p=null;
+  cv.addEventListener("pointerdown",e=>{p={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener("pointermove",e=>{if(!p)return;v.yaw-=(e.clientX-p.x)*.01;if(e.pointerType==="mouse")v.pit=Math.max(.04,Math.min(1.2,v.pit+(e.clientY-p.y)*.006));p={x:e.clientX,y:e.clientY};v.draw()});
+  ["pointerup","pointercancel"].forEach(n=>cv.addEventListener(n,()=>p=null));
+  cv.addEventListener("keydown",e=>{const k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,.08],ArrowDown:[0,-.08]}[e.key];if(!k)return;e.preventDefault();v.yaw+=k[0];v.pit=Math.max(.04,Math.min(1.2,v.pit+k[1]));v.draw()});
+  return v;
+}
+function camion3D(g,t,L,rk){ // mêmes cotes que le dessin de profil : avant de la cabine à x = 0
+  const M=c=>new THREE.MeshLambertMaterial({color:c}),
+    add=(m,x,y,z)=>{m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m);return m},
+    box=(x,y,z,l,h,w,c)=>add(new THREE.Mesh(new THREE.BoxGeometry(l,h,w),M(c)),x+l/2,y+h/2,z), // z = centre
+    cyl=(x,y,z,r,w,c)=>{const m=add(new THREE.Mesh(new THREE.CylinderGeometry(r,r,w,28),M(c)),x,y,z);m.rotation.x=Math.PI/2;return m},
+    prof=(pts,w,c)=>{const s=new THREE.Shape();pts.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));return add(new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:w,bevelEnabled:false}),M(c)),0,0,-w/2)},
+    roue=(x,r=.5)=>[-1,1].forEach(s=>{cyl(x,r,s*1.03,r,.34,0x1b1f25);cyl(x,r,s*1.05,r*.58,.34,0xc3cad3);cyl(x,r,s*1.07,r*.2,.34,0x6b7480)});
+  // cabine
+  prof([[.05,.55],[.02,1.9],[.3,2.95],[.45,3.08],[2.3,3.08],[2.3,.75]],2.4,0x2f5391);
+  const pb=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.86),new THREE.MeshLambertMaterial({color:0xa9c8e6,side:THREE.DoubleSide}));
+  const a=Math.atan2(.28,1.05);pb.rotation.order="YXZ";pb.rotation.y=-Math.PI/2;pb.rotation.x=-a;add(pb,.15,2.44,0).castShadow=false;
+  prof([[.22,1.98],[.42,2.82],[.98,2.82],[.98,1.98]],2.43,0xa9c8e6);prof([[1.08,1.98],[1.08,2.82],[2.0,2.82],[2.0,1.98]],2.43,0xa9c8e6);
+  box(-.06,.5,0,.4,.42,2.42,0x2b2f36);box(-.03,1.1,0,.1,.5,1.5,0x1d2f52);[1.18,1.32,1.46].forEach(y=>box(-.05,y,0,.1,.05,1.4,0x9fb0c6));
+  [-1,1].forEach(s=>{box(-.07,.95,s*.95,.14,.15,.34,0xfff0b8);box(-.12,2.1,s*1.4,.1,.6,.22,0x2b2f36);box(-.05,2.6,s*1.28,.3,.05,.2,0x2b2f36)});
+  let x0,h=t.h,fin;
+  const plateau=(x,l,y,e)=>{box(x,y-e,0,l,e,2.5,0x8a95a3);[-1,1].forEach(s=>box(x,y-e-.02,s*1.25,l,e+.04,.05,0x5b6574))};
+  if(t.k==="porteur"){
+    x0=2.55;fin=x0+t.p;[-.42,.42].forEach(z=>box(.3,.72,z,fin-.6,.24,.14,0x2c3138));box(2.5,.6,1,.9,.5,.45,0x9aa4b0);
+    plateau(x0,t.p,h,.18);box(x0+.1,.94,0,t.p-.4,Math.max(.05,h-.18-.94),.8,0x3a3f46);
+    const ra=x0+t.p*.66;roue(1.2);(t.p>6?[ra-.7,ra+.7]:[ra-.62,ra+.62]).forEach(x=>roue(x));
+  }else{
+    [-.42,.42].forEach(z=>box(.3,.72,z,5.2,.24,.14,0x2c3138));box(2.5,.6,1,.95,.5,.45,0x9aa4b0);cyl(4.5,1.08,0,.5,.1,0x3a3f46).rotation.x=0;
+    const gn=t.n==="Semi MCA"?3.35:t.h<1?3.6:0,gx=3.7,gh=1.45;
+    if(gn){plateau(gx,gn,gh,.24);prof([[gx+gn,gh],[gx+gn+.6,h],[gx+gn+.6,h-.2],[gx+gn,gh-.26]],2.5,0x6d7887);x0=gx+gn+.6}else x0=gx;
+    fin=x0+t.p;plateau(x0,t.p,h,.24);if(h>.9)[-.5,.5].forEach(z=>box(x0+1.6,h-.5,z,t.p-1.8,.28,.14,0x3a3f46));
+    [-1,1].forEach(s=>box(x0+1.2,.04,s*.8,.12,h-.28,.12,0x5f6b79));
+    roue(1.2);roue(4.75);const r=h<.7?.3:.42;[1,2.35,3.7].forEach(k=>roue(fin-k,r));
+  }
+  box(fin-.06,.5,0,.08,.14,2.3,0x3a3f46);[-1,1].forEach(s=>box(fin-.02,.52,s*.95,.06,.1,.32,0xc0392b));
+  // chargement
+  if(rk){const l=rk[1],w=rk[4],H=rk[3],e=.2,v=0x1e4632;
+    for(let i=0;i<4;i++){const z=(i-1.5)*(w-.16)/4;box(x0+.14,h+.14,z,l-.28,H-.26,(w-.16)/4-.035,i%2?0xd9a768:0xe3b67c);}
+    for(let k=1;k<9;k++)[-1,1].forEach(s=>box(x0+.14+(l-.28)*k/9-.025,h+.14,s*(w/2-.085),.05,H-.26,.02,0xa46d31));
+    [-1,1].forEach(s=>{box(x0,h,s*(w/2-.04),l,.12,.08,v);box(x0,h+H*.5,s*(w/2-.03),l,.07,.06,v);[0,l/2-.045,l-.09].forEach(x=>box(x0+x,h,s*(w/2-.04),.09,H,.08,v))});
+    [0,l/2-.045,l-.09].forEach(x=>{box(x0+x,h,0,.09,.12,w,v);box(x0+x,h+H-.08,0,.09,.08,w,v)});
+  }else{
+    [.5,L/2,L-.5].forEach(x=>{if(L>1.4||x===L/2)box(x0+x-.05,h,0,.1,.08,1.5,0x7a5530)});
+    for(let r=0;r<2;r++)for(let i=0;i<6;i++)box(x0,h+.08+r*.21,(i-2.5)*.24,L,.2,.225,(i+r)%2?0xd9a05c:0xe3b274);
+    [.28,.74].forEach(k=>{box(x0+L*k,h+.5,0,.06,.015,1.47,0xe0352b);[-1,1].forEach(s=>box(x0+L*k,h,s*.735,.06,.51,.015,0xe0352b))});
+  }
+  return Math.max(fin,x0+L);
+}
+function vue(t){
+  if(!V3){dessin("sv",t);if(!v3p)charger3D().then(()=>{if(V3)render()});return}
+  const rk=RACKS.find(r=>r[0]===S.rack),key=[t.n,S.len,S.rack].join("|");
+  $("sv").replaceWith(V3.cv);$("tour3d").hidden=false;V3.cv.setAttribute("aria-label",`${t.n} chargé, vue à 360° : glisser ou utiliser les flèches pour tourner`);
+  if(V3.key!==key){V3.key=key;const g=V3.grp;g.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});g.clear();V3.len=camion3D(g,t,S.len,rk);g.position.x=-V3.len/2}
+  V3.draw();
+}
+function questions(){
+  $("qs").innerHTML=`<div class="q"><div class="qh"><span class="qt" id="tq">Qu'est-ce qui gêne l'accès au chantier ?<small>Tu peux cocher plusieurs réponses.</small></span></div><div class="seg" role="group" aria-labelledby="tq">${G.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S.g.includes(v)}">${l}</button>`).join("")}</div></div>
+  <div class="q"><div class="ctl"><label for="len" style="margin:0;font-size:17px">Ta pièce la plus longue <b id="lenv"></b></label><input id="len" type="range" min="1" max="16" step="0.1" value="${S.len||7.5}"></div>${MURS?`<div class="seg rk" role="group" aria-label="Racks de murs MOB et FOB, longueur × largeur × hauteur"><span>Racks de murs (MOB / FOB)</span>${RACKS.map(([n,l,d])=>`<button type="button" data-r="${n}"><b>${n}</b> ${d}</button>`).join("")}</div>`:""}<div id="cam"></div></div>`;
+  $("len").addEventListener("input",e=>{S.len=+e.target.value;S.rack=null;render()});
+}
+let C=null;
+function render(){
+  save();C=compute();const V=verdict(C);
+  $("res").className="res "+V.c;
+  $("res").innerHTML=`<h2>${V.h}</h2>${V.p?`<div>${V.p}</div>`:""}${V.r.length?`<ul>${V.r.map(x=>`<li>${x[0].toUpperCase()+x.slice(1)}</li>`).join("")}</ul>`:""}`;
+  const pret=!C.manque&&C.best<2&&!S.g.includes("nsp");
+  $("max").innerHTML=pret?`<b>${fr(C.max,2)} m</b><span>${C.maxSur?"longueur maximale à donner au BE":"longueur maximale, si l'accès est validé"}${C.maxSur&&C.maxVal>C.max?` (jusqu'à ${fr(C.maxVal,2)} m si un camion « à valider » est accepté)`:""}</span>`:`<span>${C.best===2?"Aucune pièce livrable en camion par cet accès.":"S'affiche quand l'accès est connu."}</span>`;
+  $("lenv").textContent=S.len?fr(S.len,2)+" m":"à régler";document.querySelectorAll("#qs [data-r]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.r===S.rack));
+  const ok=pret&&S.len?conseil(C):[],b=ok[0];
+  let h="";
+  if(pret&&S.len){
+    if(b)h=`<div class="cam"><div class="l"><div><b>${b.t.n}</b><span class="k">${b.t.c} · plateau ${fr(b.t.p,2)} m</span></div><span class="bd ${CL[b.n]}">${b.n?"⚠ à valider":"✓ conseillé"}</span></div><svg id="sv" role="img" aria-label="${b.t.n} avec la pièce de ${fr(S.len)} m"></svg><p class="tour" id="tour3d" hidden>↻ Glisse sur le camion pour le faire tourner</p></div>`;
+    else h=`<div class="res ko" style="margin:10px 0 0"><b>Pièce trop longue pour cet accès</b><div>Elle dépasse de ${fr(S.len-C.maxVal,2)} m. Revoir le découpage avec le BE (${fr(C.maxVal,2)} m maximum).</div></div>`;
+  }
+  $("cam").innerHTML=h;if(b)vue(b.t);
+  $("all").innerHTML=C.L.slice().sort((a,b)=>a.n-b.n||a.t.p-b.t.p).map(x=>{
+    const ko=x.n===2?"accès":S.len&&S.len>x.t.p?"trop court":"";
+    const n=ko?2:x.n;return `<div class="cam"><div class="l"><div><b>${x.t.n}</b><span class="k">${x.t.c} · plateau ${fr(x.t.p,2)} m · ${fr(x.t.kg/1000)} t</span></div><span class="bd ${CL[n]}">${ko?"✗ "+ko:n?"⚠ à valider":"✓ passe"}</span></div></div>`}).join("");
+  $("bG").disabled=$("bBE").disabled=!!C.manque&&C.best<2;
+}
+function dit(m){$("msg").textContent=m;clearTimeout(dit.t);dit.t=setTimeout(()=>$("msg").textContent="",7000)}
+let avant=null;
+$("qs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.r){const r=RACKS.find(x=>x[0]===b.dataset.r);
+    if(S.rack===r[0]){S.rack=null;S.len=avant} // 2e clic : on enlève le rack et on retrouve la longueur d'avant
+    else{if(!S.rack)avant=S.len;S.rack=r[0];S.len=r[1]}
+    $("len").value=S.len||7.5;render();return}
+  const v=b.dataset.v;
+  if(S.g.includes(v))S.g=S.g.filter(x=>x!==v);
+  else{S.g=SEUL.includes(v)?[v]:[...S.g.filter(x=>!SEUL.includes(x)),v];
+    if(v==="etroit")S.g=S.g.filter(x=>x!=="tres");if(v==="tres")S.g=S.g.filter(x=>x!=="etroit")}
+  document.querySelectorAll("#qs [data-v]").forEach(x=>x.setAttribute("aria-pressed",S.g.includes(x.dataset.v)));render()});
+$("bX").onclick=()=>{S={g:[],len:null,rack:null};avant=null;questions();render();window.scrollTo(0,0)};
+$("bG").onclick=()=>{
+  let g=null;try{g=JSON.parse(localStorage.getItem(GKEY)||"null")}catch(e){}
+  if(!g||!Array.isArray(g.lots)||!g.lots[0]){dit("Choisis d'abord le type de chantier dans la grille, puis reviens ici.");return}
+  const N=["Oui","Je ne sais pas","Non"],k=id=>"C~Tous~"+id;g.ans=g.ans||{};
+  g.ans[k("TC02")]=N[C.sn];if(C.sn===2)g.ans[k("TC02b")]=N[C.pn];else delete g.ans[k("TC02b")];
+  if(S.len)g.ans[k("TC03u")]=S.len<6?"Moins de 6 m":S.len<=8?"6 à 8 m":S.len<=13?"8 à 13 m":"Plus de 13 m";
+  try{localStorage.setItem(GKEY,JSON.stringify(g));dit(`✓ Grille remplie : semi-remorque « ${N[C.sn]} »${C.sn===2?`, porteur « ${N[C.pn]} »`:""}${S.len?", pièce la plus longue":""}.`)}catch(e){dit("Impossible d'enregistrer sur cet appareil.")}
+};
+$("bBE").onclick=async()=>{
+  const V=verdict(C);let nom="";try{nom=(JSON.parse(localStorage.getItem(GKEY)||"{}")||{}).nom||""}catch(e){}
+  const t=[`Accès camion${nom?" — "+nom:""}`,V.h+(V.r.length?" : "+V.r.join(" ; "):"")+".",C.best<2?`Longueur maximale des pièces : ${fr(C.max,2)} m${C.maxSur?"":" (accès à valider)"}.`:"","Accès : "+G.filter(o=>S.g.includes(o[0])).map(o=>o[1]).join(" ; ")].filter(Boolean).join("\n");
+  let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{ok=document.execCommand("copy")}catch(_){}a.remove()}
+  dit(ok?"✓ Copié : colle-le dans ton mail au BE.":"Copie impossible sur ce navigateur.");
+};
+let rt;window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()});window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(render,120)});
+questions();render();
+}
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body>
+</html>

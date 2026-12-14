@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quel engin de levage MCA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="nav.css?v=5">
+<style>
+/* VOICE: chantier, direct ; IDEA: le diagramme de charge de la grue, vu de dessus et de profil
+   PICTURE: anneaux de portée autour de la grue (plus foncé = plus de capacité) + courbe de charge en bout de flèche
+   COLOUR: bleu nuit MCA #1f3864, rampe bleue séquentielle pour la capacité, vert/orange/rouge réservés au verdict ; TYPE: Barlow Condensed + Barlow
+   LAYOUT: bandeau réglages, deux vues côte à côte (empilées sur mobile), comparatif de tous les engins dessous */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0f1620);--card:light-dark(#fff,#18222e);--ink:light-dark(#14202e,#e8edf3);--mute:light-dark(#5b6878,#9aa8b8);--line:light-dark(#d9dee5,#2a3644);--grid:light-dark(#e6e9ee,#223040);--band:#1f3864;--acc:#f29a1f;
+--c1:light-dark(#e3ecf8,#1b2b40);--c2:light-dark(#bcd2ee,#24406a);--c3:light-dark(#8fb2e0,#2f5996);--c4:light-dark(#5d8cce,#4a7cc4);--c5:light-dark(#2f63ad,#86acdc);
+--ok:#2e9a5b;--warn:#d08a00;--red:#d8352b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.top{background:var(--band);color:#fff;padding:clamp(18px,3vw,30px) max(5vw,16px) 16px}
+.top h1{font-size:clamp(30px,5vw,46px)}
+.top p{margin:6px 0 0;color:#c9d6ea;max-width:72ch}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 40px;margin-top:14px;max-width:900px}
+.ctl label{display:block;font-weight:600;font-size:14px;color:#c9d6ea;margin-bottom:4px}
+.val{font-family:"Barlow Condensed",sans-serif;font-size:32px;font-weight:700}
+.val small{font-size:17px;color:#c9d6ea}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:600 15px Barlow,sans-serif;min-height:42px;padding:7px 12px;border-radius:8px;border:1px solid #4d6796;background:transparent;color:#fff;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1b1206}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+.hint{font-size:13px;color:#aebfd8}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(5vw,16px) 10px}
+.head{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.head h2{font-size:clamp(24px,3.2vw,32px)}
+.badge{display:inline-flex;gap:6px;align-items:center;padding:5px 12px;border-radius:999px;font-weight:600;font-size:15px}
+.b-ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.b-warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.b-no{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.views{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.card h3{font-size:21px;margin-bottom:2px}
+.card .sub{color:var(--mute);font-size:14px;margin-bottom:6px}
+.card svg{display:block;width:100%;height:auto}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--mute);margin-top:6px}
+.leg i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.cmp{margin-top:16px}
+.cmp h2{font-size:clamp(22px,3vw,30px);margin:6px 0 4px}
+.cmp p{color:var(--mute);margin:0 0 10px}
+.row{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) 120px;gap:12px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent;background:none;width:100%;font:inherit;color:inherit;text-align:left}
+.row:hover{background:var(--card)}
+.row[aria-pressed=true]{background:var(--card);border-color:var(--acc)}
+.row b{font-size:15.5px;line-height:1.2}
+.row .k{color:var(--mute);font-size:13px}
+.trk{position:relative;height:16px;background:var(--grid);border-radius:4px}
+.trk .f{position:absolute;left:0;top:0;bottom:0;background:var(--c4);border-radius:4px}
+.trk .f2{position:absolute;left:0;top:0;bottom:0;background:var(--c2);border-radius:4px}
+.trk .d{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--acc);border-radius:2px}
+.v{font-weight:600;font-size:14.5px;white-space:nowrap}
+.axis{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) 120px;gap:12px;padding:0 10px;color:var(--mute);font-size:12.5px}
+.axis div{position:relative;height:16px}
+.axis span{position:absolute;transform:translateX(-50%)}
+.reco{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--ok);border-radius:14px;padding:14px 18px;margin-bottom:14px}
+.reco.lim{border-left-color:var(--warn)}.reco.none{border-left-color:var(--red)}
+.reco .t{font:700 14px Barlow,sans-serif;color:var(--mute);text-transform:none}
+.reco .n{font:700 clamp(26px,4vw,36px)/1.05 "Barlow Condensed",sans-serif}
+.reco .why{color:var(--mute);font-size:15px;flex:1 1 280px}
+.topic{display:inline-flex;align-items:center;margin-top:12px;min-height:44px;padding:8px 14px;border-radius:9px;background:#1e4632;color:#fff;font:600 15px Barlow,sans-serif;text-decoration:none}
+.topic:hover{background:#163627}
+.seg .lb{display:block;font-size:11.5px;font-weight:600;opacity:.75;line-height:1.1}
+.reco button{font:600 15px Barlow,sans-serif;min-height:42px;padding:7px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#1b1206;cursor:pointer}
+.fam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.fam button{display:flex;align-items:center;gap:14px;min-height:72px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.fam button:hover{border-color:#1e4632}
+.fam svg{flex:0 0 52px;width:52px;height:44px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.fam b{display:block;font-size:17px;line-height:1.2}.fam small{display:block;font-size:14px;font-weight:600;margin-top:2px}
+.fam .ok{color:var(--ok)}.fam .lim{color:var(--warn)}.fam .no{color:var(--mute)}
+.fam button[aria-pressed=true]{background:#1e4632;border-color:#1e4632;color:#fff}.fam button[aria-pressed=true] small{color:#fff}
+@media(max-width:600px){.fam{gap:6px}.fam button{flex-direction:column;gap:4px;padding:8px 4px;text-align:center}.fam svg{flex-basis:34px;height:34px}.fam b{font-size:15px}.fam small{font-size:13px}}
+.eng .st{font-weight:700;margin-right:5px}.eng .st.ok{color:var(--ok)}.eng .st.lim{color:var(--warn)}.eng .st.no{color:var(--red)}
+.eng button[aria-pressed=true] .st{color:inherit}
+.eng{margin-bottom:12px}.eng button{color:var(--ink);border-color:var(--line);background:var(--card)}.eng button[aria-pressed=true]{color:#1b1206}
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.pl svg{touch-action:none;cursor:grab}.pl svg.drag{cursor:grabbing}
+.phead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:4px}.phead h2{font-size:clamp(22px,3vw,30px)}
+.side{display:grid;gap:14px}.big .cap{font:700 clamp(44px,7vw,64px)/1 "Barlow Condensed",sans-serif;margin:4px 0 10px}
+.k{color:var(--mute);font-size:14px}.k b{color:var(--ink)}
+.note{color:var(--mute);font-size:13.5px;max-width:105ch;padding:14px 0 30px}
+@media(max-width:600px){.row,.axis{grid-template-columns:minmax(0,1fr) 92px}.row .trk,.axis>div:nth-child(2){grid-column:1/-1;order:3}.axis>div:first-child{display:none}}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chantier MCA">
+<meta name="theme-color" content="#1e4632">
+</head>
+<body>
+<nav class="mcanav" aria-label="Pages"><a class="mcalogo" href="index.html" aria-label="MCA Scop, accueil de la grille"><img src="logo.svg" alt="MCA Scop" width="110" height="38"></a><div class="mcalinks"><a href="index.html">Grille</a><a href="reservations.html">Réservations</a><a href="camions.html">Accès camion</a><a href="levage.html" aria-current="page">Levage</a><a href="nacelles.html">Nacelles</a><a href="pic.html">PIC</a></div></nav>
+<header class="top">
+  <a class="mcaback" href="index.html">← Retour à la grille</a>
+  <h1>Quel engin de levage pour ma pièce ?</h1>
+  <p>Choisis l'engin et le poids de la pièce, puis <b>attrape la charge sur la vue de dessus</b> (ou clique n'importe où) : la flèche tourne et tu vois tout de suite si la grue peut poser ta pièce à cet endroit.</p>
+  <div class="ctl">
+    <div><label for="w">Poids de l'élément le plus lourd</label><div class="val"><span id="wv">2</span> <small>t</small></div><input id="w" type="range" min="0.1" max="12" step="0.1" value="2"></div>
+    <div><label for="r">Distance axe de la grue → pose</label><div class="val"><span id="rv">12</span> <small>m</small></div><input id="r" type="range" min="2" max="60" step="0.5" value="12"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="reco" id="reco"></div>
+  <div class="fam" id="fam" role="group" aria-label="Type d'engin"></div>
+  <div class="seg eng" id="eng" role="group" aria-label="Modèle affiché"></div>
+  <div class="hero">
+    <section class="card pl">
+      <div class="phead"><h2 id="ename">—</h2><span class="k" id="ekind"></span></div>
+      <svg id="plan" viewBox="0 0 600 600" role="img" aria-label="Grue vue de dessus : glisse la charge pour changer la distance"></svg>
+      <div class="leg"><span><i style="background:color-mix(in srgb,var(--ok) 30%,var(--card))"></i>Ta pièce passe</span><span><i style="background:color-mix(in srgb,var(--warn) 35%,var(--card))"></i>À la limite</span><span><i style="background:var(--grid)"></i>Trop lourd</span><span><i style="border:1px dashed var(--mute)"></i>Hors portée</span><span>· anneaux pointillés = capacité en bout de flèche</span></div>
+    </section>
+    <aside class="side">
+      <div class="card big">
+        <div class="k">À <b id="sr">12</b> m, cet engin lève</div>
+        <div class="cap" id="scap">—</div>
+        <div id="verdict"></div>
+        <div class="k" id="szone" style="margin-top:8px"></div>
+        <a class="topic" id="toPic" href="pic.html">Poser cette grue sur le PIC →</a>
+      </div>
+      <div class="card">
+        <h3>Capacité selon la portée</h3>
+        <svg id="prof" viewBox="0 0 560 330" role="img" aria-label="Courbe de charge de l'engin"></svg>
+        <div class="leg"><span><i style="background:var(--c3)"></i>Capacité</span><span><i style="background:var(--acc)"></i>Ta pièce</span><span><i style="border-top:2px dashed var(--ok);height:0"></i>+25 % de marge</span></div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="cmp">
+    <h2 id="ctitle">Jusqu'où chaque engin peut poser ta pièce</h2>
+    <p>Barre foncée : portée sûre (pièce ≤ 80 % de la capacité). Barre claire : à la limite. Trait orange : ta distance. Clique un engin pour l'afficher.</p>
+    <div class="axis" id="ax"></div>
+    <div id="rows"></div>
+  </section>
+
+  <p class="note">Valeurs indicatives, à confirmer avec le grutiste.</p>
+</main>
+
+<script>
+{
+const E=[
+ {id:"mca",n:"Camion grue MCA",k:"HIAB XS 544 E-6 + fléchette · 26 m",g:"Camion grue",r:[4,6,8,10,11,13,15,20,25,26],c:[10.7,7.8,5.8,4.55,3.75,3.1,2.68,1.36,1.0,0.84]},
+ {id:"ppm",n:"Camion grue PPM · Le Bihan",k:"Palfinger PK 580 TEC G + jib · 31,5 m",loc:"Le Bihan",g:"Camion grue",r:[4,6,8,10,12,15,17,19,21,24,26,28,30,31.5],c:[10.57,7.37,5.36,4.12,3.22,2.63,2.18,1.89,1.68,0.77,0.70,0.64,0.59,0.55]},
+ {id:"gm30",n:"Grue mobile 30 t · Mediaco",k:"Liebherr LTM 1030-2 (classée 35 t chez Mediaco) · 2 essieux · flèche 30 m · moufle de 0,28 t déduit",loc:"Mediaco",g:"Grue mobile",r:[4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 24, 26],c:[24.32, 20.32, 16.82, 13.82, 11.02, 9.12, 7.72, 5.72, 4.42, 3.52, 2.72, 2.22, 1.82, 1.42, 1.12],L0:10.3,W0:2.5,sp:3.0,ca:6.3},
+ {id:"gm40",n:"Grue mobile 40 t · Mediaco",k:"Liebherr LTM 1040-2.1 · 2 essieux · flèche 35 m · moufle de 0,28 t déduit",loc:"Mediaco",g:"Grue mobile",r:[4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 31],c:[25.32, 21.32, 18.52, 15.42, 12.72, 10.52, 8.82, 6.62, 5.22, 4.12, 3.32, 2.72, 2.22, 1.82, 1.52, 1.22, 0.92, 0.82],L0:10.9,W0:2.55,sp:3.0,ca:6.3},
+ {id:"gm50",n:"Grue mobile 50 t compacte · Mediaco",k:"Liebherr LTC 1050-3.1 · accès serrés · flèche 36 m · moufle de 0,28 t déduit",loc:"Mediaco",g:"Grue mobile",r:[4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 33],c:[34.82, 28.72, 23.32, 19.62, 16.02, 13.42, 11.22, 8.42, 6.72, 5.32, 4.42, 3.62, 3.12, 2.62, 2.12, 1.72, 1.42, 1.02, 0.82],L0:10.4,W0:2.55,sp:3.1,ca:6.4},
+ {id:"gm60",n:"Grue mobile 60 t · Mediaco",k:"Liebherr LTM 1060-3.1 · 3 essieux · flèche 48 m · moufle de 0,45 t déduit",loc:"Mediaco",g:"Grue mobile",r:[4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40],c:[40.05, 33.85, 28.85, 24.35, 20.85, 18.05, 15.45, 11.55, 9.25, 7.65, 6.35, 5.25, 4.55, 3.85, 3.25, 2.85, 2.35, 2.05, 1.55, 1.15, 0.85, 0.45],L0:11.5,W0:2.75,sp:3.15,ca:7.35},
+ {id:"gm70",n:"Grue mobile 70 t · Le Bihan / Mediaco",k:"Liebherr LTM 1070-4.2 · 4 essieux · flèche 50 m · moufle de 0,45 t déduit",loc:"Le Bihan / Mediaco",g:"Grue mobile",r:[4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40],c:[42.05, 35.45, 30.55, 26.75, 23.15, 20.35, 17.75, 13.45, 10.55, 8.45, 7.05, 5.95, 4.95, 4.35, 3.75, 3.15, 2.65, 2.15, 1.65, 1.35, 0.95, 0.75],L0:13,W0:2.55,sp:3.15,ca:8.0},
+ {id:"gm100",n:"Grue mobile 100 t · Mediaco",k:"Liebherr LTM 1100-4.2 · 4 essieux · flèche 60 m · moufle de 0,7 t déduit",loc:"Mediaco",g:"Grue mobile",r:[4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48],c:[56.3, 48.4, 42.3, 37.7, 33.6, 30.0, 26.8, 21.5, 18.0, 15.2, 12.9, 10.9, 9.5, 8.2, 7.2, 6.1, 5.4, 4.6, 4.1, 3.3, 2.8, 2.2, 1.9, 1.5, 0.9, 0.6],L0:13.5,W0:2.75,sp:3.5,ca:8.55},
+ {id:"gm130",n:"Grue mobile 130 t · Mediaco",k:"Liebherr LTM 1130-5.1 · 5 essieux · flèche 60 m · moufle de 0,7 t déduit",loc:"Mediaco",g:"Grue mobile",r:[4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 50, 52, 54, 56],c:[81.9, 73.8, 64.0, 56.9, 50.2, 44.8, 39.9, 32.7, 27.2, 22.9, 19.5, 16.8, 14.6, 12.8, 11.4, 10.1, 9.0, 7.8, 7.1, 6.4, 5.5, 5.1, 4.4, 3.9, 3.3, 2.9, 2.5, 2.1, 1.4, 1.1],L0:14.8,W0:2.75,sp:3.75,ca:8.05},
+ {id:"igo50",n:"Grue à tour Igo 50 · Duponchel",k:"Potain · GMA (montage automatisé) · flèche 40 m · 4 t jusqu'à 13 m · 1 t en bout · rayon arrière 2,5 m",g:"Grue à tour",loc:"Duponchel",L:40,rmin:3,r:[13, 14, 15, 16, 17, 18, 19, 20, 23, 24.2, 25, 27, 30, 32, 35, 37, 40],c:[4, 3.665, 3.365, 3.105, 2.885, 2.69, 2.52, 2.365, 2, 1.875, 1.8, 1.64, 1.44, 1.33, 1.185, 1.105, 1.0],CJ:2.5,B:4.5,typ:"GMA"},
+ {id:"hup40",n:"Grue à tour Hup 40-30 · Duponchel",k:"Potain · GMA (montage automatisé) · flèche 40 m · 4 t jusqu'à 13,2 m · 1 t en bout · rayon arrière 2,5 m",g:"Grue à tour",loc:"Duponchel",L:40,rmin:2.9,r:[13.2, 14, 15, 16, 17, 18, 19, 20, 22, 25, 27, 30, 32, 35, 37, 40],c:[4, 3.7, 3.4, 3.15, 2.95, 2.75, 2.55, 2.4, 2.15, 1.8, 1.65, 1.45, 1.35, 1.2, 1.1, 1.0],CJ:2.5,B:4.5,typ:"GMA"},
+ {id:"igot130",n:"Grue à tour Igo T 130 · Duponchel",k:"Potain · GMA (montage automatisé) · flèche 50 m · 8 t jusqu'à 13,2 m · 1,4 t en bout · rayon arrière 4 m",g:"Grue à tour",loc:"Duponchel",L:50,rmin:3.5,r:[13.2, 14, 16, 18, 20, 22, 23, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 50],c:[8, 7.4, 6.2, 5.4, 4.7, 4.2, 3.9, 3.7, 3.4, 3.1, 2.8, 2.6, 2.4, 2.2, 2.05, 1.9, 1.8, 1.7, 1.6, 1.5, 1.4],CJ:4,B:5,typ:"GMA"},
+ {id:"mdt139",n:"Grue à tour MDT 139 · Duponchel",k:"Potain · GME (montage par éléments) · flèche 55 m · 6 t jusqu'à 20,9 m · 1,65 t en bout · contre-flèche 16,61 m",g:"Grue à tour",loc:"Duponchel",L:55,rmin:2.1,r:[20.9, 22, 25, 27, 30, 32, 35, 37, 40, 42, 45, 47, 50, 52, 55],c:[6, 5.7, 4.9, 4.5, 4, 3.6, 3.2, 3, 2.7, 2.55, 2.3, 2.15, 1.95, 1.85, 1.65],CJ:16.61,B:4.5,typ:"GME"},
+ {id:"mdt189",n:"Grue à tour MDT 189 J8 · Duponchel",k:"Potain · GME (montage par éléments) · flèche 60 m · 8 t jusqu'à 19,6 m · 1,55 t en bout · contre-flèche 17,16 m",g:"Grue à tour",loc:"Duponchel",L:60,rmin:2.1,r:[19.6, 20, 22, 25, 27, 30, 32, 35, 37, 40, 42, 45, 47, 50, 52, 55, 57, 60],c:[8, 7.8, 7, 5.9, 5.3, 4.6, 4.2, 3.8, 3.5, 3.1, 2.9, 2.65, 2.45, 2.2, 2.05, 1.85, 1.7, 1.55],CJ:17.16,B:4.5,typ:"GME"},
+ {id:"mdt219j8",n:"Grue à tour MDT 219 J8 · Duponchel",k:"Potain · GME (montage par éléments) · flèche 65 m · 8 t jusqu'à 20,1 m · 1,95 t en bout · contre-flèche 17,2 m",g:"Grue à tour",loc:"Duponchel",L:65,rmin:2.9,r:[20.1, 22, 25, 27, 30, 32, 35, 37, 40, 42, 45, 47, 50, 52, 55, 57, 60, 62, 65],c:[8, 7.3, 6.3, 5.8, 5.2, 4.8, 4.3, 4, 3.9, 3.7, 3.3, 3.1, 2.9, 2.75, 2.55, 2.4, 2.2, 2.05, 1.95],CJ:17.2,B:4.5,typ:"GME"},
+ {id:"mdt219j10",n:"Grue à tour MDT 219 J10 · Duponchel",k:"Potain · GME (montage par éléments) · flèche 65 m · 10 t jusqu'à 16,3 m · 1,65 t en bout · contre-flèche 17,2 m",g:"Grue à tour",loc:"Duponchel",L:65,rmin:2.3,r:[16.3, 17, 20, 22, 25, 27, 30, 32, 35, 37, 40, 42, 45, 47, 50, 52, 55, 57, 60, 62, 65],c:[10, 9.6, 8.1, 7.3, 6.3, 5.8, 5.1, 4.9, 4.4, 4.1, 3.7, 3.5, 3.2, 3.1, 2.85, 2.65, 2.4, 2.25, 2, 1.75, 1.65],CJ:17.2,B:4.5,typ:"GME"},
+ {id:"mdt269",n:"Grue à tour MDT 269 J10 · Duponchel",k:"Potain · GME (montage par éléments) · flèche 65 m · 10 t jusqu'à 23 m · 2,85 t en bout · contre-flèche 17,9 m",g:"Grue à tour",loc:"Duponchel",L:65,rmin:2.4,r:[23, 25, 27, 30, 32, 35, 37, 40, 42, 45, 47, 50, 52, 55, 57, 60, 62, 65],c:[10, 9.1, 8.4, 7.4, 6.9, 6.2, 5.8, 5.3, 5, 4.7, 4.4, 4.1, 3.9, 3.6, 3.4, 3.2, 3, 2.85],CJ:17.9,B:6,typ:"GME"},
+ {id:"mdt319",n:"Grue à tour MDT 319 · Duponchel",k:"Potain · GME (montage par éléments) · flèche 70 m · 12 t jusqu'à 22,5 m · 3 t en bout · contre-flèche 19,2 m",g:"Grue à tour",loc:"Duponchel",L:70,rmin:3.1,r:[22.5, 25, 27, 30, 32, 35, 37, 40, 42, 45, 47, 50, 52, 55, 57, 60, 62, 65, 67, 70],c:[12, 10.7, 9.9, 8.8, 8.2, 7.4, 6.9, 6.3, 6, 6, 5.8, 5.3, 5, 4.5, 4.2, 3.9, 3.7, 3.4, 3.2, 3],CJ:19.2,B:6,typ:"GME"}
+];
+const S={w:2,r:12,sel:"mca",a:-Math.PI/4,hover:null};
+const LKEY="mca-levage-v1";
+try{const s=JSON.parse(localStorage.getItem(LKEY)||"null");if(s){if(E.some(e=>e.id===s.eng))S.sel=s.eng;if(s.w>0)S.w=s.w;if(s.r>0)S.r=s.r}}catch(x){}
+const fmt=x=>(Math.round(x*100)/100).toLocaleString("fr-FR");
+const maxR=e=>e.L||e.r[e.r.length-1];
+const minR=e=>e.rmin||0;
+function cap(e,d){ // capacité à la distance d
+  for(let i=0;i<e.r.length;i++)if(e.r[i]>=d)return e.c[i];return 0;
+}
+function reach(e,need){ // portée maxi pour une charge "need"
+  let R=0;for(let i=0;i<e.r.length;i++)if(e.c[i]>=need)R=e.r[i];return R;
+}
+const verdict=(e,w,d)=>{const c=cap(e,d);return c<=0?"out":w<=0.8*c?"ok":w<=c?"lim":"no"};
+const VT={ok:["b-ok","✓ OK"],lim:["b-warn","⚠ limite"],no:["b-no","✗ trop lourd"],out:["b-no","✗ hors portée"]};
+const band=c=>c>=10?"var(--c5)":c>=5?"var(--c4)":c>=2?"var(--c3)":c>=1?"var(--c2)":"var(--c1)";
+const NS="http://www.w3.org/2000/svg";
+const el=(t,a,p)=>{const x=document.createElementNS(NS,t);for(const k in a)x.setAttribute(k,a[k]);if(p)p.appendChild(x);return x};
+const txt=(p,x,y,s,a={})=>{const t=el("text",Object.assign({x,y,"font-size":13,fill:"var(--ink)","paint-order":"stroke",stroke:"var(--card)","stroke-width":3,"stroke-linejoin":"round"},a),p);t.textContent=s;return t};
+
+// segments [r0,r1,cap] pour dessiner anneaux et courbe
+function segs(e){
+  const out=[];
+  let p=0;e.r.forEach((r,i)=>{out.push([p,r,e.c[i]]);p=r});return out;
+}
+
+const P={C:300,R:270};
+const scale=e=>P.R/(maxR(e)*1.06);
+function plan(e){
+  const s=document.getElementById("plan");s.innerHTML="";
+  const C=P.C,u=scale(e),MR=maxR(e);
+  // fond : hors portée
+  el("circle",{cx:C,cy:C,r:MR*u,fill:"var(--grid)"},s);
+  el("circle",{cx:C,cy:C,r:MR*u+0.5,fill:"none",stroke:"var(--mute)","stroke-dasharray":"4 4"},s);
+  const R80=reach(e,S.w/0.8),R100=reach(e,S.w);
+  if(R100>0)el("circle",{cx:C,cy:C,r:R100*u,fill:"color-mix(in srgb,var(--warn) 35%,var(--card))"},s);
+  if(R80>0)el("circle",{cx:C,cy:C,r:R80*u,fill:"color-mix(in srgb,var(--ok) 30%,var(--card))"},s);
+  if(minR(e))el("circle",{cx:C,cy:C,r:minR(e)*u,fill:"var(--card)"},s);
+  // anneaux de capacité, étiquetés vers le bas
+  let lastY=C+40;
+  segs(e).forEach(([a0,b0,c])=>{
+    el("circle",{cx:C,cy:C,r:b0*u,fill:"none",stroke:"var(--ink)","stroke-opacity":.22,"stroke-dasharray":"2 4"},s);
+    const y=C+b0*u;if(y-lastY>=24){lastY=y;txt(s,C+6,y-4,`${fmt(c)} t · ${fmt(b0)} m`,{"font-size":12.5,fill:"var(--mute)"})}
+  });
+  // flèche vers la charge
+  const ang=S.a,px=C+S.r*u*Math.cos(ang),py=C+S.r*u*Math.sin(ang);
+  const v=verdict(e,S.w,S.r),col=v==="ok"?"var(--ok)":v==="lim"?"var(--warn)":"var(--red)";
+  const g=el("g",{},s);
+  if(e.L){ // grue à tour : flèche + contre-flèche qui tournent
+    const ex=C+MR*u*Math.cos(ang),ey=C+MR*u*Math.sin(ang),cx2=C-e.CJ*u*Math.cos(ang),cy2=C-e.CJ*u*Math.sin(ang);
+    el("circle",{cx:C,cy:C,r:e.CJ*u,fill:"none",stroke:"var(--red)","stroke-width":1.5,"stroke-dasharray":"3 4"},g);
+    el("line",{x1:cx2,y1:cy2,x2:ex,y2:ey,stroke:"var(--ink)","stroke-width":7,"stroke-linecap":"round",opacity:.85},g);
+    el("line",{x1:cx2,y1:cy2,x2:ex,y2:ey,stroke:"var(--acc)","stroke-width":3,"stroke-dasharray":"6 6"},g);
+    el("rect",{x:cx2-10,y:cy2-10,width:20,height:20,fill:"var(--ink)",transform:`rotate(${ang*180/Math.PI} ${cx2} ${cy2})`},g);
+    el("rect",{x:C-11,y:C-11,width:22,height:22,fill:"var(--band)",stroke:"var(--card)","stroke-width":2},g);
+  }else{ // camion / grue mobile : châssis fixe + stabilisateurs + flèche qui tourne
+    const L=e.L0||10,W=e.W0||2.55,sp=e.sp||2.7,ca=e.ca||L*0.66,k=Math.max(u,3);
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a1,b1])=>{const x=C+a1*ca/2*k;el("line",{x1:x,y1:C,x2:x,y2:C+b1*sp*k,stroke:"var(--ink)","stroke-width":4},g);el("rect",{x:x-5,y:C+b1*sp*k-5,width:10,height:10,fill:"var(--ink)"},g)});
+    el("rect",{x:C-L/2*k,y:C-W/2*k,width:L*k,height:W*k,rx:4,fill:"var(--band)"},g);
+    el("rect",{x:C+L/2*k-2.3*k,y:C-W/2*k,width:2.3*k,height:W*k,rx:4,fill:"var(--acc)"},g);
+    el("line",{x1:C,y1:C,x2:px,y2:py,stroke:"var(--ink)","stroke-width":8,"stroke-linecap":"round",opacity:.85},g);
+    el("line",{x1:C,y1:C,x2:px,y2:py,stroke:"var(--acc)","stroke-width":3},g);
+    el("circle",{cx:C,cy:C,r:11,fill:"var(--ink)",stroke:"var(--card)","stroke-width":2},g);
+  }
+  // cote de distance
+  // charge (poignée)
+  el("circle",{cx:px,cy:py,r:24,fill:col,opacity:.18},s);
+  el("rect",{x:px-13,y:py-9,width:26,height:18,rx:3,fill:col,stroke:"#fff","stroke-width":2.5},s);
+  el("line",{x1:px-13,y1:py,x2:px+13,y2:py,stroke:"#fff","stroke-width":1.5},s);
+  const right=px<C+120, lx=right?px+22:px-22, ly=Math.min(Math.max(py-16,22),585);
+  txt(s,lx,ly,`${fmt(S.w)} t à ${fmt(S.r)} m`,{"font-weight":700,"font-size":16,"text-anchor":right?"start":"end"});
+  txt(s,lx,ly+18,v==="out"?"hors portée":`capacité ${fmt(cap(e,S.r))} t`,{"font-size":13.5,fill:"var(--mute)","text-anchor":right?"start":"end"});
+  if(S.hover!=null&&Math.abs(S.hover-S.r)>0.6){ // aperçu au survol
+    const hr=Math.min(S.hover,MR*1.06)*u;el("circle",{cx:C,cy:C,r:hr,fill:"none",stroke:"var(--acc)","stroke-width":1.5,"stroke-dasharray":"3 3"},s);
+    const hc=cap(e,S.hover);txt(s,C,Math.max(C-hr-8,16),`à ${fmt(S.hover)} m : ${hc>0?fmt(hc)+" t":"hors portée"}`,{"font-size":13.5,"font-weight":600,"text-anchor":"middle"});
+  }
+}
+function evtDist(ev){
+  const s=document.getElementById("plan"),bb=s.getBoundingClientRect(),k=600/bb.width;
+  const x=(ev.clientX-bb.left)*k-P.C,y=(ev.clientY-bb.top)*k-P.C;
+  const e=E.find(q=>q.id===S.sel),u=scale(e);
+  return {d:Math.min(60,Math.max(2,Math.round(Math.hypot(x,y)/u*2)/2)),a:Math.atan2(y,x)};
+}
+function prof(e){
+  const s=document.getElementById("prof");s.innerHTML="";
+  const W=560,H=330,ml=46,mr=14,mt=14,mb=40;
+  const RM=Math.max(maxR(e),S.r)*1.04;
+  const sg=segs(e),cMax=Math.max(...sg.map(x=>x[2]),S.w/0.8);
+  const top=cMax>30?Math.min(cMax,20):cMax; // on coupe les très gros chiffres près de l'axe
+  const yM=Math.max(1,Math.ceil(Math.max(top,S.w/0.8)*1.15));
+  const X=d=>ml+d/RM*(W-ml-mr),Y=c=>H-mb-Math.min(c,yM)/yM*(H-mt-mb);
+  const ys=yM>12?5:yM>6?2:yM>3?1:0.5;
+  for(let c=0;c<=yM+1e-9;c+=ys){el("line",{x1:ml,x2:W-mr,y1:Y(c),y2:Y(c),stroke:"var(--grid)"},s);txt(s,ml-6,Y(c)+4,fmt(c)+" t",{"font-size":12,"text-anchor":"end",fill:"var(--mute)",stroke:"none"})}
+  const xs=RM>50?10:RM>20?5:2;
+  for(let d=0;d<=RM;d+=xs){txt(s,X(d),H-mb+18,d+" m",{"font-size":12,"text-anchor":"middle",fill:"var(--mute)",stroke:"none"})}
+  txt(s,W-mr,H-4,"portée (m)",{"font-size":12,"text-anchor":"end",fill:"var(--mute)",stroke:"none"});
+  // aire de capacité (en marches)
+  let d0=`M${X(minR(e))} ${Y(0)}`;sg.forEach(([a,b,c])=>{d0+=` L${X(Math.max(a,minR(e)))} ${Y(c)} L${X(b)} ${Y(c)}`});d0+=` L${X(sg[sg.length-1][1])} ${Y(0)} Z`;
+  el("path",{d:d0,fill:"color-mix(in srgb,var(--c3) 45%,transparent)",stroke:"var(--c4)","stroke-width":2,"stroke-linejoin":"round"},s);
+  if(cMax>yM)txt(s,X(minR(e))+6,Y(yM)+14,`jusqu'à ${fmt(cMax)} t près de l'axe`,{"font-size":12,fill:"var(--mute)"});
+  // charge et marge
+  el("line",{x1:ml,x2:W-mr,y1:Y(S.w/0.8),y2:Y(S.w/0.8),stroke:"var(--ok)","stroke-width":2,"stroke-dasharray":"6 5"},s);
+  el("line",{x1:ml,x2:W-mr,y1:Y(S.w),y2:Y(S.w),stroke:"var(--acc)","stroke-width":2},s);
+  txt(s,W-mr-4,Y(S.w)-6,`ta pièce : ${fmt(S.w)} t`,{"font-size":13,"text-anchor":"end","font-weight":600});
+  // distance
+  el("line",{x1:X(S.r),x2:X(S.r),y1:Y(0),y2:mt,stroke:"var(--acc)","stroke-width":1.5,"stroke-dasharray":"3 4"},s);
+  const c=cap(e,S.r),v=verdict(e,S.w,S.r),col=v==="ok"?"var(--ok)":v==="lim"?"var(--warn)":"var(--red)";
+  el("circle",{cx:X(S.r),cy:Y(S.w),r:8,fill:col,stroke:"#fff","stroke-width":2},s);
+  const lx=X(S.r)>W*0.6;
+  txt(s,X(S.r)+(lx?-10:10),Math.max(Y(Math.max(c,S.w))-14,28),c>0?`${fmt(c)} t à ${fmt(S.r)} m`:`hors portée à ${fmt(S.r)} m`,{"font-weight":600,"text-anchor":lx?"end":"start"});
+  el("line",{x1:ml,x2:W-mr,y1:Y(0),y2:Y(0),stroke:"var(--ink)","stroke-width":1.5},s);
+}
+
+function rows(){
+  const AX=Math.max(75,S.r*1.05);
+  document.getElementById("ax").innerHTML=`<div></div><div>${[0,10,20,30,40,50,60,70].filter(x=>x<=AX).map(x=>`<span style="left:${x/AX*100}%">${x} m</span>`).join("")}</div><div></div>`;
+  const R=document.getElementById("rows");R.innerHTML="";
+  const fam=E.find(x=>x.id===S.sel).g;
+  const list=E.filter(e=>e.g===fam).map(e=>({e,r80:reach(e,S.w/0.8),r100:reach(e,S.w),v:verdict(e,S.w,S.r)}));
+  list.forEach(({e,r80,r100,v})=>{
+    const b=document.createElement("button");b.className="row";b.setAttribute("aria-pressed",e.id===S.sel?"true":"false");
+    b.innerHTML=`<div><b>${e.n}</b><div class="k">${e.k}</div></div><div class="trk"><span class="f2" style="width:${Math.min(100,r100/AX*100)}%"></span><span class="f" style="width:${Math.min(100,r80/AX*100)}%"></span><span class="d" style="left:${Math.min(100,S.r/AX*100)}%"></span></div><div class="v"><span class="badge ${VT[v][0]}" style="padding:3px 10px;font-size:14px">${VT[v][1]}</span><div class="k" style="margin-top:2px">${r80?"sûr jusqu'à "+fmt(r80)+" m":r100?"limite "+fmt(r100)+" m":"—"}</div></div>`;
+    b.onclick=()=>{S.sel=e.id;render();window.scrollTo({top:document.querySelector(".wrap").offsetTop-10,behavior:"smooth"})};
+    R.appendChild(b);
+  });
+  document.getElementById("ctitle").textContent=`${fam} : jusqu'où chaque modèle peut poser ${fmt(S.w)} t`;
+}
+
+function recommend(){
+  const L=E.map(e=>({e,v:verdict(e,S.w,S.r),c:cap(e,S.r)}));
+  const ok=L.filter(x=>x.v==="ok"),lim=L.filter(x=>x.v==="lim");
+  const b0=ok[0];const alt=!b0?null:(b0.e.g==="Camion grue"?ok[1]:ok.slice(1).find(x=>x.e.g!==b0.e.g));
+  return {best:b0||lim[0]||null,lim:!ok.length&&!!lim.length,alt,mca:L[0]};
+}
+function reco(){
+  const R=recommend(),b=document.getElementById("reco");
+  if(!R.best){b.className="reco none";b.innerHTML=`<div><div class="t">Engin conseillé</div><div class="n">Aucun engin de la liste</div></div><div class="why">${fmt(S.w)} t à ${fmt(S.r)} m dépasse tous les engins : rapprocher le point de calage, alléger l'élément (racks plus petits) ou faire une étude de levage avec Le Bihan, Mediaco ou Duponchel.</div>`;return R}
+  const x=R.best,pc=Math.round(S.w/x.c*100);
+  const why={"Camion grue":x.e.id==="mca"?"Transport et levage en interne : à privilégier.":"Camion grue loué chez Le Bihan, plus de portée que le camion MCA.","Grue mobile":`Le camion grue ne suffit pas : grue mobile à réserver chez ${(x.e.loc||"").replace(" / "," ou ")}.`,"Grue à tour":"Aucun camion ni grue mobile de la liste ne suffit : grue à tour à louer chez Duponchel (chantier de plusieurs jours)."}[x.e.g];
+  b.className="reco"+(R.lim?" lim":"");
+  b.innerHTML=`<div><div class="t">${R.lim?"Engin conseillé, à la limite":"Engin conseillé"}</div><div class="n">${x.e.n}</div></div><div class="why"><b style="color:var(--ink)">${fmt(x.c)} t à ${fmt(S.r)} m</b> pour une pièce de ${fmt(S.w)} t (${pc} % de la capacité). ${why}${R.alt?` Autre option : ${R.alt.e.n}.`:""}${x.e.id!=="mca"&&R.mca.v==="lim"?` Le camion grue MCA est à la limite (${Math.round(S.w/R.mca.c*100)} %) : possible seulement avec l'abaque exact et un calage soigné.`:""}</div>${S.sel!==x.e.id?`<button id="go">Afficher</button>`:""}`;
+  const g=document.getElementById("go");if(g)g.onclick=()=>{S.sel=x.e.id;render()};
+  return R;
+}
+// choix en deux temps : la famille d'engin, puis seulement ses modèles
+const FAM=[["Camion grue",'<path d="M3 34h46M6 34V24h9l4 10M22 30h27M12 24V12l26-7M38 5v9"/><circle cx="13" cy="37" r="4"/><circle cx="36" cy="37" r="4"/><circle cx="45" cy="37" r="4"/>'],
+ ["Grue mobile",'<path d="M4 33h44M6 33v-7h10v7M22 33v-8h14v8M34 25 14 4M14 4v11"/><circle cx="13" cy="37" r="4"/><circle cx="25" cy="37" r="4"/><circle cx="39" cy="37" r="4"/>'],
+ ["Grue à tour",'<path d="M10 41h14M14 41V4M20 41V4M14 10l6 7-6 7 6 7-6 7M4 11h45M17 3l26 8M17 3 6 11M40 11v12M5 11v6h5v-6"/>']];
+const court=e=>e.id==="mca"?"MCA":e.n.replace("Grue à tour ","").replace("Grue mobile ","").replace("Camion grue ","").replace(/ · .*/,"");
+const ET={ok:["ok","✓"],lim:["lim","⚠"],no:["no","✗"],out:["no","✗"]};
+function choix(e,RC){
+  const f=document.activeElement&&document.activeElement.closest("#fam,#eng")&&document.activeElement.dataset; // garder le focus clavier
+  document.getElementById("fam").innerHTML=FAM.map(([g,ic])=>{const V=E.filter(x=>x.g===g).map(x=>verdict(x,S.w,S.r)),n=V.filter(x=>x==="ok").length,l=V.filter(x=>x==="lim").length;
+    return `<button type="button" data-g="${g}" aria-pressed="${g===e.g}"><svg viewBox="0 0 52 44" aria-hidden="true">${ic}</svg><span><b>${g}</b><small class="${n?"ok":l?"lim":"no"}">${n?`✓ ${n} modèle${n>1?"s":""} OK`:l?"⚠ à la limite":"✗ ne passe pas"}</small></span></button>`}).join("");
+  document.getElementById("eng").innerHTML=E.filter(x=>x.g===e.g).map(x=>{const t=ET[verdict(x,S.w,S.r)],top=RC.best&&RC.best.e.id===x.id;
+    return `<button type="button" data-v="${x.id}" aria-pressed="${x.id===e.id}"><span class="st ${t[0]}">${t[1]}</span>${court(x)}<small class="lb">${top?"★ conseillé":`portée ${fmt(maxR(x))} m`}</small></button>`}).join("");
+  if(f){const b=document.querySelector(f.g?`#fam [data-g="${f.g}"]`:`#eng [data-v="${f.v}"]`);if(b)b.focus({preventScroll:true})}
+}
+function render(){
+  const RC=reco();
+  const e=E.find(x=>x.id===S.sel);
+  document.getElementById("wv").textContent=fmt(S.w);document.getElementById("rv").textContent=fmt(S.r);
+  document.getElementById("ename").textContent=e.n;document.getElementById("ekind").textContent=e.k;
+  const v=verdict(e,S.w,S.r),c=cap(e,S.r);
+  document.getElementById("sr").textContent=fmt(S.r);
+  document.getElementById("scap").textContent=c>0?fmt(c)+" t":"hors portée";
+  document.getElementById("verdict").innerHTML=`<span class="badge ${VT[v][0]}">${VT[v][1]} pour ${fmt(S.w)} t</span>`;
+  const R80=reach(e,S.w/0.8),R100=reach(e,S.w);
+  document.getElementById("szone").innerHTML=R80?`Ta pièce passe jusqu'à <b>${fmt(R80)} m</b> autour de l'axe`+(R100>R80?`, à la limite jusqu'à <b>${fmt(R100)} m</b>`:""):(R100?`Seulement à la limite, jusqu'à <b>${fmt(R100)} m</b>`:`Pièce trop lourde pour cet engin`);
+  document.getElementById("r").value=S.r;
+  choix(e,RC);
+  plan(e);prof(e);rows();
+  // mémorisé pour la page PIC (engin et poids repris sur les grues posées)
+  try{localStorage.setItem(LKEY,JSON.stringify({eng:S.sel,w:S.w,r:S.r}))}catch(x){}
+  document.getElementById("toPic").href=`pic.html#add=grue&eng=${S.sel}&w=${S.w}`;
+}
+document.getElementById("fam").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const g=b.dataset.g,R=recommend();
+  if(E.find(x=>x.id===S.sel).g===g)return;
+  // premier modèle de la famille qui passe, sinon le plus fort à cette distance
+  const L=E.filter(e=>e.g===g),o=v=>L.find(e=>verdict(e,S.w,S.r)===v);
+  S.sel=(R.best&&R.best.e.g===g?R.best.e:o("ok")||o("lim")||L.slice().sort((a,b)=>cap(b,S.r)-cap(a,S.r))[0]).id;render()});
+document.getElementById("eng").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;S.sel=b.dataset.v;render()});
+const w=document.getElementById("w"),r=document.getElementById("r");
+const auto=()=>{const R=recommend();if(R.best)S.sel=R.best.e.id};
+w.oninput=()=>{S.w=+w.value;auto();render()};r.oninput=()=>{S.r=+r.value;auto();render()};
+const pl=document.getElementById("plan");let drag=false;
+pl.addEventListener("pointerdown",ev=>{drag=true;pl.classList.add("drag");pl.setPointerCapture(ev.pointerId);const q=evtDist(ev);S.r=q.d;S.a=q.a;S.hover=null;render()});
+pl.addEventListener("pointermove",ev=>{const q=evtDist(ev);if(drag){S.r=q.d;S.a=q.a;S.hover=null}else S.hover=q.d;render()});
+pl.addEventListener("pointerup",()=>{drag=false;pl.classList.remove("drag")});
+pl.addEventListener("pointerleave",()=>{if(!drag){S.hover=null;render()}});
+// Ajout grille MCA : poids et distance repris de la grille (levage.html#p=5&d=15)
+function fromHash(){const q=new URLSearchParams(location.hash.slice(1));let ch=false;const cl=(i,v)=>Math.min(+i.max,Math.max(+i.min,v));
+ const p=parseFloat((q.get("p")||"").replace(",","."));if(isFinite(p)){S.w=cl(w,p);w.value=S.w;ch=true}
+ const d=parseFloat((q.get("d")||"").replace(",","."));if(isFinite(d)){S.r=cl(r,d);r.value=S.r;ch=true}
+ if(ch)auto();return ch}
+w.value=S.w;r.value=S.r;
+fromHash();window.addEventListener("hashchange",()=>{if(fromHash())render()});
+render();
+}
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body>
+</html>
