@@ -3,112 +3,146 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Quel camion MCA</title>
+<title>Accès camion MCA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="nav.css?v=5">
 <style>
-/* VOICE: atelier / plan de chargement, direct et lisible sur chantier
-   IDEA: la feuille de chargement du chauffeur : chaque camion dessiné de profil, à l'échelle, avec la pièce posée dessus
-   PICTURE: silhouettes de camions à la même échelle, la pièce en bois posée sur le plateau, le dépassement en rouge
-   COLOUR and TYPE: bleu nuit #1f3864 (MCA grille), bois #d79a52, rouge #e0352b dépassement, vert #2e9a5b OK ; Barlow Condensed + Barlow
-   LAYOUT: bandeau de réglages en haut (longueur, poids, accès), puis la liste des camions, compatibles en premier */
-:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0f1620);--card:light-dark(#fff,#18222e);--ink:light-dark(#14202e,#e8edf3);--mute:light-dark(#5b6878,#9aa8b8);--line:light-dark(#d9dee5,#2a3644);--navy:light-dark(#1f3864,#8fb0e6);--band:#1f3864;--wood:#d79a52;--wood2:#b97a36;--red:#e0352b;--ok:#2e9a5b;--deck:light-dark(#8a96a6,#5f6d7e);--cab:light-dark(#2d4a7c,#4a6fae)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--g:#1e4632;--or:#d06a26;--ort:#b4561a;--gold:#e3ad3b;--bg:#fff;--card:#fff;--ink:#1f2622;--mute:#626b65;--line:#e6e2d8;--alt:#f8f5ee;--red:#c8382c;--wood:#d79a52;--deck:#8a96a6}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Barlow Condensed",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
-.top{background:var(--band);color:#fff;padding:clamp(22px,3.5vw,44px) max(5vw,16px) 26px}
-.top h1{font-size:clamp(32px,5vw,48px)}
-.top p{margin:6px 0 0;color:#c9d6ea;max-width:62ch}
-.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 28px;margin-top:22px;max-width:1240px}
-.ctl label{display:block;font-weight:600;font-size:14px;color:#c9d6ea;margin-bottom:6px}
-.val{font-family:"Barlow Condensed",sans-serif;font-size:34px;font-weight:700;color:#fff}
-.val small{font-size:18px;color:#c9d6ea;font-weight:600}
-input[type=range]{width:100%;accent-color:var(--wood);height:28px}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{font:600 15px Barlow,sans-serif;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid #4d6796;background:transparent;color:#fff;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--wood);border-color:var(--wood);color:#1b1206}
-.seg button:focus-visible,input:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
-.sum{max-width:1240px;margin:0 auto;padding:22px max(5vw,16px) 6px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:baseline}
-.sum h2{font-size:clamp(26px,3.4vw,36px)}
-.sum span{color:var(--mute)}
-.list{max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 40px;display:grid;gap:12px}
-.tr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:start;box-shadow:0 1px 0 var(--line)}
-.tr .fig{grid-column:1/-1}
-.tr.off{opacity:.55}
-.nm b{display:block;font-size:17px}.nm span{color:var(--mute);font-size:14px}
-.fig{position:relative}.fig svg{display:block;width:100%;overflow:visible}
-.vd{text-align:right;font-weight:600;font-size:15px}
-.vd .b{display:inline-block;padding:6px 10px;border-radius:999px;font-weight:700;white-space:nowrap}
-.b.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
-.b.ko{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
-.b.q{background:color-mix(in srgb,var(--wood) 22%,transparent);color:var(--wood2)}
-.vd small{display:block;color:var(--mute);font-weight:500;margin-top:4px;font-size:13px}
-.gauge{grid-column:1/-1;display:grid;grid-template-columns:70px minmax(0,1fr) 120px;gap:10px;align-items:center;font-size:13px;color:var(--mute);padding:2px 0 8px}
-.gauge .tk{position:relative;height:12px;border-radius:6px;background:color-mix(in srgb,var(--deck) 35%,transparent);overflow:hidden}
-.gauge .f{position:absolute;inset:0 auto 0 0;background:var(--wood);border-radius:6px}
-.gauge .f.over{background:var(--red)}
-.gauge b{color:var(--ink);font-weight:600;text-align:right;white-space:nowrap}
-.hint{font-size:13px;color:#c9d6ea;margin-top:2px}input:disabled{opacity:.45}
-.leg{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 36px;color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 22px}
-.leg i{display:inline-block;width:18px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
-@media(max-width:520px){.tr{grid-template-columns:1fr}.vd{text-align:left}}
-@media(prefers-reduced-motion:no-preference){.beam{transition:width .25s ease}}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+.top{background:var(--g);color:#fff;padding:22px max(4vw,14px) 24px}
+.top>*{max-width:1142px;margin-left:auto;margin-right:auto}
+.top .mcaback{display:block;margin:0 auto 10px}
+.top h1{font-size:clamp(30px,6vw,44px)}
+.top p{margin:6px auto 0;font-size:15.5px}
+.cols{max-width:calc(1142px + 8vw);margin:0 auto;padding:22px max(4vw,14px) 30px;display:grid;gap:18px}
+@media(min-width:1000px){.cols{grid-template-columns:minmax(0,1fr) 430px;gap:26px;align-items:start}.side{position:sticky;top:18px}}
+.q{border:1px solid var(--line);border-radius:14px;padding:16px 18px 18px;margin:0 0 12px;background:var(--card)}
+.q:nth-of-type(even){background:var(--alt)}
+.qh{display:flex;gap:12px;margin-bottom:12px}
+.num{flex:0 0 30px;height:30px;border-radius:15px;background:#fbeee3;color:var(--ort);font:700 15px/30px Barlow,sans-serif;text-align:center}
+.qt{font-weight:600;font-size:17px;line-height:1.35;padding-top:3px}
+.qt small{display:block;font-weight:400;font-size:14.5px;color:var(--mute);margin-top:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button,.btn{min-height:46px;padding:9px 15px;border-radius:10px;border:1px solid #d9d4c8;background:#fff;font-weight:600;font-size:15.5px;line-height:1.2;cursor:pointer}
+.seg button:hover,.btn:hover{border-color:var(--g)}
+.seg button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+.seg button[aria-pressed=true]::before{content:"✓ "}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.res{border-radius:14px;border:1px solid;padding:16px 18px;margin-bottom:12px}
+.res h2{font-size:27px}.res ul{margin:8px 0 0;padding-left:19px}.res li{margin:3px 0}
+.res.ok{background:#edf6f0;border-color:#3a9a64;color:#1d5a37}.res.wa{background:#fdf5e4;border-color:#e3ad3b;color:#6e4c07}.res.ko{background:#fcefed;border-color:#c8382c;color:#8a2219}.res.qq{background:#f1f2f1;border-color:#c9cec9;color:#3d4541}
+.box{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+.box h2{font-size:22px;margin-bottom:8px}
+.max{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.max b{font:700 42px/1 "Barlow Condensed",sans-serif;color:var(--g)}.max span{color:var(--mute)}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px;margin-top:8px}.ctl label b{font-size:18px;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--or);height:30px;margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn.pri{background:var(--g);border-color:var(--g);color:#fff}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.msg{font-weight:600;color:#1d5a37;margin:8px 0 0;min-height:0}.msg:empty{display:none}
+.cam{border-top:1px solid var(--line);padding:10px 0 4px}.cam:first-of-type{border-top:0}
+.cam .l{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.cam b{display:block}.cam .k{color:var(--mute);font-size:14px}
+.bd{flex:0 0 auto;border-radius:999px;padding:4px 10px;font-weight:700;font-size:14px;white-space:nowrap}
+.bd.ok{background:#e0f0e6;color:#1d5a37}.bd.wa{background:#fbeccb;color:#6e4c07}.bd.ko{background:#f9dedb;color:#8a2219}
+.cam svg{display:block;width:100%;margin-top:4px}
+details{border:1px solid var(--line);border-radius:14px;padding:0 18px}summary{cursor:pointer;font-weight:600;padding:13px 0}
+.note{max-width:1142px;margin:0 auto;padding:0 max(4vw,14px) 40px;color:var(--mute);font-size:13.5px}
+@media print{.acts,.seg button[aria-pressed=false]{display:none}.cols{display:block}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chantier MCA">
 <meta name="theme-color" content="#1e4632">
 </head>
 <body>
-<nav class="mcanav" aria-label="Pages"><a class="mcalogo" href="index.html" aria-label="MCA Scop, accueil de la grille"><img src="logo.svg" alt="MCA Scop" width="110" height="38"></a><div class="mcalinks"><a href="index.html">Grille</a><a href="reservations.html">Réservations</a><a href="camions.html" aria-current="page">Camions</a><a href="levage.html">Levage</a><a href="nacelles.html">Nacelles</a><a href="pic.html">PIC</a></div></nav>
+<nav class="mcanav" aria-label="Pages"><a class="mcalogo" href="index.html" aria-label="MCA Scop, accueil de la grille"><img src="logo.svg" alt="MCA Scop" width="110" height="38"></a><div class="mcalinks"><a href="index.html">Grille</a><a href="reservations.html">Réservations</a><a href="camions.html" aria-current="page">Accès camion</a><a href="levage.html">Levage</a><a href="nacelles.html">Nacelles</a><a href="pic.html">PIC</a></div></nav>
 <header class="top">
   <a class="mcaback" href="index.html">← Retour à la grille</a>
-  <h1>Quel camion pour ma pièce ?</h1>
-  <p>Règle la longueur de la pièce la plus longue et l'accès du chantier (le poids est facultatif) : chaque camion est dessiné à la même échelle, la pièce posée sur son plateau.</p>
-  <div class="ctl" >
-    <div><label for="len">Pièce la plus longue</label><div class="val"><span id="lenv">7,5</span> <small>m</small></div><input id="len" type="range" min="1" max="16" step="0.1" value="7.5"></div>
-    <div><label for="kg">Poids total chargé <span style="font-weight:400">(0 = non vérifié)</span></label><div class="val"><span id="kgv">—</span> <small>t</small></div><input id="kg" type="range" min="0" max="26" step="0.5" value="0"><div class="hint" id="kgh" hidden>calculé : nombre de pièces × poids d'une pièce</div></div>
-    <div><label for="np">Nombre de pièces de charpente <span style="font-weight:400">(0 = non compté)</span></label><div class="val"><span id="npv">—</span> <small>pièces</small></div><input id="np" type="range" min="0" max="300" step="1" value="0"></div>
-    <div><label for="pw">Poids d'une pièce</label><div class="val"><span id="pwv">100</span> <small>kg</small></div><input id="pw" type="range" min="10" max="2000" step="10" value="100"></div>
-    <div><label>Accès du chantier</label><div class="seg" id="acc" role="group" aria-label="Accès du chantier">
-      <button data-a="5" aria-pressed="true">Semi long (plateau jusqu'à 13,4 m)</button>
-      <button data-a="4" aria-pressed="false">Semi MCA (plateau 8,3 m)</button>
-      <button data-a="3" aria-pressed="false">Porteur Le Bihan 6x2 (plateau 7 m)</button>
-      <button data-a="2" aria-pressed="false">Porteur MCA (plateau 6,2 m)</button>
-      <button data-a="1" aria-pressed="false">Petit porteur Le Bihan 4x2 (plateau 5,5 m)</button>
-    </div></div>
-  </div>
+  <h1>Quel camion peut accéder au chantier ?</h1>
+  <p>Réponds avec ce que tu as relevé pendant la visite. Tu obtiens le camion possible et la longueur maximale des pièces à donner au BE.</p>
 </header>
-<div class="sum"><h2 id="res">—</h2><span id="res2"></span></div>
-<main class="list" id="list"></main>
-<div class="leg"><span><i style="background:var(--deck)"></i>plateau du camion</span><span><i style="background:var(--wood)"></i>pièce sur le plateau</span><span><i style="background:var(--red)"></i>dépassement</span><span>Sources : liste des camions MCA (CAM-01, CAM-02) et liste Le Bihan Levage, transmises par le chiffrage MCA, nov. 2026 ; charges utiles Le Bihan par téléphone le 01/12/2026 (tracteur sans grue 25 t, surbaissé 20 t, 10 t de moins avec une grue sur le tracteur) ; porteurs Le Bihan : charge estimée, à confirmer. Pense aux photos de l'accès pour le chauffeur.</span></div>
+<div class="cols">
+  <main id="qs"></main>
+  <div class="side">
+    <div class="res qq" id="res" role="status"></div>
+    <section class="box"><h2>Longueur maximale des pièces</h2><div class="max" id="max"></div></section>
+    <section class="box"><h2>Ta pièce la plus longue</h2>
+      <div class="ctl"><label for="len">Longueur <b id="lenv"></b></label><input id="len" type="range" min="1" max="16" step="0.1" value="7.5">
+      <label for="kg">Poids total chargé (facultatif) <b id="kgv"></b></label><input id="kg" type="range" min="0" max="26" step="0.5" value="0"></div>
+      <div id="cam"></div></section>
+    <div class="acts" style="margin:0 0 4px"><button class="btn pri" id="bG" type="button">Remplir la grille</button><button class="btn" id="bBE" type="button">Copier pour le BE</button><button class="btn" id="bX" type="button">Effacer</button></div>
+    <p class="msg" id="msg" role="status"></p>
+    <details style="margin-top:12px"><summary>Voir tous les camions</summary><div id="all"></div></details>
+  </div>
+</div>
+<p class="note">Résultat indicatif : prends des photos de l'accès et fais valider les passages serrés par le chauffeur. Une route limitée en poids peut autoriser les livraisons (panneau « sauf desserte locale ») : à vérifier sur place ou en mairie. Camions : liste MCA (CAM-01, CAM-02) et liste Le Bihan Levage, nov. 2026 ; charges utiles Le Bihan par téléphone le 01/12/2026, celles des porteurs Le Bihan sont estimées.</p>
 <script>
 {
-const T=[
- {r:2,n:"Porteur MCA",c:"MCA · CAM-01",p:6.2,kg:10000,h:1.5,cat:"P",k:"porteur"},
- {r:4,n:"Semi MCA",c:"MCA · CAM-02, col de cygne 3,35 m",p:8.3,kg:25000,h:1.0,cat:"SM",k:"semi"},
- {r:1,n:"Porteur 4x2",c:"Le Bihan · charge ≈ 5 t estimée",p:5.5,kg:5000,h:1.1,cat:"P",k:"porteur"},
- {r:3,n:"Porteur 6x2",c:"Le Bihan · charge ≈ 12 t estimée",p:7.0,kg:12000,h:1.2,cat:"P",k:"porteur"},
- {n:"Semi extra-surbaissé",c:"Le Bihan · 6,35 m + allonge 4,95 m",p:11.3,kg:20000,h:.45,cat:"SB",k:"semi"},
- {n:"Semi porte-engins",c:"Le Bihan · 8,3 m + allonge 2,25 m",p:10.55,kg:25000,h:.88,cat:"SB",k:"semi"},
- {n:"Semi plateau classique",c:"Le Bihan",p:12.0,kg:25000,h:1.35,cat:"SB",k:"semi"},
- {n:"Semi bâchée",c:"Le Bihan",p:13.2,kg:25000,h:1.35,cat:"SB",k:"semi"},
- {n:"Semi plateau directionnel",c:"Le Bihan",p:13.4,kg:25000,h:1.35,cat:"SB",k:"semi"}];
-
 const $=id=>document.getElementById(id);
-const fr=(x,d=1)=>x.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d});
-let acc=5;
-function check(t,L,W){
-  const okA=(t.r||5)<=acc;
-  const okL=L<=t.p;
-  const okW=t.kg==null?null:W<=t.kg;
-  let cls="ok",txt="✓ OK",why="";
-  if(!okA){cls="ko";txt="✗ Accès";why="ne passe pas l'accès"}
-  else if(!okL){cls="ko";txt="✗ Trop long";why="dépasse de "+fr(L-t.p)+" m"}
-  else if(W>0&&okW===false){cls="ko";txt="✗ Trop lourd";why="charge utile "+t.kg.toLocaleString("fr-FR")+" kg"}
-  else if(W>0&&okW===null){cls="q";txt="✓ À confirmer";why="charge utile à demander"}
-  else why="reste "+fr(t.p-L)+" m de plateau";
-  return {cls,txt,why,okA,score:cls==="ok"?0:cls==="q"?1:2};
+const fr=(x,d=1)=>x.toLocaleString("fr-FR",{maximumFractionDigits:d});
+// s : semi ; pt : PTAC (t) ; cl : type pour les règles d'accès
+const T=[
+ {n:"Porteur MCA",c:"MCA · CAM-01",p:6.2,kg:10000,h:1.5,k:"porteur",cl:"pm",mca:1},
+ {n:"Semi MCA",c:"MCA · CAM-02, col de cygne 3,35 m",p:8.3,kg:25000,h:1.0,k:"semi",cl:"smca",s:1,mca:1},
+ {n:"Petit porteur 4x2",c:"Le Bihan · charge ≈ 5 t estimée",p:5.5,kg:5000,h:1.1,k:"porteur",cl:"p4"},
+ {n:"Porteur 6x2",c:"Le Bihan · charge ≈ 12 t estimée",p:7.0,kg:12000,h:1.2,k:"porteur",cl:"p6"},
+ {n:"Semi porte-engins",c:"Le Bihan · 8,3 m + allonge 2,25 m",p:10.55,kg:25000,h:.88,k:"semi",cl:"semi",s:1},
+ {n:"Semi extra-surbaissé",c:"Le Bihan · 6,35 m + allonge 4,95 m",p:11.3,kg:20000,h:.45,k:"semi",cl:"semi",s:1},
+ {n:"Semi plateau classique",c:"Le Bihan",p:12.0,kg:25000,h:1.35,k:"semi",cl:"semi",s:1},
+ {n:"Semi bâchée",c:"Le Bihan",p:13.2,kg:25000,h:1.35,k:"semi",cl:"semi",s:1},
+ {n:"Semi plateau directionnel",c:"Le Bihan · essieux directeurs",p:13.4,kg:25000,h:1.35,k:"semi",cl:"sdir",s:1}];
+const NSP=["?","Je ne sais pas"];
+const Q=[
+ {id:"larg",t:"Largeur la plus étroite (route, portail, entrée) ?",d:"Un camion fait 2,55 m de large, environ 3 m avec les rétroviseurs.",o:[["a","Moins de 3 m"],["b","3 à 3,5 m"],["c","3,5 m ou plus"],NSP],w:"la largeur"},
+ {id:"haut",t:"Hauteur libre la plus basse (câbles, porche, pont, arbres) ?",d:"À comparer avec la hauteur du camion chargé, surtout avec des murs debout.",o:[["a","Moins de 3,5 m"],["b","3,5 à 4,3 m"],["c","Plus de 4,3 m ou rien au-dessus"],NSP],w:"la hauteur libre"},
+ {id:"tonn",t:"Y a-t-il un panneau de limite de poids sur la route ?",d:"Un semi pèse jusqu'à 44 t en charge.",o:[["c","Pas de limite"],["b","26 t"],["a","19 t"],["z","Moins de 19 t"],NSP],w:"la limite de poids"},
+ {id:"vir",t:"Y a-t-il un virage serré avant le chantier ?",d:"Serré : angle droit avec une route étroite, des murs ou des voitures garées.",o:[["c","Non"],["a","Oui, serré"],NSP],w:"les virages"},
+ {id:"tour",t:"Le camion peut-il faire demi-tour ou ressortir en marche avant ?",d:"",o:[["c","Oui"],["a","Non"],NSP],w:"le demi-tour"}];
+const KEY="mca-acces-v1",GKEY="mca-grille-v1";
+let S={a:{},len:null,kg:0};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.a){S.a=s.a;S.len=s.len>0?s.len:null;S.kg=s.kg>0?s.kg:0}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+// ---------- règles : 0 = passe, 1 = à valider, 2 = ne passe pas ----------
+function acces(t){
+  const a=S.a,R=[],add=(n,m)=>R.push([n,m]);
+  if(a.larg==="a")add(t.cl==="p4"?1:2,"passage de moins de 3 m : trop étroit");
+  if(a.larg==="b"&&t.s)add(1,"passage de 3 à 3,5 m : juste pour un semi");
+  if(a.haut==="a")add(t.s?2:1,"moins de 3,5 m de hauteur libre"+(t.s?"":" : mesurer le camion chargé"));
+  if(a.haut==="b")add(1,"hauteur libre de 3,5 à 4,3 m : mesurer le camion chargé");
+  if(a.tonn==="z")add(2,"route limitée à moins de 19 t");
+  if(a.tonn==="a"){if(t.s||t.cl==="p6")add(2,"route limitée à 19 t");else if(t.cl==="pm")add(1,"route limitée à 19 t : vérifier le PTAC sur la carte grise")}
+  if(a.tonn==="b"&&t.s)add(2,"route limitée à 26 t");
+  if(a.vir==="a"&&t.s)add(t.cl==="semi"?2:1,t.cl==="semi"?"virage trop serré pour un semi long":"virage serré : à valider avec le chauffeur");
+  if(a.tour==="a"&&t.s)add(1,"pas de demi-tour : marche arrière à guider");
+  Q.forEach(q=>{if(!a[q.id]||a[q.id]==="?")add(1,q.w+" reste à vérifier sur place")});
+  return {n:R.reduce((m,r)=>Math.max(m,r[0]),0),R};
+}
+const CL=["ok","wa","ko"];
+function compute(){
+  const L=T.map(t=>({t,...acces(t)})),semi=L.filter(x=>x.t.s),por=L.filter(x=>!x.t.s);
+  const mn=l=>Math.min(...l.map(x=>x.n)),sn=mn(semi),pn=mn(por);
+  const manque=Q.filter(q=>!S.a[q.id]).length,best=Math.min(sn,pn);
+  const pass=L.filter(x=>x.n<2),sur=L.filter(x=>x.n===0);
+  const base=sur.length?sur:pass,max=base.length?Math.max(...base.map(x=>x.t.p)):0;
+  const maxVal=pass.length?Math.max(...pass.map(x=>x.t.p)):0;
+  return {L,semi,por,sn,pn,manque,best,max,maxVal,maxSur:sur.length>0};
+}
+function conseil(C){
+  const len=S.len||0;
+  return C.L.filter(x=>x.n<2&&x.t.p>=len&&S.kg*1000<=x.t.kg).sort((a,b)=>a.n-b.n||(b.t.mca||0)-(a.t.mca||0)||a.t.p-b.t.p);
+}
+const uniq=a=>[...new Set(a)];
+function verdict(C){
+  if(C.best===2)return {c:"ko",h:"Aucun camion ne passe",r:uniq([...C.por,...C.semi].flatMap(x=>x.R.filter(r=>r[0]===2).map(r=>r[1]))),p:"Décharger hors du chantier et finir avec un petit véhicule, ou trouver un autre accès."};
+  if(C.manque)return {c:"qq",h:`Encore ${C.manque} question${C.manque>1?"s":""}`,r:[],p:"Réponds aux questions pour savoir quel camion peut accéder."};
+  if(C.sn===0)return {c:"ok",h:"Un semi-remorque peut accéder",r:[],p:"Tous les camions passent."};
+  if(C.sn===1){const l=C.semi.filter(x=>x.n===1),part=l.length<C.semi.length;
+    return {c:"wa",h:part?"Semi long impossible, autre semi à valider":"Semi possible, à valider",r:uniq((part?C.semi:l).flatMap(x=>x.R.map(r=>r[1]))),p:(part?"Semi à valider avec le chauffeur : "+l.map(x=>x.t.n).join(", ")+". ":"")+(C.pn===0?"Un porteur passe.":"Un porteur est aussi à valider.")}}
+  const why=uniq(C.semi.flatMap(x=>x.R.filter(r=>r[0]===2).map(r=>r[1])));
+  if(C.pn===0)return {c:"wa",h:"Porteur seulement",r:why,p:"Un semi-remorque ne passe pas. Prévenir le BE : les pièces doivent tenir sur le porteur."};
+  const l=C.por.filter(x=>x.n===1);return {c:"wa",h:l.length===1?l[0].t.n+" seulement, à valider":"Porteur à valider, pas de semi",r:uniq([...why,...l.flatMap(x=>x.R.map(r=>r[1]))]),p:"Un semi-remorque ne passe pas."};
 }
 const DEFS=`<defs><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f2fc"/><stop offset="1" stop-color="#8fb3d9"/></linearGradient><linearGradient id="cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d64a6"/><stop offset=".55" stop-color="#2a4b82"/><stop offset="1" stop-color="#1c355f"/></linearGradient><linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9b574"/><stop offset="1" stop-color="#c98a43"/></linearGradient><pattern id="hz" width=".35" height=".35" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".35" height=".35" fill="#e0352b"/><rect width=".17" height=".35" fill="#f26a5f"/></pattern></defs>`;
 function wheel(x,r=.5){return `<g><circle cx="${x}" cy="${r}" r="${r}" fill="#1b1f25"/><circle cx="${x}" cy="${r}" r="${r*.62}" fill="#aeb7c2"/><circle cx="${x}" cy="${r}" r="${r*.5}" fill="#d4dae1"/><circle cx="${x}" cy="${r}" r="${r*.18}" fill="#6b7480"/>${[0,1,2,3,4,5].map(k=>`<circle cx="${x+Math.cos(k*1.047)*r*.33}" cy="${r+Math.sin(k*1.047)*r*.33}" r=".035" fill="#6b7480"/>`).join("")}</g>`}
@@ -172,23 +206,53 @@ function truck(t,L,W){
  const road=`<line x1="0" y1="${gy}" x2="${W}" y2="${gy}" stroke="var(--line)" stroke-width="2"/><ellipse cx="${T((x0+t.p)/2)}" cy="${gy+1}" rx="${(x0+t.p)/2*s}" ry="4" fill="#000" opacity=".08"/>`;
  return {H,svg:DEFS+road+`<g transform="translate(${pad} ${gy}) scale(${s} ${-s})">${g}${load}</g>`+txt};
 }
-const list=$("list");
-function render(){
-  const L=+$("len").value,N=+$("np").value,PW=+$("pw").value,W=N?N*PW:(+$("kg").value)*1000;
-  $("lenv").textContent=fr(L);$("kgv").textContent=W?fr(W/1000):"—";
-  $("npv").textContent=N||"—";$("pwv").textContent=PW.toLocaleString("fr-FR");$("kg").disabled=!!N;$("kgh").hidden=!N;
-  const rows=T.map(t=>({t,c:check(t,L,W)})).sort((a,b)=>a.c.score-b.c.score||a.t.p-b.t.p);
-  const ok=rows.filter(r=>r.c.score===0),q=rows.filter(r=>r.c.score===1);
-  const best=ok[0]||q[0];
-  $("res").textContent=best?`Camion conseillé : ${best.t.n}`:"Aucun camion ne convient";
-  $("res2").textContent=best?`${ok.length} camion(s) passent`+(q.length?`, ${q.length} à confirmer`:""):"Revoir le découpage des pièces avec le BE ou étudier un convoi exceptionnel";
-  list.innerHTML=rows.map((r,i)=>`<article class="tr${r.c.okA?"":" off"}"><div class="nm"><b>${r.t.n}</b><span>${r.t.c} · plateau ${fr(r.t.p,2).replace(/0$/,"")} m</span></div><div class="vd"><span class="b ${r.c.cls}">${r.c.txt}</span><small>${r.c.why}</small></div><div class="fig"><svg id="s${i}" role="img" aria-label="${r.t.n}"></svg></div>${W&&r.t.kg?`<div class="gauge"><span>Poids</span><div class="tk"><div class="f${W>r.t.kg?" over":""}" style="width:${Math.min(100,W/r.t.kg*100)}%"></div></div><b>${fr(W/1000)} / ${fr(r.t.kg/1000,0)} t${r.t.c.includes("estimée")?" ≈":""}</b></div>`:""}${N&&r.t.kg?(m=>`<div class="gauge"><span>Pièces</span><div class="tk"><div class="f${N>m?" over":""}" style="width:${Math.min(100,m?N/m*100:100)}%"></div></div><b>${N} / ${m} pièces${r.t.c.includes("estimée")?" ≈":""}</b></div>`)(Math.floor(r.t.kg/PW)):""}</article>`).join("");
-  rows.forEach((r,i)=>{const s=$("s"+i);const w=s.clientWidth||600;const d=truck(r.t,L,w);s.setAttribute("viewBox",`0 0 ${w} ${d.H}`);s.style.height=d.H+"px";s.innerHTML=d.svg});
+
+function dessin(id,t){const s=$(id);if(!s)return;const w=s.clientWidth||380,d=truck(t,S.len||0.01,w);s.setAttribute("viewBox",`0 0 ${w} ${d.H}`);s.style.height=d.H+"px";s.innerHTML=d.svg}
+function questions(){
+  $("qs").innerHTML=Q.map((q,i)=>`<div class="q"><div class="qh"><span class="num">${i+1}</span><span class="qt" id="t-${q.id}">${q.t}${q.d?`<small>${q.d}</small>`:""}</span></div><div class="seg" role="group" aria-labelledby="t-${q.id}">${q.o.map(([v,l])=>`<button type="button" data-q="${q.id}" data-v="${v}" aria-pressed="${S.a[q.id]===v}">${l}</button>`).join("")}</div></div>`).join("");
 }
-["len","kg","np","pw"].forEach(id=>$(id).addEventListener("input",render));
-$("acc").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;acc=+b.dataset.a;for(const x of $("acc").children)x.setAttribute("aria-pressed",x===b);render()});
+let C=null;
+function render(){
+  save();C=compute();const V=verdict(C);
+  $("res").className="res "+V.c;
+  $("res").innerHTML=`<h2>${V.h}</h2>${V.p?`<div>${V.p}</div>`:""}${V.r.length?`<ul>${V.r.map(x=>`<li>${x[0].toUpperCase()+x.slice(1)}</li>`).join("")}</ul>`:""}`;
+  const pret=!C.manque&&C.best<2;
+  $("max").innerHTML=pret?`<b>${fr(C.max,2)} m</b><span>${C.maxSur?"longueur maximale à donner au BE":"longueur maximale, si l'accès est validé"}${C.maxSur&&C.maxVal>C.max?` (jusqu'à ${fr(C.maxVal,2)} m si un camion « à valider » est accepté)`:""}</span>`:`<span>${C.best===2?"Aucune pièce livrable en camion par cet accès.":"S'affiche quand les 5 questions sont remplies."}</span>`;
+  $("lenv").textContent=S.len?fr(S.len)+" m":"à régler";$("kgv").textContent=S.kg?fr(S.kg)+" t":"non vérifié";
+  const ok=pret&&S.len?conseil(C):[],b=ok[0];
+  let h="";
+  if(pret&&S.len){
+    if(b)h=`<div class="cam"><div class="l"><div><b>${b.t.n}</b><span class="k">${b.t.c} · plateau ${fr(b.t.p,2)} m</span></div><span class="bd ${CL[b.n]}">${b.n?"⚠ à valider":"✓ conseillé"}</span></div><svg id="sv" role="img" aria-label="${b.t.n} avec la pièce de ${fr(S.len)} m"></svg></div>`;
+    else{const lourd=C.L.some(x=>x.n<2&&x.t.p>=S.len);h=`<div class="res ko" style="margin:10px 0 0"><b>${lourd?"Chargement trop lourd pour les camions qui passent":`Pièce trop longue pour cet accès`}</b><div>${lourd?"Livrer en plusieurs voyages.":(()=>{const m=Math.max(...C.L.filter(x=>x.n<2).map(x=>x.t.p));return `Elle dépasse de ${fr(S.len-m,2)} m. Revoir le découpage avec le BE (${fr(m,2)} m maximum).`})()}</div></div>`}
+  }
+  $("cam").innerHTML=h;if(b)dessin("sv",b.t);
+  $("all").innerHTML=C.L.slice().sort((a,b)=>a.n-b.n||a.t.p-b.t.p).map(x=>{
+    const ko=x.n===2?"accès":S.len&&S.len>x.t.p?"trop court":S.kg*1000>x.t.kg?"trop lourd":"";
+    const n=ko?2:x.n;return `<div class="cam"><div class="l"><div><b>${x.t.n}</b><span class="k">${x.t.c} · plateau ${fr(x.t.p,2)} m · ${fr(x.t.kg/1000)} t</span></div><span class="bd ${CL[n]}">${ko?"✗ "+ko:n?"⚠ à valider":"✓ passe"}</span></div></div>`}).join("");
+  $("bG").disabled=$("bBE").disabled=!!C.manque&&C.best<2;
+}
+function dit(m){$("msg").textContent=m;clearTimeout(dit.t);dit.t=setTimeout(()=>$("msg").textContent="",7000)}
+$("qs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const{q,v}=b.dataset;if(S.a[q]===v)delete S.a[q];else S.a[q]=v;
+  document.querySelectorAll(`#qs [data-q=${q}]`).forEach(x=>x.setAttribute("aria-pressed",S.a[q]===x.dataset.v));render()});
+$("len").addEventListener("input",e=>{S.len=+e.target.value;render()});
+$("kg").addEventListener("input",e=>{S.kg=+e.target.value;render()});
+$("bX").onclick=()=>{S={a:{},len:null,kg:0};$("len").value=7.5;$("kg").value=0;questions();render();window.scrollTo(0,0)};
+$("bG").onclick=()=>{
+  let g=null;try{g=JSON.parse(localStorage.getItem(GKEY)||"null")}catch(e){}
+  if(!g||!Array.isArray(g.lots)||!g.lots[0]){dit("Choisis d'abord le type de chantier dans la grille, puis reviens ici.");return}
+  const N=["Oui","Je ne sais pas","Non"],k=id=>"C~Tous~"+id;g.ans=g.ans||{};
+  g.ans[k("TC02")]=N[C.sn];if(C.sn===2)g.ans[k("TC02b")]=N[C.pn];else delete g.ans[k("TC02b")];
+  if(S.len)g.ans[k("TC03u")]=S.len<6?"Moins de 6 m":S.len<=8?"6 à 8 m":S.len<=13?"8 à 13 m":"Plus de 13 m";
+  try{localStorage.setItem(GKEY,JSON.stringify(g));dit(`✓ Grille remplie : semi-remorque « ${N[C.sn]} »${C.sn===2?`, porteur « ${N[C.pn]} »`:""}${S.len?", pièce la plus longue":""}.`)}catch(e){dit("Impossible d'enregistrer sur cet appareil.")}
+};
+$("bBE").onclick=async()=>{
+  const V=verdict(C);let nom="";try{nom=(JSON.parse(localStorage.getItem(GKEY)||"{}")||{}).nom||""}catch(e){}
+  const t=[`Accès camion${nom?" — "+nom:""}`,V.h+(V.r.length?" : "+V.r.join(" ; "):"")+".",C.best<2?`Longueur maximale des pièces : ${fr(C.max,2)} m${C.maxSur?"":" (accès à valider)"}.`:"",...Q.map(q=>`- ${q.t} ${(q.o.find(o=>o[0]===S.a[q.id])||["","—"])[1]}`)].filter(Boolean).join("\n");
+  let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{ok=document.execCommand("copy")}catch(_){}a.remove()}
+  dit(ok?"✓ Copié : colle-le dans ton mail au BE.":"Copie impossible sur ce navigateur.");
+};
 let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(render,120)});
-render();
+if(S.len)$("len").value=S.len;$("kg").value=S.kg;questions();render();
 }
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});</script>

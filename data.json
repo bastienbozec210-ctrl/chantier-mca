@@ -834,11 +834,11 @@
   "TC03u|Non|8 à 13 m": "Trop long pour l'accès : revoir le découpage des pièces avec le BE ou livrer en plusieurs fois",
   "TC03u|Non|Plus de 13 m": "Trop long pour l'accès : revoir le découpage des pièces avec le BE ou livrer en plusieurs fois",
   "TC03u|Non|Je ne sais pas": "Voir le plan de chargement du BE",
-  "TC03u|Je ne sais pas|Moins de 6 m": "Choix du camion après la visite avec le chauffeur",
-  "TC03u|Je ne sais pas|6 à 8 m": "Choix du camion après la visite avec le chauffeur",
-  "TC03u|Je ne sais pas|8 à 13 m": "Choix du camion après la visite avec le chauffeur",
-  "TC03u|Je ne sais pas|Plus de 13 m": "Choix du camion après la visite avec le chauffeur",
-  "TC03u|Je ne sais pas|Je ne sais pas": "Choix du camion après la visite avec le chauffeur"
+  "TC03u|Je ne sais pas|Moins de 6 m": "Choix du camion après la visite sur place",
+  "TC03u|Je ne sais pas|6 à 8 m": "Choix du camion après la visite sur place",
+  "TC03u|Je ne sais pas|8 à 13 m": "Choix du camion après la visite sur place",
+  "TC03u|Je ne sais pas|Plus de 13 m": "Choix du camion après la visite sur place",
+  "TC03u|Je ne sais pas|Je ne sais pas": "Choix du camion après la visite sur place"
  },
  "levage": {
   "mobiles": [

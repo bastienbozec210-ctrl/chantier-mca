@@ -119,7 +119,7 @@ select,input.free{width:100%;min-height:48px;padding:9px 12px;border-radius:10px
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chantier MCA">
 </head>
 <body>
-<nav class="mcanav" aria-label="Pages"><a class="mcalogo" href="index.html" aria-label="MCA Scop, accueil de la grille"><img src="logo.svg" alt="MCA Scop" width="110" height="38"></a><div class="mcalinks"><a href="index.html" aria-current="page">Grille</a><a href="reservations.html">Réservations</a><a href="camions.html">Camions</a><a href="levage.html">Levage</a><a href="nacelles.html">Nacelles</a><a href="pic.html">PIC</a></div></nav>
+<nav class="mcanav" aria-label="Pages"><a class="mcalogo" href="index.html" aria-label="MCA Scop, accueil de la grille"><img src="logo.svg" alt="MCA Scop" width="110" height="38"></a><div class="mcalinks"><a href="index.html" aria-current="page">Grille</a><a href="reservations.html">Réservations</a><a href="camions.html">Accès camion</a><a href="levage.html">Levage</a><a href="nacelles.html">Nacelles</a><a href="pic.html">PIC</a></div></nav>
 <header class="top">
   <h1>Préparation de chantier</h1>
   <p>Choisis le type de chantier puis réponds aux questions : les points à prévoir s'affichent sous chaque réponse. Les réponses restent enregistrées sur cet appareil.</p>
@@ -237,7 +237,7 @@ function toolLink(q){
   const t=(U.links_id||{})[q.id]||U.links[q.list];if(!t)return "";
   if(t==="resa"){const a=(Object.entries(S.ans).find(([k])=>k.endsWith("~"+q.id))||[])[1]||"",hot=a==="Non"||a==="Je ne sais pas",m=resaMissing();
     return `<a class="tool${hot?" hot":""}" href="reservations.html">Réservations${m?` (${m} à suivre)`:""} →</a>`}
-  if(t==="acces")return `<a class="tool" href="camions.html">Camions →</a>`;
+  if(t==="acces")return `<a class="tool" href="camions.html">Accès camion →</a>`;
   if(t==="pic")return `<a class="tool" href="pic.html">PIC →</a>`;
   if(t==="camions")return `<a class="tool" href="camions.html">🚚 Camions</a>`;
   if(t==="nacelles"){const h=lastNum(findAns("L_HAUT"));return `<a class="tool" href="nacelles.html${h?"#h"+h:""}">Nacelles${h?" "+h+" m":""} →</a>`}
@@ -414,6 +414,7 @@ $("bCopy").onclick=copy;
 $("bClear").onclick=()=>{$("confirm").classList.add("on");$("cNo").focus()};
 $("cNo").onclick=()=>{$("confirm").classList.remove("on");$("bClear").focus()};
 $("cYes").onclick=()=>{S={nom:"",lots:[],ans:{},wipe:1};$("nom").value="";$("confirm").classList.remove("on");render();window.scrollTo(0,0);toast("Toutes les réponses ont été effacées.")};
+window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()}); // retour depuis Accès camion : relire les réponses
 window.addEventListener("beforeprint",()=>{if(R)render()});
 
 fetch("data.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
