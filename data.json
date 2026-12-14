@@ -416,7 +416,7 @@
    "rules": [
     [
      "Oui",
-     "Remplir la grille pour la phase 1, l'imprimer, puis la refaire pour la phase suivante : l'accès, la grue et le poids maximal peuvent changer"
+     "Vérifier l'accès et la grue pour chaque phase"
     ],
     [
      "Je ne sais pas",
