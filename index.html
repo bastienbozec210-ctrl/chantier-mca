@@ -208,6 +208,8 @@ function compute(){
       b.cons[q.id]=it.c;
       (phase?phase.items:b.items).push(it);
     }
+    // 2e passage : certaines consignes dépendent d'une question placée plus bas (grue du maçon / poids et distance)
+    b.items.flatMap(x=>x.ph?x.items:[x]).forEach(it=>{if(it.a)b.cons[it.q.id]=it.c=consigne(it.q,it.a,ans,b.key,consOf)});
     b.items=b.items.filter(x=>!x.ph||x.items.length);
   }
   // efface les réponses des questions cachées ou des lots changés

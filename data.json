@@ -581,26 +581,6 @@
    "text": "1 · AVANT-PROJET : LEVAGE"
   },
   {
-   "id": "TC04",
-   "type": "Tous",
-   "text": "Quel est le poids de l'élément le plus lourd à lever (rack de murs, ferme, portique) ?",
-   "list": "L_POIDS",
-   "rules": [
-    [
-     "Je ne sais pas",
-     "Demander une estimation au BE : sans le poids, impossible de choisir la grue"
-    ]
-   ]
-  },
-  {
-   "id": "TC04u",
-   "type": "Tous",
-   "text": "À quelle distance de l'axe de la grue la pièce sera-t-elle posée ?",
-   "list": "L_DIST",
-   "parent": "TC04",
-   "cond": "*"
-  },
-  {
    "id": "TC05",
    "type": "Tous",
    "text": "La grue du maçon est-elle disponible pendant la pose ?",
@@ -619,6 +599,26 @@
      "À poser la question au maçon"
     ]
    ]
+  },
+  {
+   "id": "TC04",
+   "type": "Tous",
+   "text": "Quel est le poids de l'élément le plus lourd à lever (rack de murs, ferme, portique) ?",
+   "list": "L_POIDS",
+   "rules": [
+    [
+     "Je ne sais pas",
+     "Demander une estimation au BE : sans le poids, impossible de choisir la grue"
+    ]
+   ]
+  },
+  {
+   "id": "TC04u",
+   "type": "Tous",
+   "text": "À quelle distance de l'axe de la grue la pièce sera-t-elle posée ?",
+   "list": "L_DIST",
+   "parent": "TC04",
+   "cond": "*"
   },
   {
    "id": "PH25",
@@ -810,8 +810,8 @@
   "TC05|⚠|Non": "Grue mobile (Le Bihan ou Mediaco) ou grue à tour Duponchel : à réserver",
   "TC05|⚠|Je ne sais pas": "À poser au maçon ; sinon grue mobile (Le Bihan ou Mediaco) ou grue à tour Duponchel",
   "TC05|✗|Oui": "Grue du maçon : caler les dates, signer la convention et vérifier sa charge à cette distance",
-  "TC05|✗|Non": "Engin proposé à la question précédente : réserver auprès du loueur (Le Bihan, Mediaco ou Duponchel)",
-  "TC05|✗|Je ne sais pas": "À poser au maçon ; sinon engin proposé à la question précédente",
+  "TC05|✗|Non": "Engin proposé plus bas : réserver auprès du loueur (Le Bihan, Mediaco ou Duponchel)",
+  "TC05|✗|Je ne sais pas": "À poser au maçon ; sinon engin proposé plus bas",
   "TC08u|Jusqu'à 8 m|Façade – sol dur": "Kiloutou SCI830 (ciseaux 8,2 m) · Loxam 4970 (ciseaux 10 m) · Acces ciseaux élec. 8 m",
   "TC08u|Jusqu'à 8 m|Façade – terrain naturel": "Kiloutou SCI10D (ciseaux 10,28 m) · Loxam 4979 (ciseaux 12 m) · Acces ciseaux dies. 10 m",
   "TC08u|Jusqu'à 8 m|Charpente – sol dur": "Kiloutou ELE12P (articulée 11,95 m) · Loxam 4933 (articulée 12 m) · Acces articulée élec. 12 m",
