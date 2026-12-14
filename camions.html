@@ -40,7 +40,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
 .max{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.max b{font:700 42px/1 "Barlow Condensed",sans-serif;color:var(--g)}.max span{color:var(--mute)}
 .ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px;margin-top:8px}.ctl label b{font-size:18px;white-space:nowrap}
 input[type=range]{width:100%;accent-color:var(--or);height:30px;margin:0}
-.rk{margin-top:8px}.rk button{font-weight:500;font-size:14.5px}
+.rk{margin-top:8px}.rk span{flex:1 0 100%;font-size:14.5px;color:var(--mute)}.rk button{font-weight:500;font-size:14.5px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .btn.pri{background:var(--g);border-color:var(--g);color:#fff}.btn[disabled]{opacity:.45;cursor:not-allowed}
 .msg{font-weight:600;color:#1d5a37;margin:8px 0 0;min-height:0}.msg:empty{display:none}
@@ -98,11 +98,14 @@ const G=[
  ["poids","Route limitée en poids"],
  ["tour","Pas de demi-tour possible"],
  ["nsp","Je ne sais pas encore"]];
-const RACKS=[["Rack neuf",6.06,"6,06 × 1,12 × 2,44 m"],["Rack ancien",5,"5,00 × 0,94 × 2,41 m"]]; // longueur × largeur × hauteur
+const RACKS=[["Rack neuf",6.06,"6,06 × 1,12 × 2,44 m",2.44],["Rack ancien",5,"5,00 × 0,94 × 2,41 m",2.41]]; // longueur × largeur × hauteur
 const SEUL=["rien","nsp"]; // ces réponses excluent les autres
 const KEY="mca-acces-v2",GKEY="mca-grille-v1";
 let S={g:[],len:null};
-try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&Array.isArray(s.g)){S.g=s.g.filter(x=>G.some(o=>o[0]===x));S.len=s.len>0?s.len:null}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&Array.isArray(s.g)){S.g=s.g.filter(x=>G.some(o=>o[0]===x));S.len=s.len>0?s.len:null;S.rack=RACKS.some(r=>r[0]===s.rack)?s.rack:null}}catch(e){}
+// les racks ne servent que pour les murs MOB / FOB : cachés si la grille est sur un autre type de chantier
+let lots=[];try{lots=((JSON.parse(localStorage.getItem(GKEY)||"null")||{}).lots||[]).filter(Boolean)}catch(e){}
+const MURS=!lots.length||lots.some(l=>l==="MOB"||l==="FOB");if(!MURS)S.rack=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 // ---------- règles : 0 = passe, 1 = à valider, 2 = ne passe pas ----------
@@ -162,7 +165,7 @@ function deck(x0,len,h,th=.18){ // plateau + ridelles
  let st="";for(let x=x0+.6;x<x0+len-.2;x+=1.3)st+=`<rect x="${x}" y="${h}" width=".07" height=".28" fill="#5f6b79"/>`;
  return `<rect x="${x0}" y="${h-th}" width="${len}" height="${th}" fill="#7d8898"/><rect x="${x0}" y="${h-th}" width="${len}" height=".05" fill="#5b6574"/><rect x="${x0}" y="${h-.02}" width="${len}" height=".04" fill="#a9b3c0"/>${st}`}
 function truck(t,L,W){
- const MAXM=19.2,pad=10;const s=Math.min(42,(W-pad*2)/MAXM);const H=Math.round(3.5*s+40);const gy=H-30;
+ const MAXM=19.2,pad=10;const s=Math.min(42,(W-pad*2)/MAXM);const rk=RACKS.find(r=>r[0]===S.rack);const H=Math.round((rk?4.2:3.5)*s+40);const gy=H-30;
  let g="",x0,h=t.h;
  if(t.k==="porteur"){
   x0=2.55;
@@ -195,7 +198,12 @@ function truck(t,L,W){
  load+=`<rect class="beam" x="${x0}" y="${ly}" width="${on}" height="${lh}" fill="url(#wd)" stroke="#a46d31" stroke-width=".03"/>`;
  load+=`<path d="M${x0} ${ly+lh*.35} H${x0+on} M${x0} ${ly+lh*.7} H${x0+on}" stroke="#b47a3a" stroke-width=".02"/>`;
  load+=`<rect x="${x0+on*.3}" y="${ly-.02}" width=".05" height="${lh+.04}" fill="#e0352b"/><rect x="${x0+on*.75}" y="${ly-.02}" width=".05" height="${lh+.04}" fill="#e0352b"/>`; // sangles
- if(over>0){
+ if(rk){ // rack : murs debout dans un cadre acier
+  const rh=rk[3],a=x0+.04,w=on-.08,m=(x,y,ww,hh,c)=>`<rect x="${x}" y="${y}" width="${ww}" height="${hh}" fill="${c}"/>`;
+  load=m(a+.12,h+.2,w-.24,rh-.45,"url(#wd)");
+  for(let k=1;k<9;k++)load+=m(a+.12+(w-.24)*k/9-.02,h+.2,.04,rh-.45,"#a46d31");
+  load+=m(a+.12,h+rh-.33,w-.24,.08,"#a46d31")+m(a,h,w,.16,"#1e4632")+m(a,h+rh*.5,w,.07,"#1e4632")+[a,a+w/2-.05,a+w-.1].map(x=>m(x,h,.1,rh,"#1e4632")).join("");
+ }else if(over>0){
   load+=`<rect class="beam" x="${x0+on}" y="${ly}" width="${over}" height="${lh}" fill="url(#hz)"/>`;
   const fx=x0+on+over;load+=`<path d="M${fx-.02} ${ly+lh} L${fx-.02} ${ly-.55}" stroke="#333" stroke-width=".03"/><path d="M${fx-.02} ${ly-.1} L${fx+.5} ${ly-.3} L${fx-.02} ${ly-.5}Z" fill="#e0352b"/>`; // fanion
  }
@@ -209,8 +217,8 @@ function truck(t,L,W){
 function dessin(id,t){const s=$(id);if(!s)return;const w=s.clientWidth||380,d=truck(t,S.len||0.01,w);s.setAttribute("viewBox",`0 0 ${w} ${d.H}`);s.style.height=d.H+"px";s.innerHTML=d.svg}
 function questions(){
   $("qs").innerHTML=`<div class="q"><div class="qh"><span class="qt" id="tq">Qu'est-ce qui gêne l'accès au chantier ?<small>Tu peux cocher plusieurs réponses.</small></span></div><div class="seg" role="group" aria-labelledby="tq">${G.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S.g.includes(v)}">${l}</button>`).join("")}</div></div>
-  <div class="q"><div class="ctl"><label for="len" style="margin:0;font-size:17px">Ta pièce la plus longue <b id="lenv"></b></label><input id="len" type="range" min="1" max="16" step="0.1" value="${S.len||7.5}"></div><div class="seg rk" role="group" aria-label="Racks de murs, longueur × largeur × hauteur">${RACKS.map(([n,l,d])=>`<button type="button" data-r="${l}"><b>${n}</b> ${d}</button>`).join("")}</div><div id="cam"></div></div>`;
-  $("len").addEventListener("input",e=>{S.len=+e.target.value;render()});
+  <div class="q"><div class="ctl"><label for="len" style="margin:0;font-size:17px">Ta pièce la plus longue <b id="lenv"></b></label><input id="len" type="range" min="1" max="16" step="0.1" value="${S.len||7.5}"></div>${MURS?`<div class="seg rk" role="group" aria-label="Racks de murs MOB et FOB, longueur × largeur × hauteur"><span>Racks de murs (MOB / FOB)</span>${RACKS.map(([n,l,d])=>`<button type="button" data-r="${n}"><b>${n}</b> ${d}</button>`).join("")}</div>`:""}<div id="cam"></div></div>`;
+  $("len").addEventListener("input",e=>{S.len=+e.target.value;S.rack=null;render()});
 }
 let C=null;
 function render(){
@@ -219,7 +227,7 @@ function render(){
   $("res").innerHTML=`<h2>${V.h}</h2>${V.p?`<div>${V.p}</div>`:""}${V.r.length?`<ul>${V.r.map(x=>`<li>${x[0].toUpperCase()+x.slice(1)}</li>`).join("")}</ul>`:""}`;
   const pret=!C.manque&&C.best<2&&!S.g.includes("nsp");
   $("max").innerHTML=pret?`<b>${fr(C.max,2)} m</b><span>${C.maxSur?"longueur maximale à donner au BE":"longueur maximale, si l'accès est validé"}${C.maxSur&&C.maxVal>C.max?` (jusqu'à ${fr(C.maxVal,2)} m si un camion « à valider » est accepté)`:""}</span>`:`<span>${C.best===2?"Aucune pièce livrable en camion par cet accès.":"S'affiche quand l'accès est connu."}</span>`;
-  $("lenv").textContent=S.len?fr(S.len,2)+" m":"à régler";document.querySelectorAll("#qs [data-r]").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.r===S.len));
+  $("lenv").textContent=S.len?fr(S.len,2)+" m":"à régler";document.querySelectorAll("#qs [data-r]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.r===S.rack));
   const ok=pret&&S.len?conseil(C):[],b=ok[0];
   let h="";
   if(pret&&S.len){
@@ -234,13 +242,13 @@ function render(){
 }
 function dit(m){$("msg").textContent=m;clearTimeout(dit.t);dit.t=setTimeout(()=>$("msg").textContent="",7000)}
 $("qs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.r){S.len=+b.dataset.r;$("len").value=S.len;render();return}
+  if(b.dataset.r){const r=RACKS.find(x=>x[0]===b.dataset.r);S.rack=r[0];S.len=r[1];$("len").value=S.len;render();return}
   const v=b.dataset.v;
   if(S.g.includes(v))S.g=S.g.filter(x=>x!==v);
   else{S.g=SEUL.includes(v)?[v]:[...S.g.filter(x=>!SEUL.includes(x)),v];
     if(v==="etroit")S.g=S.g.filter(x=>x!=="tres");if(v==="tres")S.g=S.g.filter(x=>x!=="etroit")}
   document.querySelectorAll("#qs [data-v]").forEach(x=>x.setAttribute("aria-pressed",S.g.includes(x.dataset.v)));render()});
-$("bX").onclick=()=>{S={g:[],len:null};questions();render();window.scrollTo(0,0)};
+$("bX").onclick=()=>{S={g:[],len:null,rack:null};questions();render();window.scrollTo(0,0)};
 $("bG").onclick=()=>{
   let g=null;try{g=JSON.parse(localStorage.getItem(GKEY)||"null")}catch(e){}
   if(!g||!Array.isArray(g.lots)||!g.lots[0]){dit("Choisis d'abord le type de chantier dans la grille, puis reviens ici.");return}
@@ -255,7 +263,7 @@ $("bBE").onclick=async()=>{
   let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{ok=document.execCommand("copy")}catch(_){}a.remove()}
   dit(ok?"✓ Copié : colle-le dans ton mail au BE.":"Copie impossible sur ce navigateur.");
 };
-let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(render,120)});
+let rt;window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()});window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(render,120)});
 questions();render();
 }
 </script>
