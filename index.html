@@ -78,12 +78,34 @@ select,input.free{width:100%;min-height:48px;padding:9px 12px;border-radius:10px
 .foot{color:var(--mute);font-size:13px;text-align:center;margin-top:40px}
 .err{background:var(--c-ko);color:var(--t-ko);padding:16px;border-radius:10px;font-weight:600}
 .printhead{display:none}
+/* Sommaire par phase : colonne à gauche sur ordinateur, bande qui défile sur téléphone */
+.som{position:sticky;top:51px;z-index:4;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px max(3vw,12px)}
+.som::-webkit-scrollbar{display:none}
+.som button{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:600;font-size:15px;text-align:left;cursor:pointer;white-space:nowrap}
+.som .ic{flex:0 0 26px;text-align:center;font-size:19px;line-height:1}
+.som .nb{min-width:24px;border-radius:12px;padding:0 7px;background:light-dark(#fbeee3,#3a2618);color:var(--ort);font-weight:700;font-size:13.5px;line-height:24px;text-align:center}
+.som .nb.ok{background:var(--c-ok);color:var(--t-ok)}
+.som button[aria-current=true]{background:var(--g);border-color:var(--g);color:#fff}
+.som button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.som .gr{display:none}
+.lot,.ph,.q.first{scroll-margin-top:126px}
+@media(min-width:1000px){
+  .cols{display:grid;grid-template-columns:270px minmax(0,860px);justify-content:center;align-items:start;gap:0 12px}
+  .cols main{margin:0;width:100%}
+  .top>*,.cnt{max-width:1142px}
+  .som{top:62px;margin:32px 0 20px;flex-direction:column;gap:2px;overflow:hidden auto;max-height:calc(100vh - 82px);border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 1px 2px #0000000a}
+  .som button{border-color:transparent;padding:8px 12px;font-size:16px;white-space:normal;line-height:1.2}
+  .som button:hover:not([aria-current=true]){background:var(--alt)}
+  .som .nb{margin-left:auto}
+  .som .gr{display:block;color:var(--ort);font-weight:700;font-size:13.5px;padding:12px 12px 4px}
+  .lot,.ph,.q.first{scroll-margin-top:66px}
+}
 @media (prefers-reduced-motion:reduce){.opt{transition:none}}
 @media(max-width:480px){.q{padding:16px 14px 16px}.q.sub{margin-left:12px}.qh{gap:10px}.arr{width:auto}}
 @media print{
   @page{margin:12mm}
   body{background:#fff;color:#000;font-size:11pt}
-  .top,.bar,.tool,.foot{display:none!important}
+  .top,.bar,.som,.tool,.foot{display:none!important}.cols{display:block}
   .printhead{display:block;margin-bottom:8px}
   .printhead img{height:34px}
   .printhead h1{font-size:20pt;margin-top:6px}.printhead p{margin:2px 0}
@@ -116,11 +138,14 @@ select,input.free{width:100%;min-height:48px;padding:9px 12px;border-radius:10px
   </div>
 </header>
 <div class="bar"><div class="cnt" id="cnt" aria-live="polite"></div></div>
+<div class="cols">
+<nav class="som" id="som" aria-label="Sommaire par phase"></nav>
 <main>
   <div class="printhead" id="ph"></div>
   <div id="grid"><p class="empty">Chargement…</p></div>
   <p class="foot" id="foot"></p>
 </main>
+</div>
 <script>
 (()=>{
 const KEY="mca-grille-v1";
@@ -179,7 +204,7 @@ function compute(){
     consOf[b.key]=b.cons;
     let phase=null;
     for(const q of qs){
-      if(!q.list){phase={ph:q.text,items:[]};b.items.push(phase);continue}
+      if(!q.list){phase={ph:q.text,id:q.id,items:[]};b.items.push(phase);continue}
       if(!vis(q))continue;
       const a=ans(q.id);if(a)keep.add(ak(q.id));
       const it={q,key:ak(q.id),a,opts:opts(q),c:a?consigne(q,a,ans,b.key,consOf):""};
@@ -223,6 +248,36 @@ function toolLink(q){
 }
 const flat=b=>b.items.flatMap(x=>x.ph?x.items:[x]);
 
+// ---------- sommaire par phase ----------
+const PHASES={PH30:["📐","Avant-projet"],PH31:["🏭","Atelier et planning"],PH32:["👷","Accès et visite"],PH23:["🚚","Transport"],PH24:["🏗️","Levage"],PH25:["🪜","Nacelles"],PH26:["🦺","Sécurité"]};
+const LOTS={"Charpente traditionnelle":"🪵","Charpente fermettes":"🔺","Portiques / poteaux-poutres":"🏛️","MOB":"🏠","FOB":"🧱"};
+let somCur="s-type",somLock=0;
+function sommaire(){
+  const it=[["s-type","📋","Type de chantier",R.lotQs.filter(q=>!S.lots[q.k]).length]],out=[];
+  const b1=(id,ic,n,r)=>`<button type="button" data-s="${id}"><span class="ic" aria-hidden="true">${ic}</span><span>${esc(n)}</span><span class="nb${r?"":" ok"}" aria-label="${r?r+" sans réponse":"terminé"}">${r||"✓"}</span></button>`;
+  out.push(b1(...it[0]));
+  const left=x=>x.filter(i=>!i.a).length;
+  for(const b of R.blocks){
+    if(b.key==="C"){out.push(`<span class="gr">Phases du chantier</span>`);
+      b.items.filter(x=>x.ph).forEach(x=>{const p=PHASES[x.id]||["📌",x.ph[0]+x.ph.slice(1).toLowerCase()];out.push(b1("s-"+x.id,p[0],p[1],left(x.items)))})}
+    else{if(b.key==="L1")out.push(`<span class="gr">Selon le type de chantier</span>`);out.push(b1("s-"+b.key,LOTS[b.type]||"📌",b.type,left(flat(b))))}
+  }
+  $("som").innerHTML=out.join("");if(!document.getElementById(somCur))somCur="s-type";somMark();
+}
+function somMark(){
+  const n=$("som");let c=null;n.querySelectorAll("button").forEach(b=>{const on=b.dataset.s===somCur;b.setAttribute("aria-current",on);if(on)c=b});
+  if(c&&n.scrollWidth>n.clientWidth)n.scrollLeft=c.offsetLeft-n.offsetLeft-(n.clientWidth-c.offsetWidth)/2;
+}
+function somSpy(){
+  if(Date.now()<somLock)return;let cur="s-type";
+  $("som").querySelectorAll("button").forEach(b=>{const t=document.getElementById(b.dataset.s);if(t&&t.getBoundingClientRect().top<170)cur=b.dataset.s});
+  if(innerHeight+scrollY>=document.documentElement.scrollHeight-4){const l=$("som").querySelector("button:last-of-type");if(l&&scrollY>0)cur=l.dataset.s}
+  if(cur!==somCur){somCur=cur;somMark()}
+}
+$("som").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const t=document.getElementById(b.dataset.s);if(!t)return;
+  somCur=b.dataset.s;somLock=Date.now()+900;somMark();t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})});
+let somT=0;window.addEventListener("scroll",()=>{if(!somT)somT=requestAnimationFrame(()=>{somT=0;if(R)somSpy()})},{passive:true});
+
 // ---------- affichage ----------
 function ansCtl(key,a,opts,label,free){
   let h=`<div class="ans">`;
@@ -242,23 +297,23 @@ function render(){
   let n=0,h="",todo=0,pts=0;
   R.lotQs.forEach(q=>{
     n++;const a=S.lots[q.k]||"";if(!a)todo++;
-    h+=`<div class="q${a?"":" todo"}${n%2===0?" alt":""}"><div class="qh"><span class="num">${n}</span><span class="qt">${txt(q.text)}${q.k?` <span style="color:var(--mute);font-weight:500">(lot ${q.k+1})</span>`:""}</span></div>${ansCtl("LOT"+q.k,a,q.opts,q.text)}</div>`;
+    h+=`<div${q.k?"":` id="s-type"`} class="q${q.k?"":" first"}${a?"":" todo"}${n%2===0?" alt":""}"><div class="qh"><span class="num">${n}</span><span class="qt">${txt(q.text)}${q.k?` <span style="color:var(--mute);font-weight:500">(lot ${q.k+1})</span>`:""}</span></div>${ansCtl("LOT"+q.k,a,q.opts,q.text)}</div>`;
   });
   if(!R.lots.length)h+=`<p class="empty">Choisis le type de chantier pour afficher les questions.</p>`;
   for(const b of R.blocks){
-    h+=`<h2 class="lot">${esc(b.title)}</h2>`;
+    h+=`<h2 class="lot" id="s-${b.key}">${esc(b.title)}</h2>`;
     const one=it=>{
       const sub=!!it.q.parent;if(!sub)n++;if(!it.a)todo++;if(it.c)pts++;
       return `<div class="q${sub?" sub":""}${it.a?"":" todo"}${n%2===0?" alt":""}"><div class="qh">${sub?`<span class="arr">↳</span>`:`<span class="num">${n}</span>`}<span class="qt">${txt(it.q.text)}</span>${toolLink(it.q)}</div>${ansCtl(it.key,it.a,it.opts,it.q.text,it.q.list==="TEXTE")}${consHtml(it.c)}</div>`;
     };
     for(const x of b.items){
-      if(x.ph){h+=`<h3 class="ph">${esc(x.ph)}</h3>`+x.items.map(one).join("")}
+      if(x.ph){h+=`<h3 class="ph"${b.key==="C"?` id="s-${x.id}"`:""}>${b.key==="C"&&PHASES[x.id]?PHASES[x.id][0]+" ":""}${esc(x.ph)}</h3>`+x.items.map(one).join("")}
       else h+=one(x);
     }
   }
   $("grid").innerHTML=h;
   $("cnt").innerHTML=`<b class="z">${todo}</b> question${todo>1?"s":""} sans réponse · <b class="p">${pts}</b> point${pts>1?"s":""} à prévoir`;
-  R.todo=todo;R.pts=pts;
+  R.todo=todo;R.pts=pts;sommaire();
   $("ph").innerHTML=`<img src="logo.svg" alt="MCA Scop"><h1>Préparation de chantier${S.nom?" — "+esc(S.nom):""}</h1><p>${R.lots.length?"Lots : "+esc(R.lots.join(", "))+" · ":""}${todo} question(s) sans réponse · ${pts} point(s) à prévoir · ${new Date().toLocaleDateString("fr-FR")}</p>`;
   if(fk){const el=[...document.querySelectorAll("[data-k]")].find(e=>e.dataset.k===fk&&(fv==null||e.dataset.v===fv));if(el)el.focus({preventScroll:true})}
 }
