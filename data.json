@@ -181,7 +181,7 @@
    "rules": [
     [
      "Oui",
-     "Vérifier l'accès et la grue pour chaque phase"
+     "Vérifier l'accès et la grue pour chaque phase, et faire un PIC par phase (onglet PIC)"
     ],
     [
      "Je ne sais pas",

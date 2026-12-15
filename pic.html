@@ -56,6 +56,10 @@ details.more{margin-top:8px;font-size:13.5px;color:var(--mute)}details.more summ
 .hud .sc{font-weight:500;margin-bottom:3px}
 aside{counter-reset:st}aside .box h2 .n{counter-increment:st}aside .box h2 .n::before{content:counter(st)}
 .hud .bar{height:6px;border:1.5px solid var(--ink);border-top:0;margin-top:2px}
+.phs[hidden]{display:none!important}
+.phs{position:absolute;left:10px;top:10px;display:flex;gap:2px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:10px;padding:3px}
+.phs button{border:0;background:none;border-radius:7px;min-height:36px;min-width:36px;padding:4px 11px;font:600 14px Barlow,sans-serif;color:var(--mute);cursor:pointer}
+.phs button[aria-pressed=true]{background:var(--g);color:#fff}.phs button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
 .zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}
 .zoom .btn{width:44px;padding:0;font-size:20px}
 .msg{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:7px 16px;font-weight:600;font-size:14.5px;max-width:92%;text-align:center;display:none}
@@ -143,6 +147,7 @@ aside{counter-reset:st}aside .box h2 .n{counter-increment:st}aside .box h2 .n::b
   <svg id="sv" role="img" aria-label="Plan d'installation de chantier"></svg>
   <div class="empty" id="empty"><div><b>Ouvre ton plan de masse</b>PDF ou image, à gauche (étape 1)</div></div>
   <div class="hud" id="hud"></div>
+  <div class="phs" id="phs" role="group" aria-label="Phase du chantier" hidden></div>
   <div class="zoom"><button class="btn" id="zIn" type="button" aria-label="Zoomer">+</button><button class="btn" id="zOut" type="button" aria-label="Dézoomer">−</button><button class="btn" id="zFit" type="button" aria-label="Voir tout le plan" style="font-size:15px">⤢</button></div>
   <div class="msg" id="msg"></div>
 </div>
@@ -193,6 +198,14 @@ const SYM={elec:{n:"Coffret électrique",c:"#d08a00",ch:"⚡"},eau:{n:"Point d'e
 // ---------- état ----------
 const KEY="mca-pic-v1",GKEY="mca-grille-v1";
 let P={ppm:10,scaled:false,ptPerPx:null,nord:0,els:[],H:6,F:0,src:null,W:1600,Hpx:1100};
+const P0=JSON.stringify(P);
+// un PIC par phase si la grille dit « plusieurs phases » ; la phase 1 garde l'enregistrement d'origine
+const PKEY="mca-pic-phases",PMAX=4;
+let PH={n:2,cur:1},ph=1,busy=false;
+try{const s=JSON.parse(localStorage.getItem(PKEY)||"null");if(s&&s.n>=2&&s.n<=PMAX&&s.cur>=1&&s.cur<=s.n)PH={n:s.n,cur:s.cur}}catch(e){}
+function multi(){try{const s=JSON.parse(localStorage.getItem(GKEY)||"null");return !!(s&&s.ans&&s.ans["C~Tous~AP06"]==="Oui")}catch(e){return false}}
+const sk=k=>KEY+(k>1?"-"+k:""),ik=k=>"img"+(k>1?k:"");
+if(multi())ph=PH.cur;
 let IMG=null; // {url,w,h}
 let sel=null,mode=null,fence=null,cal=null,undo=[];
 const $=id=>document.getElementById(id);
@@ -200,16 +213,16 @@ const sv=$("sv"),NS="http://www.w3.org/2000/svg";
 const el=(t,a,p)=>{const x=document.createElementNS(NS,t);for(const k in a)x.setAttribute(k,a[k]);if(p)p.appendChild(x);return x};
 const fmt=(x,d=2)=>(Math.round(x*10**d)/10**d).toLocaleString("fr-FR");
 const uid=()=>Math.random().toString(36).slice(2,9);
-function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){toast("Mémoire pleine : le PIC n'a pas pu être enregistré.")}}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")P=Object.assign(P,s)}catch(e){}}
+function save(){try{localStorage.setItem(sk(ph),JSON.stringify(P))}catch(e){toast("Mémoire pleine : le PIC n'a pas pu être enregistré.")}}
+function load(){try{const s=JSON.parse(localStorage.getItem(sk(ph))||"null");if(s&&typeof s==="object")P=Object.assign(P,s)}catch(e){}}
 function snap(){undo.push(JSON.stringify(P.els));if(undo.length>60)undo.shift();$("bUndo").disabled=false}
 function toast(t,ms=2600){const m=$("msg");m.textContent=t;m.classList.add("on");clearTimeout(toast.t);if(ms)toast.t=setTimeout(()=>m.classList.remove("on"),ms)}
 function nomChantier(){try{const s=JSON.parse(localStorage.getItem(GKEY)||"null");return(s&&s.nom)||""}catch(e){return""}}
 
 // ---------- image du plan (IndexedDB : trop gros pour localStorage) ----------
 function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open("mca-pic",1);r.onupgradeneeded=()=>r.result.createObjectStore("plan");r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
-async function putPlan(v){try{const d=await idb();await new Promise((ok,ko)=>{const t=d.transaction("plan","readwrite");v?t.objectStore("plan").put(v,"img"):t.objectStore("plan").delete("img");t.oncomplete=ok;t.onerror=()=>ko(t.error)})}catch(e){toast("Le plan n'a pas pu être gardé sur cet appareil (il faudra le rouvrir).",4000)}}
-async function getPlan(){try{const d=await idb();return await new Promise(ok=>{const r=d.transaction("plan").objectStore("plan").get("img");r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)})}catch(e){return null}}
+async function putPlan(v,k=ph){try{const d=await idb();await new Promise((ok,ko)=>{const t=d.transaction("plan","readwrite");v?t.objectStore("plan").put(v,ik(k)):t.objectStore("plan").delete(ik(k));t.oncomplete=ok;t.onerror=()=>ko(t.error)})}catch(e){toast("Le plan n'a pas pu être gardé sur cet appareil (il faudra le rouvrir).",4000)}}
+async function getPlan(k=ph){try{const d=await idb();return await new Promise(ok=>{const r=d.transaction("plan").objectStore("plan").get(ik(k));r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)})}catch(e){return null}}
 
 // ---------- lecture PDF (pdf.js chargé seulement quand on ouvre un PDF) ----------
 function script(src){return new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>ko(new Error(src));document.head.appendChild(s)})}
@@ -579,7 +592,7 @@ function exportSvg(){
   el("rect",{x:W,y:0,width:cw,height:70*k,fill:"#1e4632"},s);
   const t1=el("text",{x:x0,y:45*k,"font-size":30*k,"font-weight":700,fill:"#fff","font-family":"Barlow Condensed,Barlow,sans-serif"},s);t1.textContent="PIC · MCA Scop";
   let y=110*k;T(y,$("nom").value||nomChantier()||"Chantier",24*k/k,700);y+=30*k;
-  T(y,"Plan d'installation de chantier",16,500,"#6b736e");y+=24*k;T(y,new Date().toLocaleDateString("fr-FR"),16,500,"#6b736e");y+=24*k;
+  T(y,"Plan d'installation de chantier"+(multi()?" · Phase "+ph:""),16,500,"#6b736e");y+=24*k;T(y,new Date().toLocaleDateString("fr-FR"),16,500,"#6b736e");y+=24*k;
   if(P.src)T(y,"Fond : "+P.src.name+(P.src.page?" p."+P.src.page:""),13,400,"#6b736e"),y+=22*k;
   T(y,P.scaled?"Échelle graphique :":"Échelle non réglée",15,600,P.scaled?"#1f2622":"#c8382c");y+=14*k;
   if(P.scaled){const steps=[5,10,20,25,50,100];const m=steps.find(v=>M(v)>=cw*0.35)||100;const bw=M(m);for(let i=0;i<4;i++)el("rect",{x:x0+bw/4*i,y,width:bw/4,height:10*k,fill:i%2?"#fff":"#1f2622",stroke:"#1f2622","stroke-width":1.5*k},s);y+=28*k;T(y,`0 — ${m} m`,13,500)}
@@ -599,17 +612,43 @@ $("bPng").onclick=async()=>{
   const blob=new Blob([new XMLSerializer().serializeToString(s)],{type:"image/svg+xml"}),url=URL.createObjectURL(blob);
   try{const im=new Image();await new Promise((ok,ko)=>{im.onload=ok;im.onerror=ko;im.src=url});
     const c=document.createElement("canvas");c.width=Math.round(vb[2]*sc);c.height=Math.round(vb[3]*sc);const cx=c.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,c.width,c.height);cx.drawImage(im,0,0,c.width,c.height);
-    const a=document.createElement("a");a.download=`PIC_${($("nom").value||nomChantier()||"chantier").replace(/[^\w-]+/g,"_")}.png`;a.href=c.toDataURL("image/png");document.body.appendChild(a);a.click();a.remove();toast("Image enregistrée.")}
+    const a=document.createElement("a");a.download=`PIC_${($("nom").value||nomChantier()||"chantier").replace(/[^\w-]+/g,"_")}${multi()?"_phase"+ph:""}.png`;a.href=c.toDataURL("image/png");document.body.appendChild(a);a.click();a.remove();toast("Image enregistrée.")}
   catch(e){toast("L'image n'a pas pu être créée sur ce navigateur : utilise Imprimer / PDF.",5000)}
   finally{URL.revokeObjectURL(url)}};
 $("nom").addEventListener("input",()=>{P.nom=$("nom").value;save()});
-$("bClear").onclick=async()=>{if(!confirm("Effacer le plan et tous les éléments du PIC ?"))return;snap();P.els=[];P.src=null;P.ptPerPx=null;P.scaled=false;P.W=1600;P.Hpx=1100;P.ppm=10;IMG=null;await putPlan(null);$("pageRow").style.display="none";save();fit();draw();panel();scaleInfo()};
+$("bClear").onclick=async()=>{if(!confirm(`Effacer le plan et tous les éléments du PIC${multi()?" de la phase "+ph:""} ?`))return;snap();P.els=[];P.src=null;P.ptPerPx=null;P.scaled=false;P.W=1600;P.Hpx=1100;P.ppm=10;IMG=null;await putPlan(null);$("pageRow").style.display="none";save();fit();draw();panel();scaleInfo()};
 $("bNoPlan").onclick=async()=>{if(!IMG)return;IMG=null;P.src=null;P.ptPerPx=null;await putPlan(null);$("pageRow").style.display="none";save();draw();scaleInfo()};
-$("file").addEventListener("change",async e=>{await openFile(e.target.files[0]);e.target.value="";scaleInfo()});
-$("pdfPage").addEventListener("change",async e=>{toast("Lecture de la page…",0);await renderPdfPage(+e.target.value);scaleInfo();toast("Page chargée.")});
+$("file").addEventListener("change",async e=>{busy=true;await openFile(e.target.files[0]);busy=false;e.target.value="";scaleInfo()});
+$("pdfPage").addEventListener("change",async e=>{toast("Lecture de la page…",0);busy=true;try{await renderPdfPage(+e.target.value)}finally{busy=false}scaleInfo();toast("Page chargée.")});
+
+// ---------- phases ----------
+function champs(){$("effH").value=P.H;$("effF").value=P.F;$("nord").value=P.nord||0;$("nom").value=P.nom||nomChantier()}
+function phBar(){const b=$("phs"),m=multi();b.hidden=!m;if(!m)return;
+  b.innerHTML=Array.from({length:PH.n},(_,i)=>`<button type="button" data-p="${i+1}" aria-pressed="${ph===i+1}">Phase ${i+1}</button>`).join("")+
+    (PH.n<PMAX?`<button type="button" data-p="add" aria-label="Ajouter une phase" title="Ajouter une phase">+</button>`:"")+
+    (PH.n>2&&ph===PH.n?`<button type="button" data-p="del" aria-label="Supprimer la phase ${ph}" title="Supprimer la phase ${ph}">×</button>`:"")}
+async function goPh(k){
+  if(busy)return;busy=true;
+  try{
+    if(fence)endFence();cal=null;sv.classList.remove("pick");$("bCal").classList.remove("on");$("calRow").style.display="none";$("msg").classList.remove("on");
+    sel=null;undo=[];$("bUndo").disabled=true;PDF=PDFbytes=null;$("pageRow").style.display="none";showScale=false;
+    let s=null;try{s=JSON.parse(localStorage.getItem(sk(k))||"null")}catch(e){}
+    const neuf=k>1&&(!s||!s.src&&!(s.els||[]).length),src=P,im0=IMG;
+    ph=PH.cur=k;try{localStorage.setItem(PKEY,JSON.stringify(PH))}catch(e){}
+    P=JSON.parse(P0);IMG=null;
+    if(neuf&&im0){P=Object.assign(JSON.parse(JSON.stringify(src)),{els:[]});IMG=im0;await putPlan(im0);save();toast(`Phase ${k} : même plan et même échelle, à toi de poser les éléments.`,4500)} // nouvelle phase : on repart du plan affiché
+    else{load();const im=await getPlan();if(im&&im.url){IMG=im;P.W=im.w;P.Hpx=im.h}}
+    champs();phBar();fit();draw();panel();scaleInfo();bv();
+  }finally{busy=false}
+}
+$("phs").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||busy)return;const a=b.dataset.p;
+  if(a==="add"){PH.n++;await goPh(PH.n)}
+  else if(a==="del"){const k=PH.n;if(!confirm(`Supprimer le PIC de la phase ${k} ?`))return;PH.n--;await goPh(k-1);try{localStorage.removeItem(sk(k))}catch(_){}await putPlan(null,k)}
+  else if(+a!==ph)await goPh(+a)});
+addEventListener("storage",e=>{if(e.key!==GKEY)return;if(!multi()&&ph>1)goPh(1);else phBar()});
 
 // ---------- démarrage ----------
-load();$("effH").value=P.H;$("effF").value=P.F;$("nord").value=P.nord||0;$("nom").value=P.nom||nomChantier();
+load();champs();phBar();
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{setVB();draw()},120)});
 (async()=>{const im=await getPlan();if(im&&im.url){IMG=im;P.W=im.w;P.Hpx=im.h}fit();draw();panel();scaleInfo();bv();
   const q=new URLSearchParams(location.hash.slice(1));
