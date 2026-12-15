@@ -619,7 +619,7 @@
   {
    "id": "PH24",
    "type": "Tous",
-   "text": "1 · AVANT-PROJET : LEVAGE"
+   "text": "1 · AVANT-PROJET : LEVAGE ET PIC"
   },
   {
    "id": "TC05",
@@ -660,6 +660,18 @@
    "list": "L_DIST",
    "parent": "TC04",
    "cond": "*"
+  },
+  {
+   "id": "AP11",
+   "type": "Tous",
+   "text": "Prévoir le PIC",
+   "list": "L_FAIT",
+   "rules": [
+    [
+     "À faire",
+     "Placer l'accès, la grue, le stockage et les nacelles dans l'onglet PIC"
+    ]
+   ]
   },
   {
    "id": "PH25",
@@ -717,23 +729,6 @@
     [
      "Je ne sais pas",
      "À poser en réunion de chantier"
-    ]
-   ]
-  },
-  {
-   "type": "Tous",
-   "id": "PH33",
-   "text": "1 · AVANT-PROJET : PIC"
-  },
-  {
-   "id": "AP11",
-   "type": "Tous",
-   "text": "Prévoir le PIC",
-   "list": "L_FAIT",
-   "rules": [
-    [
-     "À faire",
-     "Placer l'accès, la grue, le stockage et les nacelles dans l'onglet PIC"
     ]
    ]
   },
@@ -826,18 +821,6 @@
    "id": "PH23",
    "type": "Tous",
    "text": "3 · AVANT LE DÉPART"
-  },
-  {
-   "id": "TC18",
-   "type": "Tous",
-   "text": "Le chantier est-il prêt (propre, zone de stockage, sanitaires, électricité) ?",
-   "list": "L_ON",
-   "rules": [
-    [
-     "Non",
-     "Demander au maçon de ranger et libérer la zone ; vérifier sanitaires et électricité"
-    ]
-   ]
   },
   {
    "id": "TC19",
