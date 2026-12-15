@@ -439,7 +439,7 @@ function drawEl(L,o,k,print){
     el("polyline",{points:pts,fill:"none",stroke:isSel?"#d06a26":"#c8382c","stroke-width":Math.max(2.5*k,M(0.25)),"stroke-linejoin":"round"},g);
     // petites croix tous les 2,5 m
     for(let i=1;i<o.pts.length;i++){const a=o.pts[i-1],b=o.pts[i],d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.floor(d/M(2.5));for(let j=1;j<=n;j++){const t=j/(n+1),x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,r=Math.max(4*k,M(0.5));el("path",{d:`M${x-r} ${y-r}L${x+r} ${y+r}M${x+r} ${y-r}L${x-r} ${y+r}`,stroke:"#c8382c","stroke-width":1.6*k},g)}}
-    const lp=o.pts[0];if(lp)lab(g,lp.x,lp.y-14*k,o.lab||"Clôture",{c:"#c8382c"});
+    const lp=o.pts[0];if(lp&&o.lab)lab(g,lp.x,lp.y-14*k,o.lab,{c:"#c8382c"});
     return;
   }
   const g=grp(L,o,print);
@@ -558,7 +558,7 @@ function panel(){
   if(o.t==="benne")h+=`<div class="grid2"><div><label class="f" for="pL">Longueur (m)</label><input id="pL" data-p="L" type="number" min="1" step="0.1" value="${o.L}"></div><div><label class="f" for="pl">Largeur (m)</label><input id="pl" data-p="l" type="number" min="1" step="0.1" value="${o.l}"></div></div>`;
   if(o.t==="nacelle")h+=`<div class="grid2"><div><label class="f" for="pL">Longueur (m)</label><input id="pL" data-p="L" type="number" min="1" step="0.1" value="${o.L}"></div><div><label class="f" for="pl">Largeur (m)</label><input id="pl" data-p="l" type="number" min="0.5" step="0.1" value="${o.l}"></div></div><label class="f" for="pD">Déport depuis l'axe (m, 0 = pas de cercle)</label><input id="pD" data-p="d" type="number" min="0" step="0.5" value="${o.d||0}"><p class="k"><a href="nacelles.html">Choisir la nacelle →</a></p>`;
   if(o.t==="sym")h+=`<label class="f" for="pS">Symbole</label><select id="pS" data-p="k">${opt(Object.entries(SYM).map(([k,v])=>[k,v.ch+" "+v.n]),o.k)}</select>${o.k==="fleche"?`<label class="f" for="pL">Longueur (m)</label><input id="pL" data-p="L" type="number" min="1" step="0.5" value="${o.L||8}">`:""}`;
-  if(["zone","benne","nacelle","sym","texte","cloture"].includes(o.t))h+=`<label class="f" for="pLab">Texte affiché</label><input id="pLab" data-p="lab" type="text" value="${(o.lab||"").replace(/"/g,"&quot;")}" placeholder="(texte par défaut)">`;
+  if(["zone","benne","nacelle","sym","texte","cloture"].includes(o.t))h+=`<label class="f" for="pLab">Texte affiché</label><input id="pLab" data-p="lab" type="text" value="${(o.lab||"").replace(/"/g,"&quot;")}" placeholder="${o.t==="cloture"||o.k==="fleche"?"(aucun texte)":"(texte par défaut)"}">`;
   if(o.t==="texte")h+=`<label class="f" for="pFs">Taille</label><input id="pFs" data-p="fs" type="range" min="10" max="40" value="${o.fs||16}">`;
   if(o.t==="cote")h+=`<p class="k">${o.pts.length>2?`${o.pts.length-1} tronçons, total <b>${fmt(plen(o.pts),2)} m</b>`:`Distance : <b>${fmt(plen(o.pts),2)} m</b>`}. La cote reste sur le plan et sort à l'impression : supprime-la si tu n'en as plus besoin.</p>`;
   if(o.t==="cloture"){const d=o.pts.reduce((s,p,i)=>i?s+Math.hypot(p.x-o.pts[i-1].x,p.y-o.pts[i-1].y):0,0)/P.ppm;h+=`<p class="k">Longueur : <b>${fmt(d,1)} m</b>, soit environ ${Math.ceil(d/3.5)} panneaux de 3,5 m.</p>`}
