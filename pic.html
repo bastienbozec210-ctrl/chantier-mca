@@ -143,7 +143,7 @@ aside{counter-reset:st}aside .box h2 .n{counter-increment:st}aside .box h2 .n::b
 
   <section class="box">
     <h2><span class="n"></span>Légende</h2>
-    <p>Décoche ce que tu ne veux pas, change le texte si besoin. Elle s'affiche sous le plan et sort à l'impression.</p>
+    <p>Décoche ce que tu ne veux pas, change le texte si besoin. Elle s'affiche sous le plan et sort dans le PDF.</p>
     <div class="leg" id="leg"></div>
     <button class="btn" id="bLeg" type="button">+ Ajouter une ligne</button>
   </section>
@@ -157,7 +157,7 @@ aside{counter-reset:st}aside .box h2 .n{counter-increment:st}aside .box h2 .n::b
 
   <section class="box">
     <h2><span class="n"></span>Sortir le PIC</h2>
-    <div class="row" style="margin-top:8px"><button class="btn pri" id="bPrintAll" type="button" hidden>Imprimer toutes les phases (A3)</button><button class="btn pri" id="bPrint" type="button">Imprimer / PDF (A3)</button><button class="btn" id="bPng" type="button">Image PNG</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn pri" id="bPrintAll" type="button" hidden>PDF A3 de toutes les phases</button><button class="btn pri" id="bPrint" type="button">Télécharger le PDF A3</button><button class="btn" id="bPng" type="button">Image PNG</button></div>
     <div class="row" style="margin-top:6px"><button class="btn" id="bClear" type="button" style="color:var(--red)">Tout effacer</button></div>
   </section>
   <p class="note">Valeurs indicatives, à faire valider par le grutiste et le coordonnateur SPS.</p>
@@ -886,10 +886,40 @@ function exportSvg(){
   const s=document.createElementNS(NS,"svg");s.setAttribute("xmlns",NS);s.setAttribute("viewBox",`0 0 ${P.W} ${P.Hpx+legH()}`);
   draw(el("g",{},s),Math.max(P.W,P.Hpx)/1400);return s;
 }
-async function imprime(svgs){const a=$("printArea");a.innerHTML="";svgs.forEach(x=>a.appendChild(x));
-  await Promise.all([...a.querySelectorAll("image")].map(i=>{const m=new Image();m.src=i.getAttribute("href");return m.decode().catch(()=>{})})); // plans chargés avant d'ouvrir l'impression
-  setTimeout(()=>window.print(),80)}
-$("bPrint").onclick=()=>{if(!P.els.length&&!IMG){toast("Rien à imprimer pour l'instant.");return}imprime([exportSvg()])};
+// PDF fabriqué ici, en A3 paysage : la fenêtre d'impression de Safari ignore le format et l'orientation
+let FONTS=null; // police Barlow intégrée au dessin (sinon l'image exportée prend une autre police)
+async function polices(){if(FONTS!=null)return FONTS;try{
+  const css=await (await fetch("https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap")).text(),bl=[...css.matchAll(/\/\* latin \*\/\s*(@font-face\s*{[^}]+})/g)].map(m=>m[1]);
+  FONTS=(await Promise.all(bl.map(async b=>{const u=b.match(/url\(([^)]+)\)/)[1],bb=await (await fetch(u)).blob();const d=await new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=ko;f.readAsDataURL(bb)});return b.replace(u,d)}))).join("")}catch(e){return""}return FONTS}
+const charge=u=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=u});
+async function raster(s,larg){ // dessin -> canvas ; plan et logo posés à part (Safari les oublie parfois dans un SVG)
+  const vb=s.getAttribute("viewBox").split(" ").map(Number),sc=Math.min(larg/vb[2],Math.sqrt(16e6/vb[2]/vb[3])),c=document.createElement("canvas");
+  c.width=Math.round(vb[2]*sc);c.height=Math.round(vb[3]*sc);const cx=c.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,c.width,c.height);
+  const ims=[...s.querySelectorAll("image")].map(i=>{const t=(i.parentNode.getAttribute("transform")||"").match(/translate\(0 ([\d.]+)\) scale\(([\d.]+)\)/),k=t?+t[2]:1,y0=t?+t[1]:0,n=a=>+i.getAttribute(a);i.remove();return{u:i.getAttribute("href"),haut:!!t,x:n("x")*k,y:y0+n("y")*k,w:n("width")*k,h:n("height")*k}});
+  const pose=async o=>{const m=await charge(o.u);let w=o.w,h=o.h;if(o.haut){const q=(m.naturalWidth||211)/(m.naturalHeight||80);if(w/h>q)w=h*q;else h=w/q}cx.drawImage(m,(o.x+(o.w-w)/2)*sc,(o.y+(o.h-h)/2)*sc,w*sc,h*sc)};
+  s.setAttribute("width",c.width);s.setAttribute("height",c.height);
+  const st=document.createElementNS(NS,"style");st.textContent=await polices();s.prepend(st);
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(s)],{type:"image/svg+xml"}));
+  try{for(const o of ims)if(!o.haut)await pose(o);const im=await charge(url);await new Promise(r=>setTimeout(r,200));cx.drawImage(im,0,0,c.width,c.height);for(const o of ims)if(o.haut)await pose(o)}
+  finally{URL.revokeObjectURL(url)}
+  return c}
+function pdfA3(pages){ // pages : {j: octets JPEG, w, h en pixels}
+  const W=1190.55,H=841.89,m=22.7,en=new TextEncoder(),out=[],off=[];let n=0;const put=x=>{const b=typeof x==="string"?en.encode(x):x;out.push(b);n+=b.length},obj=(i,...p)=>{off[i]=n;put(i+" 0 obj\n");p.forEach(put);put("\nendobj\n")};
+  put("%PDF-1.4\n");obj(1,"<</Type/Catalog/Pages 2 0 R>>");obj(2,`<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_,i)=>3+i*3+" 0 R").join(" ")}]>>`);
+  pages.forEach((p,i)=>{const a=3+i*3,e=Math.min((W-2*m)/p.w,(H-2*m)/p.h),w=p.w*e,h=p.h*e,t=`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${((W-w)/2).toFixed(2)} ${((H-h)/2).toFixed(2)} cm /I Do Q`;
+    obj(a,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I ${a+2} 0 R>>>>/Contents ${a+1} 0 R>>`);
+    obj(a+1,`<</Length ${t.length}>>stream\n${t}\nendstream`);
+    obj(a+2,`<</Type/XObject/Subtype/Image/Width ${p.w}/Height ${p.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${p.j.length}>>stream\n`,p.j,"\nendstream")});
+  const x=n,N=off.length;put(`xref\n0 ${N}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+`trailer<</Size ${N}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(out,{type:"application/pdf"})}
+const fichier=x=>`PIC_${($("nom").value||nomChantier()||"chantier").replace(/[^\p{L}\d-]+/gu,"_")}${x}`;
+function donne(blob,nom){const a=document.createElement("a"),u=URL.createObjectURL(blob);a.download=nom;a.href=u;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+const enBlob=(c,t,q)=>new Promise((ok,ko)=>c.toBlob(b=>b?ok(b):ko(new Error("canvas")),t,q));
+async function sortPdf(svgs,nom,fin){toast("Préparation du PDF…",0);
+  try{const pages=[];for(const s of svgs){const v=s.getAttribute("viewBox").split(" ").map(Number),mm=Math.min(404/v[2],281/v[3])*v[2],c=await raster(s,mm/25.4*300);pages.push({w:c.width,h:c.height,j:new Uint8Array(await (await enBlob(c,"image/jpeg",.93)).arrayBuffer())})}
+    donne(pdfA3(pages),nom);toast(fin||"PDF A3 enregistré dans tes téléchargements.",5000)}
+  catch(e){console.error(e);toast("Le PDF n'a pas pu être créé sur ce navigateur.",5000)}}
+$("bPrint").onclick=async()=>{if(busy)return;if(!P.els.length&&!IMG){toast("Rien à sortir pour l'instant.");return}busy=true;try{await sortPdf([exportSvg()],fichier((multi()?"_phase"+ph:"")+".pdf"))}finally{busy=false}};
 // toutes les phases dans le même PDF, une page chacune ; les phases vides sont sautées
 $("bPrintAll").onclick=async()=>{if(busy)return;busy=true;save();
   const g={P,IMG,ph},out=[],vides=[];
@@ -899,20 +929,15 @@ $("bPrintAll").onclick=async()=>{if(busy)return;busy=true;save();
       const im=await getPlan(k),q=Object.assign(JSON.parse(P0),o||{});if(im&&im.url){q.W=im.w;q.Hpx=im.h}L.push({k,P:q,IMG:im&&im.url?im:null})}
     try{L.forEach(x=>{if(!x.P.els.length&&!x.IMG){vides.push(x.k);return}P=x.P;IMG=x.IMG;ph=x.k;champs();out.push(exportSvg())})}
     finally{P=g.P;IMG=g.IMG;ph=g.ph;champs();draw()}
-  }finally{busy=false}
-  if(!out.length){toast("Rien à imprimer pour l'instant.");return}
-  if(vides.length)toast(`Phase ${vides.join(", ")} vide : pas imprimée.`,4000);
-  imprime(out)};
+    if(!out.length)toast("Rien à sortir pour l'instant.");
+    else await sortPdf(out,fichier(".pdf"),vides.length?`PDF enregistré. Phase ${vides.join(", ")} vide : pas dedans.`:`PDF A3 de ${out.length} pages enregistré dans tes téléchargements.`);
+  }finally{busy=false}};
 $("bPng").onclick=async()=>{
   if(!P.els.length&&!IMG){toast("Rien à exporter pour l'instant.");return}
   toast("Préparation de l'image…",0);
-  const s=exportSvg(),vb=s.getAttribute("viewBox").split(" ").map(Number),sc=Math.min(1,6000/vb[2]);
-  const blob=new Blob([new XMLSerializer().serializeToString(s)],{type:"image/svg+xml"}),url=URL.createObjectURL(blob);
-  try{const im=new Image();await new Promise((ok,ko)=>{im.onload=ok;im.onerror=ko;im.src=url});
-    const c=document.createElement("canvas");c.width=Math.round(vb[2]*sc);c.height=Math.round(vb[3]*sc);const cx=c.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,c.width,c.height);cx.drawImage(im,0,0,c.width,c.height);
-    const a=document.createElement("a");a.download=`PIC_${($("nom").value||nomChantier()||"chantier").replace(/[^\w-]+/g,"_")}${multi()?"_phase"+ph:""}.png`;a.href=c.toDataURL("image/png");document.body.appendChild(a);a.click();a.remove();toast("Image enregistrée.")}
-  catch(e){toast("L'image n'a pas pu être créée sur ce navigateur : utilise Imprimer / PDF.",5000)}
-  finally{URL.revokeObjectURL(url)}};
+  try{donne(await enBlob(await raster(exportSvg(),P.W<2000?3200:P.W),"image/png"),fichier((multi()?"_phase"+ph:"")+".png"));toast("Image enregistrée.")}
+  catch(e){toast("L'image n'a pas pu être créée sur ce navigateur : utilise le PDF.",5000)}};
+window.addEventListener("beforeprint",()=>{const a=$("printArea");a.innerHTML="";a.appendChild(exportSvg())}); // Cmd+P : la phase affichée
 ["nom","lieu","titre"].forEach(i=>$(i).addEventListener("input",()=>{P[i]=$(i).value;save();draw()}));
 $("bClear").onclick=async()=>{if(!confirm(`Effacer le plan et tous les éléments du PIC${multi()?" de la phase "+ph:""} ?`))return;snap();P.els=[];P.leg={};P.legX=[];P.src=null;P.ptPerPx=null;P.scaled=false;P.W=1600;P.Hpx=1100;P.ppm=10;IMG=null;P.cut=false;await putPlan(null);await putPlan(null,ph,"-o");$("pageRow").style.display="none";save();fit();draw();panel();scaleInfo()};
 $("bNoPlan").onclick=async()=>{if(!IMG)return;IMG=null;P.src=null;P.ptPerPx=null;P.cut=false;await putPlan(null);await putPlan(null,ph,"-o");$("pageRow").style.display="none";save();draw();scaleInfo()};
@@ -922,7 +947,7 @@ $("pdfPage").addEventListener("change",async e=>{toast("Lecture de la page…",0
 // ---------- phases ----------
 function champs(){$("effH").value=P.H;$("effF").value=P.F;$("nord").value=P.nord||0;$("txt").value=P.txt||100;txtL();legSig=null;$("nom").value=P.nom||autrePh("nom")||nomChantier();$("lieu").value=P.lieu||autrePh("lieu");$("titre").value=P.titre||"";$("titre").placeholder=titreAuto()}
 function autrePh(f){for(let i=1;i<=PMAX;i++){try{const v=(JSON.parse(localStorage.getItem(sk(i))||"null")||{})[f];if(v)return v}catch(e){}}return""} // nom et lieu écrits dans une autre phase
-function phBar(){const b=$("phs"),m=multi();b.hidden=!m;$("bPrintAll").hidden=!m;$("bPrintAll").textContent=`Imprimer les ${PH.n} phases (A3)`;$("bPrint").textContent=m?"Cette phase seulement":"Imprimer / PDF (A3)";$("bPrint").classList.toggle("pri",!m);if(!m)return;
+function phBar(){const b=$("phs"),m=multi();b.hidden=!m;$("bPrintAll").hidden=!m;$("bPrintAll").textContent=`PDF A3 des ${PH.n} phases`;$("bPrint").textContent=m?"PDF de cette phase seulement":"Télécharger le PDF A3";$("bPrint").classList.toggle("pri",!m);if(!m)return;
   b.innerHTML=Array.from({length:PH.n},(_,i)=>`<button type="button" data-p="${i+1}" aria-pressed="${ph===i+1}">Phase ${i+1}</button>`).join("")+
     (PH.n<PMAX?`<button type="button" data-p="add" aria-label="Ajouter une phase" title="Ajouter une phase">+</button>`:"")+
     (PH.n>2&&ph===PH.n?`<button type="button" data-p="del" aria-label="Supprimer la phase ${ph}" title="Supprimer la phase ${ph}">×</button>`:"")}
