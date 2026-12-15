@@ -405,6 +405,22 @@ function truck(g,kind,L,l,k){
   P_(["M",a-0.62,-b+0.28,"L",a-0.2,-b+0.2,"Q",a-0.06,0,a-0.2,b-0.2,"L",a-0.62,b-0.28,"Q",a-0.5,0,a-0.62,-b+0.28,"Z"],{fill:"#9fc3d6"}); // pare-brise
   R(cx+0.3,-b+0.4,cab-1.15,l-0.8,{rx:M(0.1),fill:"none",stroke:"#fff","stroke-opacity":.5,"stroke-width":.8*k}); // toit
 }
+// nacelle à bras vue de dessus, bras replié, panier vers la droite (cotes en mètres)
+function nacelle(g,L,l,k){
+  const D="#26302b",O="#d06a26",a=L/2,b=l/2,R=(x,y,w,h,q)=>el("rect",{x:M(x),y:M(y),width:M(w),height:M(h),...q},g);
+  el("rect",{x:-M(a),y:-M(b),width:M(L),height:M(l),fill:"transparent"},g); // zone à attraper
+  const c0=-a+L*.1,c1=a-L*.28,lr=Math.min(1,L*.16),e=l*.17; // châssis et roues
+  [c0+lr*.6,c1-lr*.6].forEach(x=>[-1,1].forEach(s=>R(x-lr/2,s>0?b-e:-b,lr,e,{rx:M(0.1),fill:D})));
+  R(c0,-b+e*.8,c1-c0,l-e*1.6,{rx:M(0.15),fill:"#8a938d",stroke:D,"stroke-width":1*k});
+  R(-a,-b*.62,L*.46,b*1.24,{rx:M(b*.35),fill:O,stroke:D,"stroke-width":1*k}); // tourelle et contrepoids
+  R(-a+L*.05,-b*.5,L*.2,b*.36,{rx:M(0.06),fill:"#fff","fill-opacity":.35});
+  const bw=Math.min(.42,l*.2),pl=Math.min(.95,L*.15),pw=Math.min(1.8,l*.8); // bras, panier
+  R(-a+L*.16,-bw/2,L*.6,bw,{fill:"#f0b48c",stroke:D,"stroke-width":1*k});
+  R(-a+L*.7,-bw*.35,L*.3-pl,bw*.7,{fill:"#fff",stroke:D,"stroke-width":.9*k});
+  el("circle",{cx:M(-a+L*.2),r:M(bw*.42),fill:D},g);
+  R(a-pl,-pw/2,pl,pw,{rx:M(0.06),fill:"#fff",stroke:D,"stroke-width":1.4*k});
+  R(a-pl+.13,-pw/2+.13,pl-.26,pw-.26,{fill:"none",stroke:O,"stroke-width":.9*k}); // garde-corps du panier
+}
 function drawEl(L,o,k,print){
   const isSel=!print&&sel===o.id;
   if(o.t==="cote"){
@@ -469,8 +485,8 @@ function drawEl(L,o,k,print){
     el("rect",{x:-w/2,y:-h/2,width:w,height:h,fill:o.k==="stockage"?"url(#hz)":z.c,"fill-opacity":o.k==="stockage"?1:.22,stroke:z.c,"stroke-width":2.5*k,"stroke-dasharray":`${10*k} ${5*k}`},g);
     lab(g,0,-8*k,o.lab||z.n,{fs:13.5});lab(g,0,8*k,`${fmt(o.L||10,1)} × ${fmt(o.l||6,1)} m`,{fs:11,w:500,c:"#6b736e"});
   }else if(o.t==="nacelle"){w=M(o.L||6);h=M(o.l||2.3);
-    if(o.d>0)el("circle",{"pointer-events":"none",r:M(o.d),fill:"#d06a26","fill-opacity":.08,stroke:"#d06a26","stroke-width":1.5*k,"stroke-dasharray":`${6*k} ${4*k}`},g);
-    el("rect",{x:-w/2,y:-h/2,width:w,height:h,rx:M(0.2),fill:"#d06a26",stroke:"#a9521c","stroke-width":1.5*k},g);
+    if(o.d>0)el("circle",{"pointer-events":"none",r:M(o.d),fill:"none",stroke:"#d06a26","stroke-width":1.2*k,"stroke-dasharray":`${6*k} ${4*k}`},g);
+    nacelle(g,o.L||6,o.l||2.3,k);
     lab(g,0,-h/2-12*k,o.lab||"Nacelle",{fs:12.5});
   }else if(o.t==="sym"&&o.k==="fleche"){ // flèche : longueur en mètres, se tourne avec la rotation
     const L=M(o.L||8),e=7*k,t=Math.min(18*k,L*.6);w=L;h=24*k;
@@ -492,6 +508,7 @@ const PAL=[
  ["grue","Grue / camion grue","#2e9a5b",()=>({t:"grue",eng:defEng(),w:defW()})],
  ["camion","Camion de livraison","#5b6878",()=>({t:"camion",k:"semi"})],
  ["cameq","Camion d'équipe","#5b6878",()=>({t:"camion",k:"equipe"})],
+ ["nacelle","Nacelle à bras","#d06a26",()=>({t:"nacelle",L:6.5,l:2.3,d:0})],
  ["zone","Zone de stockage","#e3ad3b",()=>({t:"zone",k:"stockage",L:12,l:6})],
  ["zone2","Zone d'assemblage","#7aa37f",()=>({t:"zone",k:"assemblage",L:15,l:10})],
  ["sym","Symbole (flèche, panneau, élec…)","#d06a26",()=>({t:"sym",k:"fleche",L:8})],
