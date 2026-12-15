@@ -192,7 +192,7 @@ const BU={
  ABRI11:{n:"Abri roulant WC 11 m² · 8 pers.",L:7.0,l:2.35,s:11}
 };
 const USES=["Réfectoire","Vestiaire","Bureau","Stockage","Sanitaire","Tout-en-un"];
-const TRUCKS={semi:{n:"Semi-remorque",L:16.5,l:2.55},porteur:{n:"Porteur MCA",L:9.5,l:2.55},petit:{n:"Petit porteur 4x2",L:7.5,l:2.5},toupie:{n:"Camion toupie",L:9.0,l:2.55}};
+const TRUCKS={semi:{n:"Semi-remorque",L:16.5,l:2.55},porteur:{n:"Porteur MCA",L:9.5,l:2.55},petit:{n:"Petit porteur 4x2",L:7.5,l:2.5},toupie:{n:"Camion toupie",L:9.0,l:2.55},chantier:{n:"Camion de chantier",L:6.5,l:2.2,p:1},equipe:{n:"Camion d'équipe",L:5.5,l:2.05,p:1}};
 const ZONES={stockage:{n:"Zone de stockage",c:"#e3ad3b"},assemblage:{n:"Zone d'assemblage",c:"#7aa37f"},dechets:{n:"Tri des déchets",c:"#8a8f8b"},parking:{n:"Parking",c:"#9fb6c9"},autre:{n:"Zone",c:"#c9b79c"}};
 const SYM={elec:{n:"Coffret électrique",c:"#d08a00",ch:"⚡"},eau:{n:"Point d'eau",c:"#2f7fc1",ch:"💧"},extinct:{n:"Extincteur",c:"#c8382c",ch:"🧯"},secours:{n:"Point de rassemblement",c:"#2e9a5b",ch:"⛑"},panneau:{n:"Panneau de chantier",c:"#1e4632",ch:"ℹ"}};
 
@@ -426,12 +426,12 @@ function drawEl(L,o,k,print){
     lab(g,0,M(0.2),o.use||"Bungalow",{fs:12.5});lab(g,0,M(0.2)+14*k,o.code,{fs:10.5,w:500,c:"#6b736e"});
   }else if(o.t==="wc"){w=M(1.2);h=M(1.2);el("rect",{x:-w/2,y:-h/2,width:w,height:h,rx:M(0.1),fill:"#2f7fc1",stroke:"#fff","stroke-width":1.2*k},g);lab(g,0,-h/2-10*k,"WC",{fs:11.5})}
   else if(o.t==="benne"){w=M(o.L||5.5);h=M(o.l||2.3);el("path",{d:`M${-w/2} ${-h/2}H${w/2}L${w/2-M(0.5)} ${h/2}H${-w/2+M(0.5)}Z`,fill:"#8a8f8b",stroke:"#1f2622","stroke-width":1.5*k},g);lab(g,0,0,o.lab||"Benne",{fs:12,c:"#fff"})}
-  else if(o.t==="camion"){const tk=TRUCKS[o.k]||TRUCKS.semi;w=M(tk.L);h=M(tk.l);const cab=M(2.4);
+  else if(o.t==="camion"){const tk=TRUCKS[o.k]||TRUCKS.semi;w=M(tk.L);h=M(tk.l);const cab=M(tk.p?1.7:2.4);
     el("rect",{x:-w/2,y:-h/2,width:w-cab-M(0.2),height:h,fill:"#fff",stroke:"#5b6878","stroke-width":2*k},g);
     el("rect",{x:w/2-cab,y:-h/2+M(0.1),width:cab,height:h-M(0.2),rx:M(0.3),fill:"#5b6878"},g);
     // aire de déchargement (1 m de chaque côté)
-    el("rect",{"pointer-events":"none",x:-w/2,y:-h/2-M(1),width:w,height:h+M(2),fill:"none",stroke:"#5b6878","stroke-width":1.2*k,"stroke-dasharray":`${4*k} ${4*k}`},g);
-    lab(g,-cab/2,0,tk.n,{fs:12});
+    if(!tk.p)el("rect",{"pointer-events":"none",x:-w/2,y:-h/2-M(1),width:w,height:h+M(2),fill:"none",stroke:"#5b6878","stroke-width":1.2*k,"stroke-dasharray":`${4*k} ${4*k}`},g);
+    if(tk.p)lab(g,0,-h/2-10*k,tk.n,{fs:11.5});else lab(g,-cab/2,0,tk.n,{fs:12});
   }else if(o.t==="zone"){const z=ZONES[o.k]||ZONES.autre;w=M(o.L||10);h=M(o.l||6);
     el("rect",{x:-w/2,y:-h/2,width:w,height:h,fill:o.k==="stockage"?"url(#hz)":z.c,"fill-opacity":o.k==="stockage"?1:.22,stroke:z.c,"stroke-width":2.5*k,"stroke-dasharray":`${10*k} ${5*k}`},g);
     lab(g,0,-8*k,o.lab||z.n,{fs:13.5});lab(g,0,8*k,`${fmt(o.L||10,1)} × ${fmt(o.l||6,1)} m`,{fs:11,w:500,c:"#6b736e"});
@@ -447,13 +447,11 @@ function drawEl(L,o,k,print){
 // ---------- ajout d'éléments ----------
 const PAL=[
  ["grue","Grue / camion grue","#2e9a5b",()=>({t:"grue",eng:defEng(),w:defW()})],
- ["camion","Camion","#5b6878",()=>({t:"camion",k:"semi"})],
- ["bung","Bungalow","#1e4632",()=>({t:"bung",code:"BUCHAK",use:"Réfectoire"})],
- ["wc","WC chimique","#2f7fc1",()=>({t:"wc"})],
+ ["camion","Camion de livraison","#5b6878",()=>({t:"camion",k:"semi"})],
+ ["camch","Camion de chantier","#5b6878",()=>({t:"camion",k:"chantier"})],
+ ["cameq","Camion d'équipe","#5b6878",()=>({t:"camion",k:"equipe"})],
  ["zone","Zone de stockage","#e3ad3b",()=>({t:"zone",k:"stockage",L:12,l:6})],
  ["zone2","Zone d'assemblage","#7aa37f",()=>({t:"zone",k:"assemblage",L:15,l:10})],
- ["benne","Benne à déchets","#8a8f8b",()=>({t:"benne",L:5.5,l:2.3})],
- ["nacelle","Nacelle","#d06a26",()=>({t:"nacelle",L:6,l:2.3,d:0})],
  ["sym","Symbole (élec, eau…)","#d08a00",()=>({t:"sym",k:"elec"})],
  ["texte","Texte","#1f2622",()=>({t:"texte",lab:"Accès chantier",fs:16})]
 ];
@@ -482,7 +480,7 @@ function panel(){
     h+=`<label class="f" for="pW">Poids de la pièce la plus lourde (t)</label><input id="pW" data-p="w" type="number" min="0.05" step="0.05" value="${o.w}">`;
     const R80=reach(e,o.w/0.8),R100=reach(e,o.w);h+=`<p class="k" style="margin-top:6px">${R100>0?`Pose sûre jusqu'à <b>${fmt(R80,1)} m</b> (≤ 80 % de la capacité), à la limite jusqu'à ${fmt(R100,1)} m. Portée maxi ${fmt(maxR(e),1)} m.${e.L?(e.typ==="GMA"?" Cercle gris pointillé : rotation de l'arrière de la grue (lest).":" Cercle gris pointillé : rotation de la contre-flèche."):""}`:`<span class="warn">Trop lourd pour cet engin.</span>`} <a href="levage.html#p=${o.w}">Voir l'abaque →</a></p>`;
     if(e.L)h+=`<label class="f" for="pCj">${e.typ==="GMA"?"Rayon arrière (m)":"Rayon de la contre-flèche (m)"}</label><input id="pCj" data-p="cj" type="number" min="1" max="40" step="0.1" value="${o.cj||e.CJ}"><p class="k">Valeur de l'abaque Duponchel (flèche la plus longue, base de ${fmt(e.B,1)} × ${fmt(e.B,1)} m). Change-la si la grue est montée avec une autre flèche.</p>`}
-  if(o.t==="camion")h+=`<label class="f" for="pK">Type</label><select id="pK" data-p="k">${opt(Object.entries(TRUCKS).map(([k,v])=>[k,`${v.n} (${fmt(v.L,1)} m)`]),o.k)}</select><p class="k">Pointillés : 1 m de chaque côté pour décharger.</p>`;
+  if(o.t==="camion")h+=`<label class="f" for="pK">Type</label><select id="pK" data-p="k">${opt(Object.entries(TRUCKS).map(([k,v])=>[k,`${v.n} (${fmt(v.L,1)} m)`]),o.k)}</select>${(TRUCKS[o.k]||{}).p?"":`<p class="k">Pointillés : 1 m de chaque côté pour décharger.</p>`}`;
   if(o.t==="bung")h+=`<label class="f" for="pC">Modèle Kiloutou</label><select id="pC" data-p="code">${opt(Object.entries(BU).map(([k,v])=>[k,`${v.n} (${fmt(v.L)} × ${fmt(v.l)} m)`]),o.code)}</select><label class="f" for="pU">Usage</label><select id="pU" data-p="use">${opt(USES.map(u=>[u,u]),o.use)}</select>`;
   if(o.t==="zone")h+=`<label class="f" for="pZ">Type</label><select id="pZ" data-p="k">${opt(Object.entries(ZONES).map(([k,v])=>[k,v.n]),o.k)}</select><div class="grid2"><div><label class="f" for="pL">Longueur (m)</label><input id="pL" data-p="L" type="number" min="1" step="0.5" value="${o.L}"></div><div><label class="f" for="pl">Largeur (m)</label><input id="pl" data-p="l" type="number" min="1" step="0.5" value="${o.l}"></div></div>`;
   if(o.t==="benne")h+=`<div class="grid2"><div><label class="f" for="pL">Longueur (m)</label><input id="pL" data-p="L" type="number" min="1" step="0.1" value="${o.L}"></div><div><label class="f" for="pl">Largeur (m)</label><input id="pl" data-p="l" type="number" min="1" step="0.1" value="${o.l}"></div></div>`;
@@ -631,7 +629,7 @@ function legendItems(){
   if(has("bung"))L.push(["#1e4632","Base vie (bungalows Kiloutou)"]);
   Object.entries(ZONES).forEach(([k,z])=>{if(hasZ(k))L.push([z.c,z.n])});
   if(has("cloture"))L.push(["#c8382c","Clôture de chantier"]);
-  if(has("camion"))L.push(["#5b6878","Camion et aire de déchargement"]);
+  const cam=p=>P.els.some(o=>o.t==="camion"&&!!(TRUCKS[o.k]||{}).p===p);if(cam(false))L.push(["#5b6878","Camion et aire de déchargement"]);if(cam(true))L.push(["#5b6878","Véhicules de chantier et d'équipe"]);
   if(has("nacelle"))L.push(["#d06a26","Nacelle"]);
   if(has("benne"))L.push(["#8a8f8b","Benne à déchets"]);
   if(has("wc"))L.push(["#2f7fc1","WC chimique"]);
