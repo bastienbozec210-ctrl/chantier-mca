@@ -476,7 +476,7 @@ function drawEl(L,o,k,print){
     el("rect",{x:-w/2,y:-h/2,width:w,height:h,fill:"#fff",stroke:"#1e4632","stroke-width":Math.max(2*k,M(0.08))},g);
     el("rect",{x:-w/2,y:-h/2,width:w,height:Math.min(h*0.22,M(0.5)),fill:"#1e4632"},g);
     el("rect",{x:w/2-M(1.2),y:h/2-M(0.12),width:M(0.9),height:M(0.24),fill:"#d06a26"},g); // porte
-    if(o.lab)lab(g,0,M(0.2),o.lab,{fs:12.5}); // aucun texte par défaut
+    lab(g,0,M(0.2),o.lab||o.use||"Bungalow",{fs:12.5}); // le nom seul, sans le code du modèle
   }else if(o.t==="wc"){w=M(1.2);h=M(1.2);el("rect",{x:-w/2,y:-h/2,width:w,height:h,rx:M(0.1),fill:"#2f7fc1",stroke:"#fff","stroke-width":1.2*k},g);lab(g,0,-h/2-10*q,"WC",{fs:11.5})}
   else if(o.t==="benne"){w=M(o.L||5.5);h=M(o.l||2.3);el("path",{d:`M${-w/2} ${-h/2}H${w/2}L${w/2-M(0.5)} ${h/2}H${-w/2+M(0.5)}Z`,fill:"#8a8f8b",stroke:"#1f2622","stroke-width":1.5*k},g);lab(g,0,0,o.lab||"Benne",{fs:12,c:"#fff"})}
   else if(o.t==="camion"){const tk=TRUCKS[o.k]||TRUCKS.semi;w=M(tk.L);h=M(tk.l);
@@ -560,7 +560,7 @@ function panel(){
   if(o.t==="benne")h+=`<div class="grid2"><div><label class="f" for="pL">Longueur (m)</label><input id="pL" data-p="L" type="number" min="1" step="0.1" value="${o.L}"></div><div><label class="f" for="pl">Largeur (m)</label><input id="pl" data-p="l" type="number" min="1" step="0.1" value="${o.l}"></div></div>`;
   if(o.t==="nacelle")h+=`<div class="grid2"><div><label class="f" for="pL">Longueur (m)</label><input id="pL" data-p="L" type="number" min="1" step="0.1" value="${o.L}"></div><div><label class="f" for="pl">Largeur (m)</label><input id="pl" data-p="l" type="number" min="0.5" step="0.1" value="${o.l}"></div></div><label class="f" for="pD">Déport depuis l'axe (m, 0 = pas de cercle)</label><input id="pD" data-p="d" type="number" min="0" step="0.5" value="${o.d||0}"><p class="k"><a href="nacelles.html">Choisir la nacelle →</a></p>`;
   if(o.t==="sym")h+=`<label class="f" for="pS">Symbole</label><select id="pS" data-p="k">${opt(Object.entries(SYM).map(([k,v])=>[k,v.ch+" "+v.n]),o.k)}</select>${o.k==="fleche"?`<label class="f" for="pL">Longueur (m)</label><input id="pL" data-p="L" type="number" min="1" step="0.5" value="${o.L||8}">`:""}`;
-  if(["zone","bung","benne","nacelle","sym","texte","cloture"].includes(o.t))h+=`<label class="f" for="pLab">Texte affiché</label><input id="pLab" data-p="lab" type="text" value="${(o.lab||"").replace(/"/g,"&quot;")}" placeholder="${["cloture","bung","nacelle"].includes(o.t)||o.k==="fleche"?"(aucun texte)":"(texte par défaut)"}">`;
+  if(["zone","bung","benne","nacelle","sym","texte","cloture"].includes(o.t))h+=`<label class="f" for="pLab">Texte affiché</label><input id="pLab" data-p="lab" type="text" value="${(o.lab||"").replace(/"/g,"&quot;")}" placeholder="${["cloture","nacelle"].includes(o.t)||o.k==="fleche"?"(aucun texte)":"(texte par défaut)"}">`;
   if(o.t==="texte")h+=`<label class="f" for="pFs">Taille</label><input id="pFs" data-p="fs" type="range" min="10" max="40" value="${o.fs||16}">`;
   if(o.t==="cote")h+=`<p class="k">${o.pts.length>2?`${o.pts.length-1} tronçons, total <b>${fmt(plen(o.pts),2)} m</b>`:`Distance : <b>${fmt(plen(o.pts),2)} m</b>`}. La cote reste sur le plan et sort à l'impression : supprime-la si tu n'en as plus besoin.</p>`;
   if(o.t==="cloture"){const d=o.pts.reduce((s,p,i)=>i?s+Math.hypot(p.x-o.pts[i-1].x,p.y-o.pts[i-1].y):0,0)/P.ppm;h+=`<p class="k">Longueur : <b>${fmt(d,1)} m</b>, soit environ ${Math.ceil(d/3.5)} panneaux de 3,5 m.</p>`}
