@@ -371,6 +371,40 @@ function drawNorth(s,pos,k){
 }
 function grp(L,o,print){const g=el("g",{"data-id":o.id,transform:`translate(${o.x} ${o.y}) rotate(${o.rot||0})`,style:print?"":"cursor:move"},L);return g}
 function selFrame(g,w,h,k){el("rect",{x:-w/2-4*k,y:-h/2-4*k,width:w+8*k,height:h+8*k,fill:"none",stroke:"#d06a26","stroke-width":2.5*k,"stroke-dasharray":`${6*k} ${4*k}`,rx:4*k},g)}
+// camion vu de dessus, à l'échelle, avant vers la droite (cotes en mètres)
+function truck(g,kind,L,l,k){
+  const D="#26302b",V="#1e4632",sw=1.1*k,R=(x,y,w,h,a)=>el("rect",{x:M(x),y:M(y),width:M(w),height:M(h),...a},g),P_=(d,a)=>el("path",{d:d.map(q=>typeof q==="number"?M(q):q).join(" "),...a},g);
+  const roues=(xs)=>xs.forEach(x=>[-1,1].forEach(s=>R(x-0.5,s>0?l/2-0.22:-l/2-0.1,1,0.32,{rx:M(0.08),fill:D})));
+  const a=L/2,b=l/2;
+  if(kind==="equipe"){ // fourgon : carrosserie d'un seul tenant, capot et pare-brise
+    roues([-a+1.1,a-1.1]);[-1,1].forEach(s=>R(a-1.75,s>0?b:-b-0.22,0.25,0.22,{fill:D}));
+    P_(["M",-a+0.15,-b,"H",a-0.7,"Q",a,-b+0.05,a,-b+0.6,"V",b-0.6,"Q",a,b-0.05,a-0.7,b,"H",-a+0.15,"Q",-a,b,-a,b-0.15,"V",-b+0.15,"Q",-a,-b,-a+0.15,-b,"Z"],{fill:"#fff",stroke:D,"stroke-width":sw});
+    P_(["M",a-1.75,-b+0.22,"L",a-1.05,-b+0.1,"Q",a-0.8,0,a-1.05,b-0.1,"L",a-1.75,b-0.22,"Q",a-1.6,0,a-1.75,-b+0.22,"Z"],{fill:"#9fc3d6",stroke:D,"stroke-width":.7*k}); // pare-brise
+    R(-a+0.35,-b+0.25,L-2.5,l-0.5,{rx:M(0.12),fill:V}); // toit
+    for(let x=-a+0.9;x<a-2.3;x+=0.75)el("line",{x1:M(x),y1:-M(b-0.4),x2:M(x),y2:M(b-0.4),stroke:"#fff","stroke-opacity":.35,"stroke-width":.8*k},g);
+    return;
+  }
+  const cab=kind==="petit"?1.9:2.2,semi=kind==="semi",cx=a-cab,deck=semi?13.6:L-cab-0.25;
+  roues(semi?[-a+1.6,-a+2.9,-a+4.2,cx-1.3,a-1.2]:kind==="toupie"?[-a+1.4,-a+2.7,a-1.2]:kind==="mobile"?[-a+1.5,-a+3.1,a-3.2,a-1.5]:[-a+1.6,a-1.1]);
+  R(-a+0.3,-0.45,L-cab,0.9,{fill:"#5b6878"}); // châssis
+  if(kind==="toupie"){
+    P_(["M",-a+0.3,-0.55,"L",-a+2.2,-b+0.05,"L",cx-2,-b+0.05,"L",cx-0.35,-0.7,"V",0.7,"L",cx-2,b-0.05,"L",-a+2.2,b-0.05,"L",-a+0.3,0.55,"Z"],{fill:"#e9ece8",stroke:D,"stroke-width":sw,"stroke-linejoin":"round"});
+    [0,1.3,2.6].forEach(d=>el("line",{x1:M(-a+1.9+d),y1:-M(b-0.15),x2:M(-a+2.7+d),y2:M(b-0.15),stroke:"#d06a26","stroke-width":Math.max(1.2*k,M(0.14))},g));
+  }else if(kind==="mobile"){ // grue mobile : châssis plein, tourelle et contrepoids
+    R(-a,-b,deck,l,{rx:M(0.2),fill:"#e9ece8",stroke:D,"stroke-width":sw});
+    R(-2.6,-b+0.25,4.2,l-0.5,{rx:M(0.2),fill:"#fff",stroke:D,"stroke-width":.8*k});
+    R(-3.4,-b+0.15,0.9,l-0.3,{fill:"#5b6878"});
+  }else{ // plateau avec ridelles et traverses
+    R(-a,-b,deck,l,{fill:"#f3ead8",stroke:D,"stroke-width":sw});
+    R(-a+0.15,-b+0.15,deck-0.3,l-0.3,{fill:"none",stroke:"#a08a5f","stroke-width":.6*k});
+    for(let x=-a+1.2;x<-a+deck-0.4;x+=1.2)el("line",{x1:M(x),y1:-M(b-0.15),x2:M(x),y2:M(b-0.15),stroke:"#a08a5f","stroke-opacity":.55,"stroke-width":.6*k},g);
+    R(-a+deck-0.14,-b,0.14,l,{fill:D}); // face avant du plateau
+  }
+  [-1,1].forEach(s=>R(a-0.55,s>0?b-0.02:-b-0.23,0.22,0.25,{fill:D})); // rétroviseurs
+  R(cx,-b+0.05,cab,l-0.1,{rx:M(0.28),fill:V,stroke:D,"stroke-width":sw});
+  P_(["M",a-0.62,-b+0.28,"L",a-0.2,-b+0.2,"Q",a-0.06,0,a-0.2,b-0.2,"L",a-0.62,b-0.28,"Q",a-0.5,0,a-0.62,-b+0.28,"Z"],{fill:"#9fc3d6"}); // pare-brise
+  R(cx+0.3,-b+0.4,cab-1.15,l-0.8,{rx:M(0.1),fill:"none",stroke:"#fff","stroke-opacity":.5,"stroke-width":.8*k}); // toit
+}
 function drawEl(L,o,k,print){
   const isSel=!print&&sel===o.id;
   if(o.t==="cote"){
@@ -407,8 +441,8 @@ function drawEl(L,o,k,print){
       const b=e.B||4.5;el("rect",{x:-M(b/2),y:-M(b/2),width:M(b),height:M(b),fill:"#1e4632",stroke:"#fff","stroke-width":1.5*k},g);el("line",{x1:-M(b/2),y1:-M(b/2),x2:M(b/2),y2:M(b/2),stroke:"#fff","stroke-width":1.2*k},g);el("line",{x1:M(b/2),y1:-M(b/2),x2:-M(b/2),y2:M(b/2),stroke:"#fff","stroke-width":1.2*k},g)}
     else{const Lm=e.L0,Wm=e.W0,sp=e.sp||2.7,ca=e.ca||Lm*0.6;
       [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{el("line",{x1:a*M(ca/2),y1:0,x2:a*M(ca/2),y2:b*M(sp),stroke:"#1f2622","stroke-width":Math.max(2*k,M(0.25))},g);el("rect",{x:a*M(ca/2)-M(0.4),y:b*M(sp)-M(0.4),width:M(0.8),height:M(0.8),fill:"#1f2622"},g)});
-      el("rect",{x:-M(Lm/2),y:-M(Wm/2),width:M(Lm),height:M(Wm),rx:M(0.3),fill:"#fff",stroke:"#1e4632","stroke-width":2*k},g);
-      el("rect",{x:M(Lm/2-2.2),y:-M(Wm/2),width:M(2.2),height:M(Wm),fill:"#1e4632"},g);
+      truck(g,e.g==="Grue mobile"?"mobile":"porteur",Lm,Wm,k);
+      el("rect",{x:0,y:-M(0.22),width:M(Lm/2+0.4),height:M(0.44),fill:"#e3ad3b",stroke:"#26302b","stroke-width":.8*k},g); // flèche repliée
       el("circle",{r:M(0.9),fill:"#d06a26"},g);}
     const lg=el("g",{transform:`rotate(${rot})`},g);
     const top=-(e.L?M((e.B||4.5)/2):M(e.W0/2)),nom=e.n.replace(/ · .*/,"");
@@ -426,12 +460,11 @@ function drawEl(L,o,k,print){
     lab(g,0,M(0.2),o.use||"Bungalow",{fs:12.5});lab(g,0,M(0.2)+14*k,o.code,{fs:10.5,w:500,c:"#6b736e"});
   }else if(o.t==="wc"){w=M(1.2);h=M(1.2);el("rect",{x:-w/2,y:-h/2,width:w,height:h,rx:M(0.1),fill:"#2f7fc1",stroke:"#fff","stroke-width":1.2*k},g);lab(g,0,-h/2-10*k,"WC",{fs:11.5})}
   else if(o.t==="benne"){w=M(o.L||5.5);h=M(o.l||2.3);el("path",{d:`M${-w/2} ${-h/2}H${w/2}L${w/2-M(0.5)} ${h/2}H${-w/2+M(0.5)}Z`,fill:"#8a8f8b",stroke:"#1f2622","stroke-width":1.5*k},g);lab(g,0,0,o.lab||"Benne",{fs:12,c:"#fff"})}
-  else if(o.t==="camion"){const tk=TRUCKS[o.k]||TRUCKS.semi;w=M(tk.L);h=M(tk.l);const cab=M(tk.p?1.7:2.4);
-    el("rect",{x:-w/2,y:-h/2,width:w-cab-M(0.2),height:h,fill:"#fff",stroke:"#5b6878","stroke-width":2*k},g);
-    el("rect",{x:w/2-cab,y:-h/2+M(0.1),width:cab,height:h-M(0.2),rx:M(0.3),fill:"#5b6878"},g);
+  else if(o.t==="camion"){const tk=TRUCKS[o.k]||TRUCKS.semi;w=M(tk.L);h=M(tk.l);
+    truck(g,o.k in TRUCKS?o.k:"semi",tk.L,tk.l,k);
     // aire de déchargement (1 m de chaque côté)
-    if(!tk.p)el("rect",{"pointer-events":"none",x:-w/2,y:-h/2-M(1),width:w,height:h+M(2),fill:"none",stroke:"#5b6878","stroke-width":1.2*k,"stroke-dasharray":`${4*k} ${4*k}`},g);
-    if(tk.p)lab(g,0,-h/2-10*k,tk.n,{fs:11.5});else lab(g,-cab/2,0,tk.n,{fs:12});
+    if(!tk.p)el("rect",{"pointer-events":"none",x:-w/2,y:-h/2-M(1),width:w,height:h+M(2),fill:"none",stroke:"#5b6878","stroke-width":1*k,"stroke-dasharray":`${4*k} ${4*k}`},g);
+    lab(g,0,-h/2-M(tk.p?0.2:1)-9*k,tk.n,{fs:11.5});
   }else if(o.t==="zone"){const z=ZONES[o.k]||ZONES.autre;w=M(o.L||10);h=M(o.l||6);
     el("rect",{x:-w/2,y:-h/2,width:w,height:h,fill:o.k==="stockage"?"url(#hz)":z.c,"fill-opacity":o.k==="stockage"?1:.22,stroke:z.c,"stroke-width":2.5*k,"stroke-dasharray":`${10*k} ${5*k}`},g);
     lab(g,0,-8*k,o.lab||z.n,{fs:13.5});lab(g,0,8*k,`${fmt(o.L||10,1)} × ${fmt(o.l||6,1)} m`,{fs:11,w:500,c:"#6b736e"});
