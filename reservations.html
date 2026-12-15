@@ -83,12 +83,14 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 {
 // Même enregistrement que la grille (même chantier) : la liste est gardée dans S.resa
 const KEY="mca-grille-v1";
-let D=null,G={nom:"",lots:[],ans:{},resa:{}};
+let D=null,TOUS=[],FAC=[],G={nom:"",lots:[],ans:{},resa:{}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const CL={"Reçu":"ok","Manquant":"ko","Relancé":"re","Sans objet":"na"};
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")G=Object.assign({nom:"",lots:[],ans:{}},s)}catch(e){}if(!G.resa||typeof G.resa!=="object")G.resa={};if(!G.resa.it)G.resa.it={};if(!G.resa.ent)G.resa.ent={}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")G=Object.assign({nom:"",lots:[],ans:{}},s)}catch(e){}if(!G.resa||typeof G.resa!=="object")G.resa={};if(!G.resa.it)G.resa.it={};if(!G.resa.ent)G.resa.ent={};
+  // charpente seule (traditionnelle, fermettes, portiques) : pas de lignes sur les murs
+  const l=(Array.isArray(G.lots)?G.lots:[]).filter(t=>t&&t!=="Aucun"),C=l.length&&!l.some(t=>FAC.includes(t));if(D)D.items=TOUS.filter(x=>!(C&&x.murs))}
 function save(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null")||{};s.nom=G.nom;s.resa=G.resa;if(!s.lots)s.lots=[];if(!s.ans)s.ans={};localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 const ik=x=>x.lot+"|"+x.el;
 const groups=()=>{const g=[];D.items.forEach(x=>{let l=g.find(y=>y.lot===x.lot);if(!l)g.push(l={lot:x.lot,items:[]});l.items.push(x)});return g};
@@ -122,6 +124,7 @@ $("cYes").onclick=()=>{G.resa={it:{},ent:{}};save();$("confirm").classList.remov
 window.addEventListener("storage",e=>{if(e.key===KEY&&D){load();$("nom").value=G.nom;render()}});
 fetch("data.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
   D=d.reservations;if(!D||!D.items||!D.items.length)throw new Error("onglet Réservations absent de l'Excel");
+  TOUS=D.items;FAC=d.ui.lots_facade;
   $("title").textContent=D.title?D.title.charAt(0)+D.title.slice(1).toLowerCase().replace("corps d'état","corps d'état"):"Réservations";
   $("intro").textContent=D.intro||"";load();$("nom").value=G.nom;render();
 }).catch(err=>{$("intro").textContent="";$("list").innerHTML=`<p class="err">Impossible de lire la liste (${esc(err.message)}). Ouvre la page par le lien en ligne ou un petit serveur local (voir README).</p>`});

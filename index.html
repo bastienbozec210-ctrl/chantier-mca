@@ -325,8 +325,10 @@ function setAns(k,v){
 }
 
 // ---------- réservations (page Réservations, même enregistrement) ----------
-function resaMissing(){const r=D.reservations;if(!r||!r.items)return 0;const it=(S.resa&&S.resa.it)||{};return r.items.filter(x=>{const st=(it[x.lot+"|"+x.el]||{}).st;return st!=="Reçu"&&st!=="Sans objet"}).length}
-function resaLine(){const r=D.reservations;if(!r||!r.items)return "";const it=(S.resa&&S.resa.it)||{},c={};r.items.forEach(x=>{const st=(it[x.lot+"|"+x.el]||{}).st||"à renseigner";c[st]=(c[st]||0)+1});
+// charpente seule (traditionnelle, fermettes, portiques) : les lignes sur les murs ne comptent pas
+function resaItems(){const r=D.reservations,l=getLots();return ((r&&r.items)||[]).filter(x=>!(x.murs&&l.length&&lotMode(l)==="C"))}
+function resaMissing(){const it=(S.resa&&S.resa.it)||{};return resaItems().filter(x=>{const st=(it[x.lot+"|"+x.el]||{}).st;return st!=="Reçu"&&st!=="Sans objet"}).length}
+function resaLine(){if(!resaItems().length)return "";const it=(S.resa&&S.resa.it)||{},c={};resaItems().forEach(x=>{const st=(it[x.lot+"|"+x.el]||{}).st||"à renseigner";c[st]=(c[st]||0)+1});
   return "Réservations des autres corps d'état : "+[["Reçu","reçu(s)"],["Manquant","manquant(s)"],["Relancé","relancé(s)"],["à renseigner","à renseigner"]].filter(([k])=>c[k]).map(([k,l])=>`${c[k]} ${l}`).join(" · ")}
 
 // ---------- récap ----------

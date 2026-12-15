@@ -739,7 +739,23 @@
      "Je ne sais pas",
      "Faire le point avec la liste de l'onglet Réservations (couverture, menuiseries, serrurerie, plafonds, sols, CVC, électricité)"
     ]
-   ]
+   ],
+   "charpente": {
+    "rules": [
+     [
+      "Oui",
+      "Vérifier qu'elles sont reportées sur les plans BE avant fabrication"
+     ],
+     [
+      "Non",
+      "Envoyer la demande de réservation MCA aux lots qui manquent et cocher la liste de l'onglet Réservations"
+     ],
+     [
+      "Je ne sais pas",
+      "Faire le point avec la liste de l'onglet Réservations (couverture, serrurerie, plafonds, sols, CVC, électricité)"
+     ]
+    ]
+   }
   },
   {
    "id": "TC01",
@@ -1064,15 +1080,18 @@
    },
    {
     "lot": "Menuiseries extérieures",
-    "el": "Dimensionnement des chevêtres souhaités en murs ossature bois"
+    "el": "Dimensionnement des chevêtres souhaités en murs ossature bois",
+    "murs": true
    },
    {
     "lot": "Menuiseries extérieures",
-    "el": "Repérage en plans des ouvrages"
+    "el": "Repérage en plans des ouvrages",
+    "murs": true
    },
    {
     "lot": "Menuiseries extérieures",
-    "el": "Fichiers DWG des profils (intégration aux plans de détails)"
+    "el": "Fichiers DWG des profils (intégration aux plans de détails)",
+    "murs": true
    },
    {
     "lot": "Serrurerie",
