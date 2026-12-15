@@ -9,7 +9,7 @@
   "aucun": "Aucun",
   "max_lots": 4,
   "commun_type": "Tous",
-  "commun_title": "PHASES COMMUNES À TOUS LES LOTS",
+  "commun_title": "QUESTIONS DU CHANTIER",
   "lots_charpente": [
    "Charpente traditionnelle",
    "Charpente fermettes",
@@ -169,232 +169,6 @@
  },
  "questions": [
   {
-   "id": "PH01",
-   "type": "Charpente traditionnelle",
-   "text": "STRUCTURE"
-  },
-  {
-   "id": "CTa",
-   "type": "Charpente traditionnelle",
-   "text": "Y a-t-il des pièces en lamellé-collé ?",
-   "list": "L_ON",
-   "rules": [
-    [
-     "Oui",
-     "Vérifier le délai du lamelliste et le poids des pièces"
-    ]
-   ]
-  },
-  {
-   "id": "PH02",
-   "type": "Charpente traditionnelle",
-   "text": "OUVERTURES ET CHEVÊTRES"
-  },
-  {
-   "id": "CTda",
-   "type": "Charpente traditionnelle",
-   "text": "Y a-t-il des chevêtres ou trémies (VMC, fenêtres de toit, conduits) ?",
-   "list": "L_ONS",
-   "rules": [
-    [
-     "Je ne sais pas",
-     "À poser la question"
-    ]
-   ]
-  },
-  {
-   "id": "CTdb",
-   "type": "Charpente traditionnelle",
-   "text": "Leurs positions sont-elles confirmées ?",
-   "list": "L_ON",
-   "parent": "CTda",
-   "cond": "Oui",
-   "rules": [
-    [
-     "Non",
-     "Obtenir les positions avant la taille"
-    ]
-   ]
-  },
-  {
-   "id": "PH04",
-   "type": "Charpente fermettes",
-   "text": "PLAN DE POSE"
-  },
-  {
-   "id": "FEa",
-   "type": "Charpente fermettes",
-   "text": "Le plan de pose des fermettes (BE) est-il validé ?",
-   "list": "L_ON",
-   "rules": [
-    [
-     "Non",
-     "Faire valider le plan de pose par le BE avant fabrication à l'atelier"
-    ]
-   ]
-  },
-  {
-   "id": "PH06",
-   "type": "Charpente fermettes",
-   "text": "OUVERTURES ET CHEVÊTRES"
-  },
-  {
-   "id": "FEea",
-   "type": "Charpente fermettes",
-   "text": "Y a-t-il des chevêtres ou trémies (VMC, fenêtres de toit, conduits) ?",
-   "list": "L_ONS",
-   "rules": [
-    [
-     "Je ne sais pas",
-     "À poser la question"
-    ]
-   ]
-  },
-  {
-   "id": "FEeb",
-   "type": "Charpente fermettes",
-   "text": "Leurs positions sont-elles confirmées ?",
-   "list": "L_ON",
-   "parent": "FEea",
-   "cond": "Oui",
-   "rules": [
-    [
-     "Non",
-     "Obtenir les positions avant la taille"
-    ]
-   ]
-  },
-  {
-   "id": "PH08",
-   "type": "Portiques / poteaux-poutres",
-   "text": "APPROVISIONNEMENT"
-  },
-  {
-   "id": "POa",
-   "type": "Portiques / poteaux-poutres",
-   "text": "Le délai du lamelliste est-il connu ?",
-   "list": "L_ON",
-   "rules": [
-    [
-     "Non",
-     "Demander le délai au lamelliste"
-    ]
-   ]
-  },
-  {
-   "id": "PH09",
-   "type": "Portiques / poteaux-poutres",
-   "text": "INTERFACE AVEC LE GROS ŒUVRE"
-  },
-  {
-   "id": "POb",
-   "type": "Portiques / poteaux-poutres",
-   "text": "Y a-t-il des platines ou ferrures scellées dans le béton ?",
-   "list": "L_ON"
-  },
-  {
-   "id": "POc",
-   "type": "Portiques / poteaux-poutres",
-   "text": "Le plan d'implantation est-il transmis au maçon ?",
-   "list": "L_ON",
-   "parent": "POb",
-   "cond": "Oui",
-   "rules": [
-    [
-     "Non",
-     "Envoyer le plan au maçon avant coulage"
-    ]
-   ]
-  },
-  {
-   "id": "PH11",
-   "type": "Portiques / poteaux-poutres",
-   "text": "CAISSONS ET ISOLATION"
-  },
-  {
-   "id": "POe",
-   "type": "Portiques / poteaux-poutres",
-   "text": "Des caissons de toiture sont-ils vendus ?",
-   "list": "L_ON"
-  },
-  {
-   "id": "POf",
-   "type": "Portiques / poteaux-poutres",
-   "text": "Le bâchage des caissons est-il prévu ?",
-   "list": "L_ON",
-   "parent": "POe",
-   "cond": "Oui",
-   "rules": [
-    [
-     "Non",
-     "Prévoir les bâches (obligatoire pour les caissons)"
-    ]
-   ]
-  },
-  {
-   "id": "PH15",
-   "type": "MOB",
-   "text": "BARDAGE"
-  },
-  {
-   "id": "MOdj",
-   "type": "MOB",
-   "text": "La référence du bardage commandée correspond-elle au devis ?",
-   "list": "L_ONSO",
-   "rules": [
-    [
-     "Non",
-     "Corriger la commande avant la pose du bardage en atelier (essence, profil, teinte)"
-    ]
-   ]
-  },
-  {
-   "id": "PH17",
-   "type": "FOB",
-   "text": "INTERFACE AVEC LE GROS ŒUVRE"
-  },
-  {
-   "id": "FOa",
-   "type": "FOB",
-   "text": "Les nez de dalle ont-ils été relevés ?",
-   "list": "L_ON",
-   "rules": [
-    [
-     "Non",
-     "Relever les tolérances du gros œuvre avant fabrication"
-    ]
-   ]
-  },
-  {
-   "id": "FOb",
-   "type": "FOB",
-   "text": "Les fixations au béton sont-elles définies ?",
-   "list": "L_ON",
-   "rules": [
-    [
-     "Non",
-     "Demander la note de calcul des fixations au BE"
-    ]
-   ]
-  },
-  {
-   "id": "PH20",
-   "type": "FOB",
-   "text": "BARDAGE"
-  },
-  {
-   "id": "FOdj",
-   "type": "FOB",
-   "text": "La référence du bardage commandée correspond-elle au devis ?",
-   "list": "L_ONSO",
-   "rules": [
-    [
-     "Non",
-     "Corriger la commande avant la pose du bardage en atelier (essence, profil, teinte)"
-    ]
-   ]
-  },
-  {
    "type": "Tous",
    "id": "PH30",
    "text": "1 · AVANT-PROJET : DOCUMENTS"
@@ -445,6 +219,165 @@
   },
   {
    "type": "Tous",
+   "id": "PH34",
+   "text": "1 · AVANT-PROJET : STRUCTURE"
+  },
+  {
+   "id": "FEa",
+   "type": "Tous",
+   "text": "Le plan de pose des fermettes (BE) est-il validé ?",
+   "list": "L_ON",
+   "rules": [
+    [
+     "Non",
+     "Faire valider le plan de pose par le BE avant fabrication à l'atelier"
+    ]
+   ],
+   "pour": [
+    "Charpente fermettes"
+   ]
+  },
+  {
+   "id": "CTa",
+   "type": "Tous",
+   "text": "Y a-t-il des pièces en lamellé-collé ?",
+   "list": "L_ON",
+   "rules": [
+    [
+     "Oui",
+     "Vérifier le délai du lamelliste et le poids des pièces"
+    ]
+   ],
+   "pour": [
+    "Charpente traditionnelle"
+   ]
+  },
+  {
+   "id": "POa",
+   "type": "Tous",
+   "text": "Le délai du lamelliste est-il connu ?",
+   "list": "L_ON",
+   "rules": [
+    [
+     "Non",
+     "Demander le délai au lamelliste"
+    ]
+   ],
+   "pour": [
+    "Portiques / poteaux-poutres"
+   ]
+  },
+  {
+   "id": "CTda",
+   "type": "Tous",
+   "text": "Y a-t-il des chevêtres ou trémies (VMC, fenêtres de toit, conduits) ?",
+   "list": "L_ONS",
+   "rules": [
+    [
+     "Je ne sais pas",
+     "À poser la question"
+    ]
+   ],
+   "pour": [
+    "Charpente traditionnelle",
+    "Charpente fermettes"
+   ]
+  },
+  {
+   "id": "CTdb",
+   "type": "Tous",
+   "text": "Leurs positions sont-elles confirmées ?",
+   "list": "L_ON",
+   "parent": "CTda",
+   "cond": "Oui",
+   "rules": [
+    [
+     "Non",
+     "Obtenir les positions avant la taille"
+    ]
+   ],
+   "pour": [
+    "Charpente traditionnelle",
+    "Charpente fermettes"
+   ]
+  },
+  {
+   "id": "POb",
+   "type": "Tous",
+   "text": "Y a-t-il des platines ou ferrures scellées dans le béton ?",
+   "list": "L_ON",
+   "pour": [
+    "Portiques / poteaux-poutres"
+   ]
+  },
+  {
+   "id": "POc",
+   "type": "Tous",
+   "text": "Le plan d'implantation est-il transmis au maçon ?",
+   "list": "L_ON",
+   "parent": "POb",
+   "cond": "Oui",
+   "rules": [
+    [
+     "Non",
+     "Envoyer le plan au maçon avant coulage"
+    ]
+   ],
+   "pour": [
+    "Portiques / poteaux-poutres"
+   ]
+  },
+  {
+   "id": "POe",
+   "type": "Tous",
+   "text": "Des caissons de toiture sont-ils vendus ?",
+   "list": "L_ON",
+   "pour": [
+    "Portiques / poteaux-poutres"
+   ]
+  },
+  {
+   "id": "POf",
+   "type": "Tous",
+   "text": "Le bâchage des caissons est-il prévu ?",
+   "list": "L_ON",
+   "parent": "POe",
+   "cond": "Oui",
+   "rules": [
+    [
+     "Non",
+     "Prévoir les bâches (obligatoire pour les caissons)"
+    ]
+   ],
+   "pour": [
+    "Portiques / poteaux-poutres"
+   ]
+  },
+  {
+   "id": "FOb",
+   "type": "Tous",
+   "text": "Les fixations au béton sont-elles définies ?",
+   "list": "L_ON",
+   "rules": [
+    [
+     "Non",
+     "Demander la note de calcul des fixations au BE"
+    ]
+   ],
+   "pour": [
+    "FOB"
+   ]
+  },
+  {
+   "type": "Tous",
+   "id": "PH35",
+   "text": "1 · AVANT-PROJET : BARDAGE, MENUISERIES ET COMMANDES",
+   "charpente": {
+    "text": "1 · AVANT-PROJET : COMMANDES"
+   }
+  },
+  {
+   "type": "Tous",
    "id": "AP02",
    "text": "Y a-t-il un échantillon de bardage à faire valider ?",
    "list": "L_ONS",
@@ -458,7 +391,10 @@
      "Regarder le CCTP ou demander à l'architecte"
     ]
    ],
-   "murs": true
+   "pour": [
+    "MOB",
+    "FOB"
+   ]
   },
   {
    "id": "AP09",
@@ -475,7 +411,10 @@
      "Regarder le CCTP ou demander à l'architecte"
     ]
    ],
-   "murs": true
+   "pour": [
+    "MOB",
+    "FOB"
+   ]
   },
   {
    "type": "Tous",
@@ -488,7 +427,10 @@
      "Vérifier les RAL sur le devis et les plans de l'architecte avant la commande des menuiseries"
     ]
    ],
-   "murs": true
+   "pour": [
+    "MOB",
+    "FOB"
+   ]
   },
   {
    "type": "Tous",
@@ -501,7 +443,10 @@
      "Vérifier le devis et les plans de l'architecte"
     ]
    ],
-   "murs": true
+   "pour": [
+    "MOB",
+    "FOB"
+   ]
   },
   {
    "type": "Tous",
@@ -510,7 +455,26 @@
    "list": "TEXTE",
    "parent": "AP04",
    "cond": "Oui",
-   "murs": true
+   "pour": [
+    "MOB",
+    "FOB"
+   ]
+  },
+  {
+   "id": "MOdj",
+   "type": "Tous",
+   "text": "La référence du bardage à commander correspond-elle au devis ?",
+   "list": "L_ONSO",
+   "rules": [
+    [
+     "Non",
+     "Corriger la référence avant de commander (essence, profil, teinte)"
+    ]
+   ],
+   "pour": [
+    "MOB",
+    "FOB"
+   ]
   },
   {
    "id": "TC13",
@@ -779,6 +743,21 @@
      "Non",
      "Se déplacer sur place pour vérifier et faire un relevé"
     ]
+   ]
+  },
+  {
+   "id": "FOa",
+   "type": "Tous",
+   "text": "Les nez de dalle ont-ils été relevés ?",
+   "list": "L_ON",
+   "rules": [
+    [
+     "Non",
+     "Relever les tolérances du gros œuvre avant fabrication"
+    ]
+   ],
+   "pour": [
+    "FOB"
    ]
   },
   {

@@ -151,7 +151,9 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const txt=t=>esc(t).replace(/ ([?!:;»])/g,"\u00a0$1"); // espace insécable devant la ponctuation (affichage seulement)
 let D,U,S={nom:"",lots:[],ans:{}},R=null;
 
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object"){S.nom=s.nom||"";S.lots=Array.isArray(s.lots)?s.lots:[];S.ans=s.ans&&typeof s.ans==="object"?s.ans:{};if(s.resa&&typeof s.resa==="object")S.resa=s.resa}}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object"){S.nom=s.nom||"";S.lots=Array.isArray(s.lots)?s.lots:[];S.ans=s.ans&&typeof s.ans==="object"?s.ans:{};if(s.resa&&typeof s.resa==="object")S.resa=s.resa;
+  // anciennes réponses « par type de chantier » : reprises dans les phases
+  const al={FOdj:"MOdj",FEea:"CTda",FEeb:"CTdb"};for(const k of Object.keys(S.ans)){const m=k.match(/^L\d~.+~(\w+)$/);if(m){const n="C~Tous~"+(al[m[1]]||m[1]);if(!S.ans[n])S.ans[n]=S.ans[k];delete S.ans[k]}}}}catch(e){}}
 function save(){try{let o=null;try{o=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
   const out=Object.assign({},S);delete out.wipe;if(!S.wipe&&o&&o.resa)out.resa=o.resa;
   localStorage.setItem(KEY,JSON.stringify(out));if(out.resa)S.resa=out.resa;else delete S.resa;delete S.wipe}catch(e){}}
@@ -179,11 +181,10 @@ function compute(){
   lotQs.forEach(q=>{if(S.lots[q.k]&&!q.opts.includes(S.lots[q.k]))S.lots[q.k]=""});
   const blocks=[];
   if(lots.length)blocks.push({key:"C",type:U.commun_type,title:U.commun_title});
-  lots.forEach((t,i)=>blocks.push({key:"L"+(i+1),type:t,title:`LOT ${i+1} — ${t.toUpperCase()}`}));
   const keep=new Set(),consOf={};
   for(const b of blocks){
-    // charpente seule (ni MOB ni FOB) : pas de questions sur les murs, et textes adaptés
-    const qs=D.questions.filter(q=>q.type===b.type&&!(q.murs&&mode==="C")).map(q=>mode==="C"&&q.charpente?{...q,...q.charpente}:q);
+    // « pour » : question réservée à certains types ; « charpente » : texte adapté s'il n'y a ni MOB ni FOB
+    const qs=D.questions.filter(q=>q.type===b.type&&(!q.pour||q.pour.some(t=>lots.includes(t)))).map(q=>mode==="C"&&q.charpente?{...q,...q.charpente}:q);
     const byId={};qs.forEach(q=>byId[q.id]=q);
     const ak=id=>`${b.key}~${b.type}~${id}`;
     const opts=q=>{const dl=U.dyn_lists[q.list];return D.lists[dl?dl[mode]:q.list]||[]};
@@ -251,18 +252,17 @@ const flat=b=>b.items.flatMap(x=>x.ph?x.items:[x]);
 
 // ---------- sommaire par phase ----------
 // chaque entrée regroupe des phases qui se suivent dans la grille
-const GROUPES=[["📐","Avant-projet",["PH30","PH32","PH24","PH25"]],["🏗️","Préparation",["PH31"]],["🚚","Avant le départ",["PH23"]]];
+const GROUPES=[["📐","Avant-projet",["PH30","PH34","PH35","PH32","PH24","PH25"]],["🏗️","Préparation",["PH31"]],["🚚","Avant le départ",["PH23"]]];
 let somCur="s-type",somLock=0;
 function sommaire(){
   const it=[["s-type","📋","Type de chantier",R.lotQs.filter(q=>!S.lots[q.k]).length]],out=[];
   const b1=(id,ic,n,r)=>`<button type="button" data-s="${id}"><span class="ic" aria-hidden="true">${ic}</span><span>${esc(n)}</span><span class="nb${r?"":" ok"}" aria-label="${r?r+" sans réponse":"terminé"}">${r||"✓"}</span></button>`;
   out.push(b1(...it[0]));
   const left=x=>x.filter(i=>!i.a).length;
-  const com=R.blocks.find(b=>b.key==="C"),lots=R.blocks.filter(b=>b.key!=="C");
+  const com=R.blocks.find(b=>b.key==="C");
   if(com){const ph=com.items.filter(x=>x.ph);
     GROUPES.forEach(([ic,n,ids])=>{const p=ph.filter(x=>ids.includes(x.id));if(p.length)out.push(b1("s-"+p[0].id,ic,n,left(p.flatMap(x=>x.items))))});
     const reste=ph.filter(x=>!GROUPES.some(g=>g[2].includes(x.id)));if(reste.length)out.push(b1("s-"+reste[0].id,"📌","Autres points",left(reste.flatMap(x=>x.items))))}
-  if(lots.length)out.push(b1("s-"+lots[0].key,"🪵",lots.length>1?"Par type de chantier":lots[0].type,left(lots.flatMap(flat))));
   $("som").innerHTML=out.join("");if(!document.getElementById(somCur))somCur="s-type";somMark();
 }
 function somMark(){
@@ -343,7 +343,7 @@ function recap(){
     L.push("");L.push(b.title);
     it.forEach(x=>L.push(`- ${x.q.text} → ${x.a}\n  À prévoir : ${x.c}`));
   }
-  const miss=R.blocks.flatMap(b=>flat(b).filter(x=>!x.a).map(x=>`- [${b.key==="C"?"Commun":b.title}] ${x.q.text}`));
+  const miss=R.blocks.flatMap(b=>flat(b).filter(x=>!x.a).map(x=>`- ${x.q.text}`));
   if(miss.length){L.push("");L.push("QUESTIONS SANS RÉPONSE");L.push(...miss)}
   return L.join("\n");
 }
