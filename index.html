@@ -43,6 +43,9 @@ button,input,select{font:inherit;color:inherit}
 .bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:9px max(4vw,14px)}
 .cnt{max-width:860px;margin:0 auto;font-weight:600;font-size:15px;color:var(--mute)}
 .cnt b{font-family:"Barlow Condensed",sans-serif;font-size:22px;margin-right:2px}
+.lat{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 12px;font-weight:600;color:var(--mute);cursor:pointer}.lat:hover{border-color:var(--gt)}.lat:focus-visible{outline:3px solid var(--gold)}
+@media(max-width:600px){.cnt .lg{display:none}.cnt{font-size:14px;white-space:nowrap}.lat{padding:0 8px}}
+.q.flash{animation:fl 1.6s}@keyframes fl{0%,60%{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}}
 .cnt .z{color:var(--ort)}.cnt .p{color:var(--gt)}
 main{max-width:860px;margin:0 auto;padding:18px max(3vw,12px) 70px}
 .lot{display:flex;align-items:center;gap:10px;background:var(--g);color:#fff;font:700 clamp(20px,4.5vw,25px) "Barlow Condensed",sans-serif;letter-spacing:.03em;padding:14px 18px;border-radius:14px;margin:44px 0 6px;border-left:6px solid var(--gold)}
@@ -212,7 +215,7 @@ function compute(){
       if(!q.list){phase={ph:q.text,id:q.id,items:[]};b.items.push(phase);continue}
       if(!vis(q))continue;
       const a=ans(q.id);if(a)keep.add(ak(q.id));
-      const it={q,key:ak(q.id),a,opts:opts(q),c:a?consigne(q,a,ans,b.key,consOf):""};
+      const it={q,key:ak(q.id),a,opts:opts(q),c:a?consigne(q,a,ans,b.key,consOf):"",later:a===PE,miss:!a&&!(q.list==="RAL"&&ans(q.parent)===PE)}; // RAL pas encore vérifiés : les lignes peuvent attendre
       b.cons[q.id]=it.c;
       (phase?phase.items:b.items).push(it);
     }
@@ -224,7 +227,9 @@ function compute(){
   for(const k of Object.keys(S.ans))if(!keep.has(k))delete S.ans[k];
   return {lots,mode,lotQs,blocks};
 }
+const PE="Pas encore"; // « Pas encore » : même consigne que « Non », mais rangée dans « à faire plus tard »
 function consigne(q,a,ans,bk,consOf){
+  if(a===PE)a="Non";
   const rp=(U.remplace||{})[q.id];if(rp&&ans(rp.si)===rp.rep)return rp.texte; // grue du maçon prise : pas d'autre grue proposée
   const pa=q.parent?ans(q.parent):"";
   let c=D.combos[`${q.id}|${pa}|${a}`];if(c)return c;
@@ -264,7 +269,7 @@ function sommaire(){
   const it=[["s-type","📋","Type de chantier",R.lotQs.filter(q=>!S.lots[q.k]).length]],out=[];
   const b1=(id,ic,n,r)=>`<button type="button" data-s="${id}"><span class="ic" aria-hidden="true">${ic}</span><span>${esc(n)}</span><span class="nb${r?"":" ok"}" aria-label="${r?r+" sans réponse":"terminé"}">${r||"✓"}</span></button>`;
   out.push(b1(...it[0]));
-  const left=x=>x.filter(i=>!i.a).length;
+  const left=x=>x.filter(i=>i.miss).length;
   const com=R.blocks.find(b=>b.key==="C");
   if(com){const ph=com.items.filter(x=>x.ph);
     GROUPES.forEach(([ic,n,ids])=>{const p=ph.filter(x=>ids.includes(x.id));if(p.length)out.push(b1("s-"+p[0].id,ic,n,left(p.flatMap(x=>x.items))))});
@@ -283,6 +288,9 @@ function somSpy(){
 }
 $("som").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const t=document.getElementById(b.dataset.s);if(!t)return;
   somCur=b.dataset.s;somLock=Date.now()+900;somMark();t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})});
+let latI=null;$("cnt").addEventListener("click",e=>{if(!e.target.closest(".lat"))return; // va à la question « Pas encore » suivante, en boucle
+  const l=[...document.querySelectorAll(".q.later")];if(!l.length)return;const key=q=>q.querySelector(".opt[data-k]").dataset.k,q=l[(l.findIndex(x=>key(x)===latI)+1)%l.length];latI=key(q);
+  q.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"center"});q.classList.remove("flash");void q.offsetWidth;q.classList.add("flash")});
 let somT=0;window.addEventListener("scroll",()=>{if(!somT)somT=requestAnimationFrame(()=>{somT=0;if(R)somSpy()})},{passive:true});
 
 // ---------- RAL des menuiseries : une ligne par menuiserie (matière, côté, RAL), gardées dans une seule réponse ----------
@@ -296,7 +304,7 @@ function ralCtl(key,a){const l=ralRows(a);return `<div class="ans"><div class="r
 function ralSave(box){ // sans redessiner la grille : on ne perd pas la case en cours
   const v=[...box.querySelectorAll(".ralr")].map(w=>[...w.querySelectorAll("select,input")].map(e=>e.value.replace(/\s+/g," ").trim())).filter(x=>x.some(Boolean)).map(x=>x.join("\t")).join("\n"),k=box.dataset.ral;
   if(v)S.ans[k]=v;else delete S.ans[k];
-  R=compute();save();box.closest(".q").classList.toggle("todo",!v);totaux()}
+  R=compute();save();box.closest(".q").classList.toggle("todo",R.blocks.flatMap(flat).some(x=>x.key===k&&x.miss));totaux()}
 
 // ---------- affichage ----------
 function ansCtl(key,a,opts,label,free){
@@ -310,12 +318,12 @@ function ansCtl(key,a,opts,label,free){
   }
   return h+`<div class="pa">${a?esc(a):"— sans réponse —"}</div></div>`;
 }
-function consHtml(c){if(!c)return "";const k=consClass(c);return `<div class="cons ${k}">${k==="in"?"➜ ":""}${txt(c)}</div>`}
+function consHtml(c,later){if(!c)return "";if(later)return `<div class="cons qq">Plus tard : ${txt(c)}</div>`;const k=consClass(c);return `<div class="cons ${k}">${k==="in"?"➜ ":""}${txt(c)}</div>`}
 function totaux(){
-  const its=R.blocks.flatMap(flat),todo=R.lotQs.filter(q=>!S.lots[q.k]).length+its.filter(x=>!x.a).length,pts=its.filter(x=>x.c).length;
-  $("cnt").innerHTML=`<b class="z">${todo}</b> question${todo>1?"s":""} sans réponse · <b class="p">${pts}</b> point${pts>1?"s":""} à prévoir`;
-  R.todo=todo;R.pts=pts;sommaire();
-  $("ph").innerHTML=`<img src="logo.svg" alt="MCA Scop"><h1>Préparation de chantier${S.nom?" — "+esc(S.nom):""}</h1><p>${R.lots.length?"Lots : "+esc(R.lots.join(", "))+" · ":""}${todo} question(s) sans réponse · ${pts} point(s) à prévoir · ${new Date().toLocaleDateString("fr-FR")}</p>`;
+  const its=R.blocks.flatMap(flat),todo=R.lotQs.filter(q=>!S.lots[q.k]).length+its.filter(x=>x.miss).length,pts=its.filter(x=>x.c&&!x.later).length,lat=its.filter(x=>x.later).length;
+  $("cnt").innerHTML=`<b class="z">${todo}</b> <span class="lg">question${todo>1?"s":""} </span>sans réponse · <b class="p">${pts}</b> <span class="lg">point${pts>1?"s":""} </span>à prévoir`+(lat?` · <button type="button" class="lat" title="Aller à la question suivante"><b>${lat}</b> <span class="lg">à faire </span>plus tard</button>`:"");
+  R.todo=todo;R.pts=pts;R.lat=lat;sommaire();
+  $("ph").innerHTML=`<img src="logo.svg" alt="MCA Scop"><h1>Préparation de chantier${S.nom?" — "+esc(S.nom):""}</h1><p>${R.lots.length?"Lots : "+esc(R.lots.join(", "))+" · ":""}${todo} question(s) sans réponse · ${pts} point(s) à prévoir${lat?` · ${lat} à faire plus tard`:""} · ${new Date().toLocaleDateString("fr-FR")}</p>`;
 }
 function render(){
   const f=document.activeElement,fk=f&&f.dataset?f.dataset.k:null,fv=f&&f.dataset?f.dataset.v:null;
@@ -330,7 +338,7 @@ function render(){
     h+=`<h2 class="lot" id="s-${b.key}">${esc(b.title)}</h2>`;
     const one=it=>{
       const sub=!!it.q.parent;if(!sub)n++;
-      return `<div class="q${sub?" sub":""}${it.a?"":" todo"}${n%2===0?" alt":""}"><div class="qh">${sub?`<span class="arr">↳</span>`:`<span class="num">${n}</span>`}<span class="qt">${txt(it.q.text)}</span>${toolLink(it.q)}</div>${it.q.list==="RAL"?ralCtl(it.key,it.a):ansCtl(it.key,it.a,it.opts,it.q.text,it.q.list==="TEXTE")}${consHtml(it.c)}</div>`;
+      return `<div class="q${sub?" sub":""}${it.miss?" todo":""}${it.later?" later":""}${n%2===0?" alt":""}"><div class="qh">${sub?`<span class="arr">↳</span>`:`<span class="num">${n}</span>`}<span class="qt">${txt(it.q.text)}</span>${toolLink(it.q)}</div>${it.q.list==="RAL"?ralCtl(it.key,it.a):ansCtl(it.key,it.a,it.opts,it.q.text,it.q.list==="TEXTE")}${consHtml(it.c,it.later)}</div>`;
     };
     for(const x of b.items){
       if(x.ph){h+=`<h3 class="ph"${b.key==="C"?` id="s-${x.id}"`:""}>${esc(x.ph)}</h3>`+x.items.map(one).join("")}
@@ -359,15 +367,16 @@ function recap(){
   const L=[];L.push("PRÉPARATION DE CHANTIER"+(S.nom?" — "+S.nom:""));
   L.push("Date : "+new Date().toLocaleDateString("fr-FR"));
   L.push("Lots : "+(R.lots.length?R.lots.map((t,i)=>`${i+1}. ${t}`).join(" · "):"aucun"));
-  L.push(`${R.todo} question(s) sans réponse · ${R.pts} point(s) à prévoir`);
+  L.push(`${R.todo} question(s) sans réponse · ${R.pts} point(s) à prévoir${R.lat?` · ${R.lat} à faire plus tard`:""}`);
   if(resaLine())L.push(resaLine());
   for(const b of R.blocks){
-    const it=flat(b).filter(x=>x.c);if(!it.length)continue;
+    const it=flat(b).filter(x=>x.c&&!x.later);if(!it.length)continue;
     L.push("");L.push(b.title);
     it.forEach(x=>L.push(`- ${x.q.text} → ${x.a}\n  À prévoir : ${x.c}`));
   }
+  const pl=R.blocks.flatMap(flat).filter(x=>x.later);if(pl.length)L.push("","À FAIRE PLUS TARD",...pl.map(x=>`- ${x.q.text}${x.c?"\n  "+x.c:""}`));
   const ral=R.blocks.flatMap(flat).find(x=>x.q.list==="RAL"&&x.a);if(ral)L.push("","RAL DES MENUISERIES",...ralTxt(ral.a).split("\n").map(t=>"- "+t));
-  const miss=R.blocks.flatMap(b=>flat(b).filter(x=>!x.a).map(x=>`- ${x.q.text}`));
+  const miss=R.blocks.flatMap(b=>flat(b).filter(x=>x.miss).map(x=>`- ${x.q.text}`));
   if(miss.length){L.push("");L.push("QUESTIONS SANS RÉPONSE");L.push(...miss)}
   return L.join("\n");
 }
@@ -403,12 +412,12 @@ function buildPDF(){
   doc.setFont("helvetica","normal");doc.setFontSize(10);doc.text(pt((S.nom||"Chantier sans nom")+" · "+new Date().toLocaleDateString("fr-FR")),LOGO?M+52:M,23);
   y=38;
   txt("Lots : "+(R.lots.length?R.lots.map((t,i)=>`${i+1}. ${t}`).join("  ·  "):"aucun"),M,TW,10.5,"bold");
-  txt(`${R.todo} question(s) sans réponse · ${R.pts} point(s) à prévoir`,M,TW,10,"normal",[91,104,120]);y+=3;
+  txt(`${R.todo} question(s) sans réponse · ${R.pts} point(s) à prévoir${R.lat?` · ${R.lat} à faire plus tard`:""}`,M,TW,10,"normal",[91,104,120]);y+=3;
   const item=x=>{
     need(14);
     txt(x.q.text,M+2,TW-4,10.5,"bold");
-    txt(x.a?"Réponse : "+(x.q.list==="RAL"?ralTxt(x.a).replace(/\n/g," ; "):x.a):"Réponse : — (sans réponse)",M+2,TW-4,10,"normal",x.a?[20,32,46]:[192,57,43]);
-    if(x.c){const s=sym(x.c),col=CC[s]||[208,106,38];y+=1;const y0=y;txt((s?"":"-> ")+x.c,M+5,TW-8,10,"normal",[40,40,40]);doc.setFillColor(...col);doc.rect(M+2,y0,1.2,Math.max(y-y0,4),"F")}
+    txt(x.a?"Réponse : "+(x.q.list==="RAL"?ralTxt(x.a).replace(/\n/g," ; "):x.a):"Réponse : — (sans réponse)",M+2,TW-4,10,"normal",x.a||!x.miss?[20,32,46]:[192,57,43]);
+    if(x.c){const s=x.later?"?":sym(x.c),col=CC[s]||[208,106,38];y+=1;const y0=y;txt((x.later?"Plus tard : ":s?"":"-> ")+x.c,M+5,TW-8,10,"normal",[40,40,40]);doc.setFillColor(...col);doc.rect(M+2,y0,1.2,Math.max(y-y0,4),"F")}
     y+=2.5;doc.setDrawColor(225,225,225);doc.line(M,y,W-M,y);y+=2.5;
   };
   for(const b of R.blocks){

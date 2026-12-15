@@ -165,6 +165,23 @@
    "15 à 26 m",
    "26 à 29 m",
    "Plus de 29 m"
+  ],
+  "L_ONE": [
+   "Oui",
+   "Pas encore",
+   "Non"
+  ],
+  "L_ONSE": [
+   "Oui",
+   "Pas encore",
+   "Non",
+   "Je ne sais pas"
+  ],
+  "L_ONSOE": [
+   "Oui",
+   "Pas encore",
+   "Non",
+   "Sans objet"
   ]
  },
  "questions": [
@@ -193,7 +210,7 @@
    "type": "Tous",
    "id": "AP01",
    "text": "Les plans de l'architecte sont-ils à jour ?",
-   "list": "L_ONS",
+   "list": "L_ONSE",
    "rules": [
     [
      "Non",
@@ -209,7 +226,7 @@
    "id": "AP10",
    "type": "Tous",
    "text": "Les demandes de réservations sont-elles envoyées aux autres lots ?",
-   "list": "L_ON",
+   "list": "L_ONE",
    "rules": [
     [
      "Non",
@@ -226,7 +243,7 @@
    "id": "FEa",
    "type": "Tous",
    "text": "Le plan de pose des fermettes (BE) est-il validé ?",
-   "list": "L_ON",
+   "list": "L_ONE",
    "rules": [
     [
      "Non",
@@ -256,7 +273,7 @@
    "id": "POa",
    "type": "Tous",
    "text": "Le délai du lamelliste est-il connu ?",
-   "list": "L_ON",
+   "list": "L_ONE",
    "rules": [
     [
      "Non",
@@ -287,7 +304,7 @@
    "id": "CTdb",
    "type": "Tous",
    "text": "Leurs positions sont-elles confirmées ?",
-   "list": "L_ON",
+   "list": "L_ONE",
    "parent": "CTda",
    "cond": "Oui",
    "rules": [
@@ -314,7 +331,7 @@
    "id": "POc",
    "type": "Tous",
    "text": "Le plan d'implantation est-il transmis au maçon ?",
-   "list": "L_ON",
+   "list": "L_ONE",
    "parent": "POb",
    "cond": "Oui",
    "rules": [
@@ -340,7 +357,7 @@
    "id": "POf",
    "type": "Tous",
    "text": "Le bâchage des caissons est-il prévu ?",
-   "list": "L_ON",
+   "list": "L_ONE",
    "parent": "POe",
    "cond": "Oui",
    "rules": [
@@ -357,7 +374,7 @@
    "id": "FOb",
    "type": "Tous",
    "text": "Les fixations au béton sont-elles définies ?",
-   "list": "L_ON",
+   "list": "L_ONE",
    "rules": [
     [
      "Non",
@@ -390,7 +407,7 @@
    "id": "MOdj",
    "type": "Tous",
    "text": "La référence correspond-elle au devis ?",
-   "list": "L_ON",
+   "list": "L_ONE",
    "rules": [
     [
      "Non",
@@ -450,7 +467,7 @@
    "type": "Tous",
    "id": "AP03",
    "text": "Les RAL des menuiseries sont-ils vérifiés (intérieur et extérieur) ?",
-   "list": "L_ONSO",
+   "list": "L_ONSOE",
    "rules": [
     [
      "Non",
@@ -470,6 +487,7 @@
    "parent": "AP03",
    "cond": [
     "Oui",
+    "Pas encore",
     "Non"
    ],
    "pour": [
@@ -509,7 +527,7 @@
    "id": "TC13",
    "type": "Tous",
    "text": "Les commandes (menuiseries, bardage, isolant, autres) sont-elles passées ?",
-   "list": "L_ONS",
+   "list": "L_ONSE",
    "rules": [
     [
      "Non",
@@ -654,7 +672,7 @@
    "id": "AP11",
    "type": "Tous",
    "text": "Le plan d'installation de chantier (PIC) est-il prêt ?",
-   "list": "L_ON",
+   "list": "L_ONE",
    "rules": [
     [
      "Non",
@@ -730,7 +748,7 @@
    "id": "TC22",
    "type": "Tous",
    "text": "Toutes les réservations sont-elles reçues avant la fabrication ?",
-   "list": "L_ONS",
+   "list": "L_ONSE",
    "rules": [
     [
      "Oui",
@@ -766,7 +784,7 @@
    "id": "TC01",
    "type": "Tous",
    "text": "Le travail du maçon a-t-il été vérifié sur place (relevé, implantation, arases, réservations) ?",
-   "list": "L_ON",
+   "list": "L_ONE",
    "rules": [
     [
      "Non",
@@ -778,7 +796,7 @@
    "id": "FOa",
    "type": "Tous",
    "text": "Les nez de dalle ont-ils été relevés ?",
-   "list": "L_ON",
+   "list": "L_ONE",
    "rules": [
     [
      "Non",
@@ -793,7 +811,7 @@
    "id": "TC20",
    "type": "Tous",
    "text": "Le plan de chargement du BE (dimensions et poids des éléments) est-il disponible ?",
-   "list": "L_ON",
+   "list": "L_ONE",
    "rules": [
     [
      "Non",
@@ -805,7 +823,7 @@
    "id": "TC16",
    "type": "Tous",
    "text": "Le chantier est-il inscrit au planning de l'atelier ?",
-   "list": "L_ON",
+   "list": "L_ONE",
    "rules": [
     [
      "Non",
@@ -830,7 +848,7 @@
    "id": "TC19",
    "type": "Tous",
    "text": "Le chargement (matériel et quincaillerie) est-il pointé avant le départ du camion ?",
-   "list": "L_ONS",
+   "list": "L_ONSE",
    "rules": [
     [
      "Non",
@@ -846,7 +864,7 @@
    "id": "TC21",
    "type": "Tous",
    "text": "Toute l'équipe a-t-elle ses EPI (casque, harnais, chaussures, gants, lunettes) ?",
-   "list": "L_ON",
+   "list": "L_ONE",
    "rules": [
     [
      "Non",
