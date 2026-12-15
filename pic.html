@@ -78,7 +78,7 @@ aside{counter-reset:st}aside .box h2 .n{counter-increment:st}aside .box h2 .n::b
   @page{size:A3 landscape;margin:8mm}
   body>*:not(#printArea){display:none!important}
   #printArea{display:block!important}
-  #printArea svg{width:100%;height:auto;display:block}
+  #printArea svg{width:100%;height:auto;max-height:99vh;display:block}
 }
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chantier MCA">
@@ -141,7 +141,7 @@ aside{counter-reset:st}aside .box h2 .n{counter-increment:st}aside .box h2 .n::b
 
   <section class="box">
     <h2><span class="n"></span>Légende</h2>
-    <p>Décoche ce que tu ne veux pas, change le texte si besoin. Elle sort à droite du plan à l'impression.</p>
+    <p>Décoche ce que tu ne veux pas, change le texte si besoin. Elle s'affiche sous le plan et sort à l'impression.</p>
     <div class="leg" id="leg"></div>
     <button class="btn" id="bLeg" type="button">+ Ajouter une ligne</button>
   </section>
@@ -334,7 +334,7 @@ $("bUncut").onclick=async()=>{if(busy)return;busy=true;try{const o=await getPlan
 
 // ---------- vue (viewBox en pixels du plan) ----------
 let V={x:0,y:0,w:1600,h:1100};
-function fit(){const r=sv.getBoundingClientRect(),W=P.W,H=P.Hpx,a=r.width/Math.max(1,r.height);let w=W*1.04,h=H*1.04;if(w/h<a)w=h*a;else h=w/a;V={x:W/2-w/2,y:H/2-h/2,w,h};setVB()}
+function fit(){const r=sv.getBoundingClientRect(),W=P.W,H=P.Hpx+legH(),a=r.width/Math.max(1,r.height);let w=W*1.04,h=H*1.04;if(w/h<a)w=h*a;else h=w/a;V={x:W/2-w/2,y:H/2-h/2,w,h};setVB()}
 function setVB(){const r=sv.getBoundingClientRect(),a=r.width/Math.max(1,r.height);V.h=V.w/a;sv.setAttribute("viewBox",`${V.x} ${V.y} ${V.w} ${V.h}`);hud()}
 const pxPerScreen=()=>V.w/Math.max(1,sv.getBoundingClientRect().width); // px plan par px écran
 function zoomAt(f,cx,cy){const r=sv.getBoundingClientRect();const px=V.x+(cx-r.left)/r.width*V.w,py=V.y+(cy-r.top)/r.height*V.h;const nw=Math.min(Math.max(V.w*f,20),Math.max(P.W,P.Hpx)*8);const k=nw/V.w;V.x=px-(px-V.x)*k;V.y=py-(py-V.y)*k;V.w=nw;setVB();draw()}
@@ -435,6 +435,7 @@ function draw(target,kx){
   if(!target&&cut&&cut.a){const a=cut.a,b=cut.m||a;el("rect",{x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),width:Math.abs(a.x-b.x),height:Math.abs(a.y-b.y),fill:"#d06a26","fill-opacity":.2,stroke:"#d06a26","stroke-width":2.5*k},s)}
   if(!target&&fence){const g=el("g",{},s),cc=fence.kind==="cote"?"#1f5fa8":fence.k?LIM[fence.k].c:"#d06a26",all=[...fence.pts,fence.m].filter(Boolean);if(fence.k&&LIM[fence.k].z&&all.length>2)el("polygon",{points:all.map(p=>p.x+","+p.y).join(" "),fill:cc,"fill-opacity":.15},g);if(fence.k&&LIM[fence.k].s==="bande"&&all.length>1)el("polyline",{points:all.map(p=>p.x+","+p.y).join(" "),fill:"none",stroke:cc,"stroke-opacity":.22,"stroke-width":M(3),"stroke-linejoin":"round"},g);if(fence.pts.length)el("polyline",{points:all.map(p=>p.x+","+p.y).join(" "),fill:"none",stroke:cc,"stroke-width":3*k,"stroke-dasharray":`${8*k} ${5*k}`},g);fence.pts.forEach(p=>el("circle",{cx:p.x,cy:p.y,r:5*k,fill:cc},g));
     if(all.length>=2){const a=all[all.length-2],b=all[all.length-1],tot=plen(all);lab(g,(a.x+b.x)/2,(a.y+b.y)/2-14*k,`${fmt(Math.hypot(b.x-a.x,b.y-a.y)/P.ppm,2)} m${all.length>2?` · total ${fmt(tot,2)} m`:""}`,{fs:14,c:cc})}}
+  drawLegend(s);
   // nord
   drawNorth(s,target?{x:P.W-50*k,y:60*k}:null,k);
   $("empty").style.display=IMG||P.els.length?"none":"grid";
@@ -822,6 +823,20 @@ const legOf=k=>(P.leg||{})[k]||{};
 function legendItems(){ // ce qui sort vraiment : lignes cochées, textes modifiés, lignes ajoutées
   return [...legAuto().filter(x=>!legOf(x[0]).off).map(([k,c,n,s,ch])=>[c,legOf(k).n||n,s,ch]),...(P.legX||[]).filter(x=>x.n).map(x=>[x.c,x.n,""])];
 }
+// légende sous le plan, en colonnes ; même dessin à l'écran et à l'impression
+const coupe=(n,max)=>{const ls=[];let l="";String(n).split(/\s+/).forEach(m=>{if(l&&(l+" "+m).length>max){ls.push(l);l=m}else l=l?l+" "+m:m});ls.push(l);return ls};
+function legLay(){
+  const k=Math.max(P.W,P.Hpx)/1400,its=legendItems().map(([c,n,st,ch])=>({c,st,ch,ls:coupe(n,40)}));if(!its.length)return{k,h:0,its};
+  const nc=Math.max(1,Math.floor((P.W-30*k)/(335*k))),cap=Math.max(2,Math.ceil(its.reduce((t,i)=>t+i.ls.length,0)/nc));let c=0,l=0,mx=0;
+  its.forEach(i=>{if(l&&l+i.ls.length>cap&&c<nc-1){c++;l=0}i.x=c;i.y=l;l+=i.ls.length;mx=Math.max(mx,l)});
+  return{k,its,h:(54+mx*24)*k}}
+const legH=()=>legLay().h;
+function drawLegend(s){
+  const{k,its,h}=legLay();if(!h)return;const y0=P.Hpx,g=el("g",{"pointer-events":"none"},s),T=(x,y,t,fs,w)=>{el("text",{x,y,"font-size":fs*k,"font-weight":w,fill:"#1f2622","font-family":"Barlow,system-ui,sans-serif"},g).textContent=t};
+  el("rect",{x:0,y:y0,width:P.W,height:h,fill:"#fff"},g);el("line",{x1:0,x2:P.W,y1:y0,y2:y0,stroke:"#1e4632","stroke-width":2*k},g);
+  T(24*k,y0+28*k,"LÉGENDE",17,700);
+  its.forEach(i=>{const x=(24+i.x*335)*k,y=y0+(54+i.y*24)*k;swatch(el("g",{transform:`translate(${x} ${y-12.5*k}) scale(${k*1.15})`},g),i.c,i.st,i.ch);i.ls.forEach((t,j)=>T(x+34*k,y+j*24*k*.8,t,15,500))});
+}
 let legSig=null;
 function legPanel(force){
   const A=legAuto(),sig=JSON.stringify([A,(P.legX||[]).length]);if(!force&&sig===legSig)return;legSig=sig;
@@ -833,14 +848,14 @@ function legPanel(force){
 $("leg").addEventListener("input",e=>{const d=e.target.closest("div"),k=d.dataset.lk,v=e.target;
   if(k){P.leg={...P.leg,[k]:{...legOf(k),...(v.type==="checkbox"?{off:!v.checked}:{n:v.value.trim()})}};d.classList.toggle("off",!!legOf(k).off)}
   else P.legX[+d.dataset.lx][v.type==="color"?"c":"n"]=v.value;
-  save()});
-$("leg").addEventListener("click",e=>{if(!e.target.closest("button"))return;P.legX.splice(+e.target.closest("div").dataset.lx,1);save();legPanel(true)});
+  save();draw()});
+$("leg").addEventListener("click",e=>{if(!e.target.closest("button"))return;P.legX.splice(+e.target.closest("div").dataset.lx,1);save();legPanel(true);draw()});
 $("bLeg").onclick=()=>{P.legX=[...(P.legX||[]),{c:"#f04de6",n:""}];save();legPanel(true);const t=$("leg").querySelectorAll("[data-lx] input[type=text]");t[t.length-1].focus()};
 function exportSvg(){
   // tout le plan, plus un cartouche à droite
-  const W=P.W,H=P.Hpx,cw=Math.max(W,H)*0.28,s=document.createElementNS(NS,"svg");
+  const W=P.W,H=P.Hpx+legH(),cw=Math.max(W,H)*0.28,s=document.createElementNS(NS,"svg");
   s.setAttribute("xmlns",NS);s.setAttribute("viewBox",`0 0 ${W+cw} ${Math.max(H,1)}`);
-  const k=Math.max(W,H)/1400,x0=W+30*k;
+  const k=Math.max(W,P.Hpx)/1400,x0=W+30*k;
   const g=el("g",{},s);draw(g,k);
   el("rect",{x:W,y:0,width:cw,height:H,fill:"#fff"},s);el("line",{x1:W,x2:W,y1:0,y2:H,stroke:"#1e4632","stroke-width":3*k},s);
   const T=(y,t,fs,w,c)=>{const e=el("text",{x:x0,y,"font-size":fs*k,"font-weight":w||400,fill:c||"#1f2622","font-family":"Barlow,system-ui,sans-serif"},s);e.textContent=t;return e};
@@ -855,12 +870,7 @@ function exportSvg(){
   if(P.src)T(y,"Fond de plan : "+P.src.name+(P.src.page?" p."+P.src.page:""),13,400,"#6b736e"),y+=22*k;
   T(y,P.scaled?"Échelle graphique :":"Échelle non réglée",15,600,P.scaled?"#1f2622":"#c8382c");y+=14*k;
   if(P.scaled){const steps=[5,10,20,25,50,100];const m=steps.find(v=>M(v)>=cw*0.35)||100;const bw=M(m);for(let i=0;i<4;i++)el("rect",{x:x0+bw/4*i,y,width:bw/4,height:10*k,fill:i%2?"#fff":"#1f2622",stroke:"#1f2622","stroke-width":1.5*k},s);y+=28*k;T(y,`0 — ${m} m`,13,500)}
-  y+=40*k;T(y,"Légende",18,700);y+=26*k;
-  { // légende : textes longs sur deux lignes, lignes resserrées s'il y en a beaucoup
-    const rows=[];legendItems().forEach(([c,n,st,ch])=>{let l="";const ls=[];n.split(/\s+/).forEach(m=>{if(l&&(l+" "+m).length>42){ls.push(l);l=m}else l=l?l+" "+m:m});ls.push(l);ls.forEach((t,i)=>rows.push([c,t,st,ch,i]))});
-    const pas=Math.min(24*k,Math.max(12*k,(H-150*k-y)/Math.max(1,rows.length))),fs=Math.min(14,pas/k*.75);
-    rows.forEach(([c,t,st,ch,i])=>{if(!i)swatch(el("g",{transform:`translate(${x0} ${y-fs*.36*k-7*k}) scale(${k})`},s),c,st,ch);T(y,t,fs,500).setAttribute("x",x0+30*k);y+=pas});
-  }
+  y+=26*k;
   const gr=P.els.filter(o=>o.t==="grue");if(gr.length){y+=10*k;gr.forEach(o=>{const e=E.find(x=>x.id===o.eng)||E[0];T(y,`${e.n} · ${fmt(o.w)} t → ${fmt(reach(e,o.w/0.8),1)} m sûr`,13,500);y+=20*k})}
   const nb=P.els.filter(o=>o.t==="bung").length;if(nb){T(y,`Base vie : ${nb} module${nb>1?"s":""} · effectif ${P.H+P.F}`,13,500);y+=20*k}
   el("rect",{x:1.5*k,y:1.5*k,width:W+cw-3*k,height:H-3*k,fill:"none",stroke:"#1e4632","stroke-width":3*k},s);
