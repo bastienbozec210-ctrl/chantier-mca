@@ -270,8 +270,7 @@ async function setPlan(img,src,ptPerPx){
   IMG=img;P.src=src;P.ptPerPx=ptPerPx;if(!ptPerPx){P.found=[];P.fmt=null;P.ratio=null}if(!keep)P.scaleSrc=null;P.W=img.w;P.Hpx=img.h;
   if(!keep){P.scaled=false;P.ppm=Math.max(img.w,img.h)/150} // 150 m sur la plus grande dimension en attendant l'échelle
   await putPlan(img);await putPlan(null,ph,"-o");P.cut=false;
-  let b=null;try{b=await findBox(img)}catch(e){console.error(e)}
-  if(b)await cutBox(b);
+  try{for(let n=0;n<3;n++){const b=await findBox(IMG);if(!b)break;await cutBox(b)}}catch(e){console.error(e)} // cartouche, puis légende éventuelle
   save();fit();draw();panel();
 }
 
@@ -281,17 +280,21 @@ function darkMap(x,w,h){const d=x.getImageData(0,0,w,h).data,m=new Uint8Array(w*
 // cherche un cadre (trait vertical + trait horizontal) collé au bord droit et à un coin de la feuille
 async function findBox(img){
   const {c,x,s}=await canvasOf(img,2000),w=c.width,h=c.height,m=darkMap(x,w,h);
-  const v=(X,Y)=>m[Y*w+X]||(X&&m[Y*w+X-1])||(X<w-1&&m[Y*w+X+1]);
-  const hor=(X,Y)=>{let best=X;for(let dy=-4;dy<=4;dy++){const yy=Y+dy;if(yy<1||yy>=h-1)continue;let gap=0,q=X;for(;q<w&&gap<4;q++)gap=m[yy*w+q]||m[(yy-1)*w+q]||m[(yy+1)*w+q]?0:gap+1;best=Math.max(best,q-gap)}return best};
+  // les traits fins des grands plans deviennent gris clair : on les reconnaît à leur contraste avec les pixels voisins
+  const d=x.getImageData(0,0,w,h).data,g=new Uint8Array(w*h),mv=m.slice(),mh=m;for(let i=0;i<g.length;i++)g[i]=(d[i*4]+d[i*4+1]+d[i*4+2])/3;
+  for(let Y=4;Y<h-4;Y++)for(let X=4;X<w-4;X++){const i=Y*w+X,q=g[i]+10;if(q<g[i-4]&&q<g[i+4])mv[i]=1;if(q<g[i-4*w]&&q<g[i+4*w])mh[i]=1}
+  const v=(X,Y)=>mv[Y*w+X]||(X&&mv[Y*w+X-1])||(X<w-1&&mv[Y*w+X+1]);
+  const hor=(X,Y)=>{let best=X;for(let dy=-4;dy<=4;dy++){const yy=Y+dy;if(yy<1||yy>=h-1)continue;let gap=0,q=X;for(;q<w&&gap<4;q++)gap=mh[yy*w+q]||mh[(yy-1)*w+q]||mh[(yy+1)*w+q]?0:gap+1;best=Math.max(best,q-gap)}return best};
   let B=null;
-  for(let X=Math.round(w*.5);X<w*.92;X++){
+  for(let X=Math.round(w*.5);X<w*.96;X++){
+    const droite=Math.max(w*.92,X+(w-X)*.6);
     let y0=-1,gap=0;
     for(let Y=0;Y<=h;Y++){
       if(Y<h&&v(X,Y)){if(y0<0)y0=Y;gap=0;continue}
       if(y0<0||(Y<h&&++gap<4))continue;
       const y1=Y-gap;const a=y0,len=y1-a;y0=-1;gap=0;
       if(len<h*.2||!(a<h*.08||y1>h*.9))continue;
-      const haut=a<h*.015||hor(X,a)>=w*.92,bas=y1>h*.985||hor(X,y1)>=w*.92;
+      const haut=a<h*.015||hor(X,a)>=droite,bas=y1>h*.985||hor(X,y1)>=droite;
       if(!haut||!bas)continue;
       const area=(w-X)*len;if(!B||area>B.area)B={x:X,y0:a<h*.08?0:a,y1:y1>h*.9?h:y1,area};
     }
