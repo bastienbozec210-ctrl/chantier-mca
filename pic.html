@@ -394,18 +394,16 @@ function drawEl(L,o,k,print){
   const g=grp(L,o,print);
   if(o.t==="grue"){
     const e=E.find(x=>x.id===o.eng)||E[0],w=o.w||1,R100=reach(e,w),R80=reach(e,w/0.8),MR=maxR(e);
-    el("circle",{"pointer-events":"none",r:M(MR),fill:"none",stroke:"#1f2622","stroke-opacity":.5,"stroke-width":1.5*k,"stroke-dasharray":`${6*k} ${6*k}`},g);
-    if(R100>0)el("circle",{"pointer-events":"none",r:M(R100),fill:"#d08a00","fill-opacity":.13,stroke:"#d08a00","stroke-width":2*k},g);
-    if(R80>0)el("circle",{"pointer-events":"none",r:M(R80),fill:"#2e9a5b","fill-opacity":.14,stroke:"#2e9a5b","stroke-width":2*k},g);
+    el("circle",{"pointer-events":"none",r:M(MR),fill:"none",stroke:"#1f2622","stroke-opacity":.35,"stroke-width":1*k,"stroke-dasharray":`${6*k} ${6*k}`},g); // discret : des traits fins, aucun remplissage, pour laisser lire le plan
+    if(R100>0)el("circle",{"pointer-events":"none",r:M(R100),fill:"none",stroke:"#d08a00","stroke-width":1.3*k},g);
+    if(R80>0)el("circle",{"pointer-events":"none",r:M(R80),fill:"none",stroke:"#2e9a5b","stroke-width":1.6*k},g);
     const rot=-(o.rot||0);
     if(e.L){const cj=o.cj||e.CJ,pe={"pointer-events":"none"};
-      el("circle",{...pe,r:M(cj),fill:"none",stroke:"#c8382c","stroke-width":1.6*k,"stroke-dasharray":`${3*k} ${4*k}`},g);
-      // flèche (treillis) et contre-flèche avec lest
-      el("rect",{...pe,x:0,y:-M(0.8),width:M(MR),height:M(1.6),fill:"#e3ad3b","fill-opacity":.35,stroke:"#b07f12","stroke-width":1.4*k},g);
-      for(let x=0;x<MR-0.1;x+=4)el("path",{...pe,d:`M${M(x)} ${-M(0.8)}L${M(x+2)} ${M(0.8)}L${M(x+4>MR?MR:x+4)} ${-M(0.8)}`,fill:"none",stroke:"#b07f12","stroke-width":1*k},g);
-      el("rect",{...pe,x:-M(cj),y:-M(0.9),width:M(cj),height:M(1.8),fill:"#e3ad3b","fill-opacity":.35,stroke:"#b07f12","stroke-width":1.4*k},g);
-      el("rect",{...pe,x:-M(cj),y:-M(1.3),width:M(Math.min(4,cj*0.3)),height:M(2.6),fill:"#5b6878",stroke:"#1f2622","stroke-width":1.2*k},g);
-      el("rect",{...pe,x:M(Math.min(R80>0?R80:MR*0.5,MR))-M(0.6),y:-M(1.1),width:M(1.2),height:M(2.2),fill:"#d06a26"},g); // chariot
+      el("circle",{...pe,r:M(cj),fill:"none",stroke:"#6b736e","stroke-width":1.1*k,"stroke-dasharray":`${3*k} ${4*k}`},g);
+      // flèche et contre-flèche avec lest
+      el("rect",{...pe,x:0,y:-M(0.5),width:M(MR),height:M(1),fill:"#fff","fill-opacity":.5,stroke:"#4a544e","stroke-width":.9*k},g);
+      el("rect",{...pe,x:-M(cj),y:-M(0.5),width:M(cj),height:M(1),fill:"#fff","fill-opacity":.5,stroke:"#4a544e","stroke-width":.9*k},g);
+      el("rect",{...pe,x:-M(cj),y:-M(1),width:M(Math.min(3,cj*0.3)),height:M(2),fill:"#8a938d"},g); // lest
       const b=e.B||4.5;el("rect",{x:-M(b/2),y:-M(b/2),width:M(b),height:M(b),fill:"#1e4632",stroke:"#fff","stroke-width":1.5*k},g);el("line",{x1:-M(b/2),y1:-M(b/2),x2:M(b/2),y2:M(b/2),stroke:"#fff","stroke-width":1.2*k},g);el("line",{x1:M(b/2),y1:-M(b/2),x2:-M(b/2),y2:M(b/2),stroke:"#fff","stroke-width":1.2*k},g)}
     else{const Lm=e.L0,Wm=e.W0,sp=e.sp||2.7,ca=e.ca||Lm*0.6;
       [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{el("line",{x1:a*M(ca/2),y1:0,x2:a*M(ca/2),y2:b*M(sp),stroke:"#1f2622","stroke-width":Math.max(2*k,M(0.25))},g);el("rect",{x:a*M(ca/2)-M(0.4),y:b*M(sp)-M(0.4),width:M(0.8),height:M(0.8),fill:"#1f2622"},g)});
@@ -413,8 +411,10 @@ function drawEl(L,o,k,print){
       el("rect",{x:M(Lm/2-2.2),y:-M(Wm/2),width:M(2.2),height:M(Wm),fill:"#1e4632"},g);
       el("circle",{r:M(0.9),fill:"#d06a26"},g);}
     const lg=el("g",{transform:`rotate(${rot})`},g);
-    lab(lg,0,-(e.L?M((e.B||4.5)/2):M(e.W0/2))-30*k,e.n,{fs:13.5});
-    lab(lg,0,-(e.L?M((e.B||4.5)/2):M(e.W0/2))-14*k,R100>0?`${fmt(w)} t : vert jusqu'à ${fmt(R80,1)} m, orange jusqu'à ${fmt(R100,1)} m`:`${fmt(w)} t : trop lourd`,{fs:12,w:500,c:R100>0?"#1f2622":"#c8382c"});
+    const top=-(e.L?M((e.B||4.5)/2):M(e.W0/2)),nom=e.n.replace(/ · .*/,"");
+    if(R100>0){lab(lg,0,top-12*k,`${nom} · ${fmt(w)} t`,{fs:12});
+      if(R80>0)lab(lg,0,M(R80),fmt(R80,1)+" m",{fs:11,c:"#1f7a45"});if(R100>R80)lab(lg,0,M(R100),fmt(R100,1)+" m",{fs:11,c:"#a86f00"})}
+    else lab(lg,0,top-12*k,`${nom} · ${fmt(w)} t : trop lourd`,{fs:12,c:"#c8382c"});
     if(isSel)selFrame(g,M(e.L?(e.B||4.5):e.L0),M(e.L?(e.B||4.5):e.W0),k);
     return;
   }
@@ -480,7 +480,7 @@ function panel(){
   if(o.t==="grue"){const e=E.find(x=>x.id===o.eng)||E[0];
     h+=`<label class="f" for="pEng">Engin</label><select id="pEng" data-p="eng">${opt(E.map(x=>[x.id,x.n]),o.eng)}</select>`;
     h+=`<label class="f" for="pW">Poids de la pièce la plus lourde (t)</label><input id="pW" data-p="w" type="number" min="0.05" step="0.05" value="${o.w}">`;
-    const R80=reach(e,o.w/0.8),R100=reach(e,o.w);h+=`<p class="k" style="margin-top:6px">${R100>0?`Pose sûre jusqu'à <b>${fmt(R80,1)} m</b> (≤ 80 % de la capacité), à la limite jusqu'à ${fmt(R100,1)} m. Portée maxi ${fmt(maxR(e),1)} m.${e.L?(e.typ==="GMA"?" Cercle rouge pointillé : rotation de l'arrière de la grue (lest).":" Cercle rouge pointillé : rotation de la contre-flèche."):""}`:`<span class="warn">Trop lourd pour cet engin.</span>`} <a href="levage.html#p=${o.w}">Voir l'abaque →</a></p>`;
+    const R80=reach(e,o.w/0.8),R100=reach(e,o.w);h+=`<p class="k" style="margin-top:6px">${R100>0?`Pose sûre jusqu'à <b>${fmt(R80,1)} m</b> (≤ 80 % de la capacité), à la limite jusqu'à ${fmt(R100,1)} m. Portée maxi ${fmt(maxR(e),1)} m.${e.L?(e.typ==="GMA"?" Cercle gris pointillé : rotation de l'arrière de la grue (lest).":" Cercle gris pointillé : rotation de la contre-flèche."):""}`:`<span class="warn">Trop lourd pour cet engin.</span>`} <a href="levage.html#p=${o.w}">Voir l'abaque →</a></p>`;
     if(e.L)h+=`<label class="f" for="pCj">${e.typ==="GMA"?"Rayon arrière (m)":"Rayon de la contre-flèche (m)"}</label><input id="pCj" data-p="cj" type="number" min="1" max="40" step="0.1" value="${o.cj||e.CJ}"><p class="k">Valeur de l'abaque Duponchel (flèche la plus longue, base de ${fmt(e.B,1)} × ${fmt(e.B,1)} m). Change-la si la grue est montée avec une autre flèche.</p>`}
   if(o.t==="camion")h+=`<label class="f" for="pK">Type</label><select id="pK" data-p="k">${opt(Object.entries(TRUCKS).map(([k,v])=>[k,`${v.n} (${fmt(v.L,1)} m)`]),o.k)}</select><p class="k">Pointillés : 1 m de chaque côté pour décharger.</p>`;
   if(o.t==="bung")h+=`<label class="f" for="pC">Modèle Kiloutou</label><select id="pC" data-p="code">${opt(Object.entries(BU).map(([k,v])=>[k,`${v.n} (${fmt(v.L)} × ${fmt(v.l)} m)`]),o.code)}</select><label class="f" for="pU">Usage</label><select id="pU" data-p="use">${opt(USES.map(u=>[u,u]),o.use)}</select>`;
@@ -627,7 +627,7 @@ let LOGO=null; // logo intégré au cartouche (nécessaire pour l'image PNG)
 function legendItems(){
   const L=[],has=t=>P.els.some(o=>o.t===t),hasZ=k=>P.els.some(o=>o.t==="zone"&&o.k===k);
   if(has("grue"))L.push(["#2e9a5b","Grue : pose sûre (pièce ≤ 80 % de la capacité)"],["#d08a00","Grue : à la limite"]);
-  if(P.els.some(o=>o.t==="grue"&&(E.find(x=>x.id===o.eng)||{}).L))L.push(["#c8382c","Grue à tour : rotation de la contre-flèche ou de l'arrière"]);
+  if(P.els.some(o=>o.t==="grue"&&(E.find(x=>x.id===o.eng)||{}).L))L.push(["#6b736e","Grue à tour : rotation de la contre-flèche ou de l'arrière"]);
   if(has("bung"))L.push(["#1e4632","Base vie (bungalows Kiloutou)"]);
   Object.entries(ZONES).forEach(([k,z])=>{if(hasZ(k))L.push([z.c,z.n])});
   if(has("cloture"))L.push(["#c8382c","Clôture de chantier"]);
