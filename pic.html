@@ -147,8 +147,14 @@ aside{counter-reset:st}aside .box h2 .n{counter-increment:st}aside .box h2 .n::b
   </section>
 
   <section class="box">
+    <h2><span class="n"></span>Cartouche MCA</h2>
+    <label class="f" for="titre">Titre du plan</label><input id="titre" type="text" autocomplete="off" placeholder="Plan d'installation de chantier">
+    <label class="f" for="nom">Nom du chantier</label><input id="nom" type="text" autocomplete="off" placeholder="Nom du chantier">
+    <label class="f" for="lieu">Lieu</label><input id="lieu" type="text" autocomplete="off" placeholder="Adresse ou commune">
+  </section>
+
+  <section class="box">
     <h2><span class="n"></span>Sortir le PIC</h2>
-    <label class="f" for="nom">Chantier</label><input id="nom" type="text" placeholder="Nom du chantier">
     <div class="row" style="margin-top:8px"><button class="btn pri" id="bPrint" type="button">Imprimer / PDF (A3)</button><button class="btn" id="bPng" type="button">Image PNG</button></div>
     <div class="row" style="margin-top:6px"><button class="btn" id="bClear" type="button" style="color:var(--red)">Tout effacer</button></div>
   </section>
@@ -209,7 +215,7 @@ const SYM={fleche:{n:"Flèche",c:"#d06a26",ch:"➜"},panneau:{n:"Panneau de chan
 
 // ---------- état ----------
 const KEY="mca-pic-v1",GKEY="mca-grille-v1";
-let P={ppm:10,scaled:false,ptPerPx:null,nord:0,els:[],H:6,F:0,src:null,W:1600,Hpx:1100,txt:100,leg:{},legX:[]};
+let P={ppm:10,scaled:false,ptPerPx:null,nord:0,els:[],H:6,F:0,src:null,W:1600,Hpx:1100,txt:100,nom:"",lieu:"",titre:"",leg:{},legX:[]};
 const P0=JSON.stringify(P);
 // un PIC par phase si la grille dit « plusieurs phases » ; la phase 1 garde l'enregistrement d'origine
 const PKEY="mca-pic-phases",PMAX=4;
@@ -334,7 +340,8 @@ $("bUncut").onclick=async()=>{if(busy)return;busy=true;try{const o=await getPlan
 
 // ---------- vue (viewBox en pixels du plan) ----------
 let V={x:0,y:0,w:1600,h:1100};
-function fit(){const r=sv.getBoundingClientRect(),W=P.W,H=P.Hpx+legH(),a=r.width/Math.max(1,r.height);let w=W*1.04,h=H*1.04;if(w/h<a)w=h*a;else h=w/a;V={x:W/2-w/2,y:H/2-h/2,w,h};setVB()}
+function fit(){const r=sv.getBoundingClientRect(),W=P.W+cartW(),H=P.Hpx+legH(),rh=Math.max(50,r.height-54),rw=Math.max(50,r.width-60),e=Math.max(W*1.03/rw,H*1.03/rh); // place gardée en bas pour l'échelle, à droite pour les boutons
+  V={x:W/2-e*rw/2,y:H/2-e*rh/2,w:e*r.width,h:e*r.height};setVB()}
 function setVB(){const r=sv.getBoundingClientRect(),a=r.width/Math.max(1,r.height);V.h=V.w/a;sv.setAttribute("viewBox",`${V.x} ${V.y} ${V.w} ${V.h}`);hud()}
 const pxPerScreen=()=>V.w/Math.max(1,sv.getBoundingClientRect().width); // px plan par px écran
 function zoomAt(f,cx,cy){const r=sv.getBoundingClientRect();const px=V.x+(cx-r.left)/r.width*V.w,py=V.y+(cy-r.top)/r.height*V.h;const nw=Math.min(Math.max(V.w*f,20),Math.max(P.W,P.Hpx)*8);const k=nw/V.w;V.x=px-(px-V.x)*k;V.y=py-(py-V.y)*k;V.w=nw;setVB();draw()}
@@ -435,9 +442,9 @@ function draw(target,kx){
   if(!target&&cut&&cut.a){const a=cut.a,b=cut.m||a;el("rect",{x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),width:Math.abs(a.x-b.x),height:Math.abs(a.y-b.y),fill:"#d06a26","fill-opacity":.2,stroke:"#d06a26","stroke-width":2.5*k},s)}
   if(!target&&fence){const g=el("g",{},s),cc=fence.kind==="cote"?"#1f5fa8":fence.k?LIM[fence.k].c:"#d06a26",all=[...fence.pts,fence.m].filter(Boolean);if(fence.k&&LIM[fence.k].z&&all.length>2)el("polygon",{points:all.map(p=>p.x+","+p.y).join(" "),fill:cc,"fill-opacity":.15},g);if(fence.k&&LIM[fence.k].s==="bande"&&all.length>1)el("polyline",{points:all.map(p=>p.x+","+p.y).join(" "),fill:"none",stroke:cc,"stroke-opacity":.22,"stroke-width":M(3),"stroke-linejoin":"round"},g);if(fence.pts.length)el("polyline",{points:all.map(p=>p.x+","+p.y).join(" "),fill:"none",stroke:cc,"stroke-width":3*k,"stroke-dasharray":`${8*k} ${5*k}`},g);fence.pts.forEach(p=>el("circle",{cx:p.x,cy:p.y,r:5*k,fill:cc},g));
     if(all.length>=2){const a=all[all.length-2],b=all[all.length-1],tot=plen(all);lab(g,(a.x+b.x)/2,(a.y+b.y)/2-14*k,`${fmt(Math.hypot(b.x-a.x,b.y-a.y)/P.ppm,2)} m${all.length>2?` · total ${fmt(tot,2)} m`:""}`,{fs:14,c:cc})}}
-  drawLegend(s);
+  drawLegend(s);drawCart(s);
   // nord
-  drawNorth(s,target?{x:P.W-50*k,y:60*k}:null,k);
+  const kn=Math.max(P.W,P.Hpx)/1400;drawNorth(s,{x:P.W-50*kn,y:60*kn},kn);
   $("empty").style.display=IMG||P.els.length?"none":"grid";
   if(!target)legPanel();
 }
@@ -803,7 +810,7 @@ $("bBV").onclick=()=>{const list=bv();if(!list||!list.length)return;snap();const
 
 // ---------- export ----------
 let LOGO=null; // logo intégré au cartouche (nécessaire pour l'image PNG)
-(async()=>{const u=document.querySelector(".mcalogo img").src;if(u.startsWith("data:")){LOGO=u;return}try{const t=await (await fetch(u)).text();LOGO="data:image/svg+xml;base64,"+btoa(unescape(encodeURIComponent(t)))}catch(e){LOGO=u}})();
+(async()=>{const u=document.querySelector(".mcalogo img").src;if(u.startsWith("data:")){LOGO=u;return}try{const t=await (await fetch(u)).text();LOGO="data:image/svg+xml;base64,"+btoa(unescape(encodeURIComponent(t)))}catch(e){LOGO=u}draw()})();
 function legAuto(){ // une ligne par sorte d'élément posé : [clé, couleur, texte, aspect, signe]
   const L=[],has=t=>P.els.some(o=>o.t===t),hasZ=k=>P.els.some(o=>o.t==="zone"&&o.k===k);
   P.els.filter(o=>o.t==="lim").forEach(o=>{const l=limOf(o),key=`lim-${o.k}${l.c}${l.s}`;if(!L.some(x=>x[0]===key))L.push([key,l.c,l.n,l.s])});
@@ -824,7 +831,7 @@ function legendItems(){ // ce qui sort vraiment : lignes cochées, textes modifi
   return [...legAuto().filter(x=>!legOf(x[0]).off).map(([k,c,n,s,ch])=>[c,legOf(k).n||n,s,ch]),...(P.legX||[]).filter(x=>x.n).map(x=>[x.c,x.n,""])];
 }
 // légende sous le plan, en colonnes ; même dessin à l'écran et à l'impression
-const coupe=(n,max)=>{const ls=[];let l="";String(n).split(/\s+/).forEach(m=>{if(l&&(l+" "+m).length>max){ls.push(l);l=m}else l=l?l+" "+m:m});ls.push(l);return ls};
+const coupe=(n,max)=>{const ls=[];let l="";String(n).split(/[ \n]+/).forEach(m=>{if(l&&(l+" "+m).length>max){ls.push(l);l=m}else l=l?l+" "+m:m});ls.push(l);return ls};
 function legLay(){
   const k=Math.max(P.W,P.Hpx)/1400,its=legendItems().map(([c,n,st,ch])=>({c,st,ch,ls:coupe(n,40)}));if(!its.length)return{k,h:0,its};
   const nc=Math.max(1,Math.floor((P.W-30*k)/(335*k))),cap=Math.max(2,Math.ceil(its.reduce((t,i)=>t+i.ls.length,0)/nc));let c=0,l=0,mx=0;
@@ -851,31 +858,31 @@ $("leg").addEventListener("input",e=>{const d=e.target.closest("div"),k=d.datase
   save();draw()});
 $("leg").addEventListener("click",e=>{if(!e.target.closest("button"))return;P.legX.splice(+e.target.closest("div").dataset.lx,1);save();legPanel(true);draw()});
 $("bLeg").onclick=()=>{P.legX=[...(P.legX||[]),{c:"#f04de6",n:""}];save();legPanel(true);const t=$("leg").querySelectorAll("[data-lx] input[type=text]");t[t.length-1].focus()};
-function exportSvg(){
-  // tout le plan, plus un cartouche à droite
-  const W=P.W,H=P.Hpx+legH(),cw=Math.max(W,H)*0.28,s=document.createElementNS(NS,"svg");
-  s.setAttribute("xmlns",NS);s.setAttribute("viewBox",`0 0 ${W+cw} ${Math.max(H,1)}`);
-  const k=Math.max(W,P.Hpx)/1400,x0=W+30*k;
-  const g=el("g",{},s);draw(g,k);
+const titreAuto=()=>"Plan d'installation de chantier"+(multi()?" · Phase "+ph:"");
+const cartW=()=>Math.max(P.W,P.Hpx+legH())*0.28;
+function drawCart(svg){ // cartouche MCA à droite du plan, même dessin à l'écran et à l'impression
+  const W=P.W,H=P.Hpx+legH(),cw=cartW(),k=Math.max(W,P.Hpx)/1400,x0=W+30*k,s=el("g",{"pointer-events":"none"},svg);
   el("rect",{x:W,y:0,width:cw,height:H,fill:"#fff"},s);el("line",{x1:W,x2:W,y1:0,y2:H,stroke:"#1e4632","stroke-width":3*k},s);
   const T=(y,t,fs,w,c)=>{const e=el("text",{x:x0,y,"font-size":fs*k,"font-weight":w||400,fill:c||"#1f2622","font-family":"Barlow,system-ui,sans-serif"},s);e.textContent=t;return e};
   if(LOGO)el("image",{href:LOGO,x:x0,y:22*k,width:211*k,height:80*k},s);
-  el("rect",{x:W,y:122*k,width:cw,height:44*k,fill:"#1e4632"},s);
-  T(151*k,"PLAN D'INSTALLATION DE CHANTIER"+(multi()?" · PHASE "+ph:""),multi()?16:19,700,"#fff");
-  let y=196*k;T(y,"CHANTIER",12,700,"#b8582b");y+=28*k;
-  // nom du chantier sur plusieurs lignes si besoin
-  const mots=($("nom").value||nomChantier()||"À compléter").split(/\s+/),lg=[""];mots.forEach(m=>{const l=lg[lg.length-1];if(l&&(l+" "+m).length>25)lg.push(m);else lg[lg.length-1]=l?l+" "+m:m});
-  lg.slice(0,4).forEach(t=>{T(y,t,24,700);y+=28*k});
+  const tl=coupe(($("titre").value.trim()||titreAuto()).toUpperCase(),30).slice(0,3),th=(20+tl.length*24)*k;
+  el("rect",{x:W,y:122*k,width:cw,height:th,fill:"#1e4632"},s);tl.forEach((t,i)=>T((151+i*24)*k,t,19,700,"#fff"));
+  let y=122*k+th+30*k;T(y,"CHANTIER",12,700,"#b8582b");y+=28*k;
+  coupe($("nom").value||nomChantier()||"À compléter",25).slice(0,4).forEach(t=>{T(y,t,24,700);y+=28*k});
+  const li=$("lieu").value.trim();if(li){y+=6*k;T(y,"LIEU",12,700,"#b8582b");y+=23*k;coupe(li,36).slice(0,3).forEach(t=>{T(y,t,17,600);y+=22*k});y+=4*k}
   T(y,"Le "+new Date().toLocaleDateString("fr-FR")+" · MCA Scop, Plonévez-du-Faou",14,500,"#6b736e");y+=24*k;
   if(P.src)T(y,"Fond de plan : "+P.src.name+(P.src.page?" p."+P.src.page:""),13,400,"#6b736e"),y+=22*k;
   T(y,P.scaled?"Échelle graphique :":"Échelle non réglée",15,600,P.scaled?"#1f2622":"#c8382c");y+=14*k;
   if(P.scaled){const steps=[5,10,20,25,50,100];const m=steps.find(v=>M(v)>=cw*0.35)||100;const bw=M(m);for(let i=0;i<4;i++)el("rect",{x:x0+bw/4*i,y,width:bw/4,height:10*k,fill:i%2?"#fff":"#1f2622",stroke:"#1f2622","stroke-width":1.5*k},s);y+=28*k;T(y,`0 — ${m} m`,13,500)}
   y+=26*k;
-  const gr=P.els.filter(o=>o.t==="grue");if(gr.length){y+=10*k;gr.forEach(o=>{const e=E.find(x=>x.id===o.eng)||E[0];T(y,`${e.n} · ${fmt(o.w)} t → ${fmt(reach(e,o.w/0.8),1)} m sûr`,13,500);y+=20*k})}
+  const gr=P.els.filter(o=>o.t==="grue");if(gr.length){y+=10*k;gr.forEach(o=>{const e=E.find(x=>x.id===o.eng)||E[0];coupe(`${e.n} · ${fmt(o.w)}\u00a0t → ${fmt(reach(e,o.w/0.8),1)}\u00a0m\u00a0sûr`,48).forEach(t=>{T(y,t,13,500);y+=18*k});y+=4*k})}
   const nb=P.els.filter(o=>o.t==="bung").length;if(nb){T(y,`Base vie : ${nb} module${nb>1?"s":""} · effectif ${P.H+P.F}`,13,500);y+=20*k}
   el("rect",{x:1.5*k,y:1.5*k,width:W+cw-3*k,height:H-3*k,fill:"none",stroke:"#1e4632","stroke-width":3*k},s);
   y=H-40*k;T(y,"Valeurs indicatives : plan de levage à valider avec le grutiste,",11.5,400,"#6b736e");T(y+16*k,"PIC à valider avec le coordonnateur SPS.",11.5,400,"#6b736e");
-  return s;
+}
+function exportSvg(){
+  const s=document.createElementNS(NS,"svg");s.setAttribute("xmlns",NS);s.setAttribute("viewBox",`0 0 ${P.W+cartW()} ${Math.max(P.Hpx+legH(),1)}`);
+  draw(el("g",{},s),Math.max(P.W,P.Hpx)/1400);return s;
 }
 $("bPrint").onclick=()=>{if(!P.els.length&&!IMG){toast("Rien à imprimer pour l'instant.");return}const a=$("printArea");a.innerHTML="";a.appendChild(exportSvg());setTimeout(()=>window.print(),80)};
 $("bPng").onclick=async()=>{
@@ -888,14 +895,15 @@ $("bPng").onclick=async()=>{
     const a=document.createElement("a");a.download=`PIC_${($("nom").value||nomChantier()||"chantier").replace(/[^\w-]+/g,"_")}${multi()?"_phase"+ph:""}.png`;a.href=c.toDataURL("image/png");document.body.appendChild(a);a.click();a.remove();toast("Image enregistrée.")}
   catch(e){toast("L'image n'a pas pu être créée sur ce navigateur : utilise Imprimer / PDF.",5000)}
   finally{URL.revokeObjectURL(url)}};
-$("nom").addEventListener("input",()=>{P.nom=$("nom").value;save()});
+["nom","lieu","titre"].forEach(i=>$(i).addEventListener("input",()=>{P[i]=$(i).value;save();draw()}));
 $("bClear").onclick=async()=>{if(!confirm(`Effacer le plan et tous les éléments du PIC${multi()?" de la phase "+ph:""} ?`))return;snap();P.els=[];P.leg={};P.legX=[];P.src=null;P.ptPerPx=null;P.scaled=false;P.W=1600;P.Hpx=1100;P.ppm=10;IMG=null;P.cut=false;await putPlan(null);await putPlan(null,ph,"-o");$("pageRow").style.display="none";save();fit();draw();panel();scaleInfo()};
 $("bNoPlan").onclick=async()=>{if(!IMG)return;IMG=null;P.src=null;P.ptPerPx=null;P.cut=false;await putPlan(null);await putPlan(null,ph,"-o");$("pageRow").style.display="none";save();draw();scaleInfo()};
 $("file").addEventListener("change",async e=>{busy=true;await openFile(e.target.files[0]);busy=false;e.target.value="";scaleInfo()});
 $("pdfPage").addEventListener("change",async e=>{toast("Lecture de la page…",0);busy=true;try{await renderPdfPage(+e.target.value)}finally{busy=false}scaleInfo();toast("Page chargée.")});
 
 // ---------- phases ----------
-function champs(){$("effH").value=P.H;$("effF").value=P.F;$("nord").value=P.nord||0;$("txt").value=P.txt||100;txtL();legSig=null;$("nom").value=P.nom||nomChantier()}
+function champs(){$("effH").value=P.H;$("effF").value=P.F;$("nord").value=P.nord||0;$("txt").value=P.txt||100;txtL();legSig=null;$("nom").value=P.nom||autrePh("nom")||nomChantier();$("lieu").value=P.lieu||autrePh("lieu");$("titre").value=P.titre||"";$("titre").placeholder=titreAuto()}
+function autrePh(f){for(let i=1;i<=PMAX;i++){try{const v=(JSON.parse(localStorage.getItem(sk(i))||"null")||{})[f];if(v)return v}catch(e){}}return""} // nom et lieu écrits dans une autre phase
 function phBar(){const b=$("phs"),m=multi();b.hidden=!m;if(!m)return;
   b.innerHTML=Array.from({length:PH.n},(_,i)=>`<button type="button" data-p="${i+1}" aria-pressed="${ph===i+1}">Phase ${i+1}</button>`).join("")+
     (PH.n<PMAX?`<button type="button" data-p="add" aria-label="Ajouter une phase" title="Ajouter une phase">+</button>`:"")+
