@@ -119,6 +119,7 @@ aside{counter-reset:st}aside .box h2 .n{counter-increment:st}aside .box h2 .n::b
     <p>L'élément se pose au centre de la vue : fais-le glisser à sa place.</p>
     <div class="pal" id="pal"></div>
     <div class="row" style="margin-top:6px"><button class="btn" id="bFence" type="button">✏️ Tracer la clôture</button><button class="btn" id="bMes" type="button">📏 Mesurer</button><button class="btn" id="bUndo" type="button" disabled>↶ Annuler</button></div>
+    <label class="f" for="txt" id="txtL">Taille du texte sur le plan : 100 %</label><input id="txt" type="range" min="50" max="250" step="10" value="100">
   </section>
 
   <section class="box sel" id="selBox" style="display:none" aria-live="polite">
@@ -199,7 +200,7 @@ const SYM={fleche:{n:"Flèche",c:"#d06a26",ch:"➜"},panneau:{n:"Panneau de chan
 
 // ---------- état ----------
 const KEY="mca-pic-v1",GKEY="mca-grille-v1";
-let P={ppm:10,scaled:false,ptPerPx:null,nord:0,els:[],H:6,F:0,src:null,W:1600,Hpx:1100};
+let P={ppm:10,scaled:false,ptPerPx:null,nord:0,els:[],H:6,F:0,src:null,W:1600,Hpx:1100,txt:100};
 const P0=JSON.stringify(P);
 // un PIC par phase si la grille dit « plusieurs phases » ; la phase 1 garde l'enregistrement d'origine
 const PKEY="mca-pic-phases",PMAX=4;
@@ -343,7 +344,8 @@ function hud(){
 // ---------- dessin ----------
 const M=m=>m*P.ppm; // mètres -> px plan
 let LK=1;
-function lab(g,x,y,t,o={}){const k=LK,fs=(o.fs||13)*k;const e=el("text",{x,y,"font-size":fs,"font-weight":o.w||600,"text-anchor":o.a||"middle","dominant-baseline":"middle",fill:o.c||"#1f2622","paint-order":"stroke",stroke:"#fff","stroke-width":3.2*k,"stroke-linejoin":"round","font-family":"Barlow,system-ui,sans-serif"},g);e.textContent=t;return e}
+const TX=()=>(P.txt||100)/100; // taille du texte choisie pour tout le plan
+function lab(g,x,y,t,o={}){const k=LK*TX(),fs=(o.fs||13)*k;const e=el("text",{x,y,"font-size":fs,"font-weight":o.w||600,"text-anchor":o.a||"middle","dominant-baseline":"middle",fill:o.c||"#1f2622","paint-order":"stroke",stroke:"#fff","stroke-width":3.2*k,"stroke-linejoin":"round","font-family":"Barlow,system-ui,sans-serif"},g);e.textContent=t;return e}
 function draw(target,kx){
   const s=target||sv;s.innerHTML="";const k=kx||pxPerScreen();LK=k;
   const defs=el("defs",{},s);
@@ -423,14 +425,14 @@ function nacelle(g,L,l,k){
   R(a-pl+.13,-pw/2+.13,pl-.26,pw-.26,{fill:"none",stroke:O,"stroke-width":.9*k}); // garde-corps du panier
 }
 function drawEl(L,o,k,print){
-  const isSel=!print&&sel===o.id;
+  const isSel=!print&&sel===o.id,q=k*TX(); // q : écarts autour des textes
   if(o.t==="cote"){
     const g=el("g",{"data-id":o.id,style:print?"":"cursor:move"},L),cc=isSel?"#d06a26":"#1f5fa8",pts=o.pts.map(p=>p.x+","+p.y).join(" ");
     el("polyline",{points:pts,fill:"none",stroke:"transparent","stroke-width":16*k},g);
     el("polyline",{points:pts,fill:"none",stroke:cc,"stroke-width":2*k},g);
     o.pts.forEach((p,i)=>{const q=o.pts[i?i-1:1],a=Math.atan2(q.y-p.y,q.x-p.x)+Math.PI/2,r=7*k;el("line",{x1:p.x-r*Math.cos(a),y1:p.y-r*Math.sin(a),x2:p.x+r*Math.cos(a),y2:p.y+r*Math.sin(a),stroke:cc,"stroke-width":2*k},g)});
-    for(let i=1;i<o.pts.length;i++){const a=o.pts[i-1],b=o.pts[i];lab(g,(a.x+b.x)/2,(a.y+b.y)/2-10*k,fmt(Math.hypot(b.x-a.x,b.y-a.y)/P.ppm,2)+" m",{fs:13,c:cc})}
-    if(o.pts.length>2){const p=o.pts[o.pts.length-1];lab(g,p.x,p.y+16*k,"Total "+fmt(plen(o.pts),2)+" m",{fs:13,c:cc})}
+    for(let i=1;i<o.pts.length;i++){const a=o.pts[i-1],b=o.pts[i];lab(g,(a.x+b.x)/2,(a.y+b.y)/2-10*q,fmt(Math.hypot(b.x-a.x,b.y-a.y)/P.ppm,2)+" m",{fs:13,c:cc})}
+    if(o.pts.length>2){const p=o.pts[o.pts.length-1];lab(g,p.x,p.y+16*q,"Total "+fmt(plen(o.pts),2)+" m",{fs:13,c:cc})}
     return;
   }
   if(o.t==="cloture"){
@@ -439,7 +441,7 @@ function drawEl(L,o,k,print){
     el("polyline",{points:pts,fill:"none",stroke:isSel?"#d06a26":"#c8382c","stroke-width":Math.max(2.5*k,M(0.25)),"stroke-linejoin":"round"},g);
     // petites croix tous les 2,5 m
     for(let i=1;i<o.pts.length;i++){const a=o.pts[i-1],b=o.pts[i],d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.floor(d/M(2.5));for(let j=1;j<=n;j++){const t=j/(n+1),x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,r=Math.max(4*k,M(0.5));el("path",{d:`M${x-r} ${y-r}L${x+r} ${y+r}M${x+r} ${y-r}L${x-r} ${y+r}`,stroke:"#c8382c","stroke-width":1.6*k},g)}}
-    const lp=o.pts[0];if(lp&&o.lab)lab(g,lp.x,lp.y-14*k,o.lab,{c:"#c8382c"});
+    const lp=o.pts[0];if(lp&&o.lab)lab(g,lp.x,lp.y-14*q,o.lab,{c:"#c8382c"});
     return;
   }
   const g=grp(L,o,print);
@@ -463,9 +465,9 @@ function drawEl(L,o,k,print){
       el("circle",{r:M(0.9),fill:"#d06a26"},g);}
     const lg=el("g",{transform:`rotate(${rot})`},g);
     const top=-(e.L?M((e.B||4.5)/2):M(e.W0/2)),nom=e.n.replace(/ · .*/,"");
-    if(R100>0){lab(lg,0,top-12*k,`${nom} · ${fmt(w)} t`,{fs:12});
+    if(R100>0){lab(lg,0,top-12*q,`${nom} · ${fmt(w)} t`,{fs:12});
       if(R80>0)lab(lg,0,M(R80),fmt(R80,1)+" m",{fs:11,c:"#1f7a45"});if(R100>R80)lab(lg,0,M(R100),fmt(R100,1)+" m",{fs:11,c:"#a86f00"})}
-    else lab(lg,0,top-12*k,`${nom} · ${fmt(w)} t : trop lourd`,{fs:12,c:"#c8382c"});
+    else lab(lg,0,top-12*q,`${nom} · ${fmt(w)} t : trop lourd`,{fs:12,c:"#c8382c"});
     if(isSel)selFrame(g,M(e.L?(e.B||4.5):e.L0),M(e.L?(e.B||4.5):e.W0),k);
     return;
   }
@@ -474,33 +476,33 @@ function drawEl(L,o,k,print){
     el("rect",{x:-w/2,y:-h/2,width:w,height:h,fill:"#fff",stroke:"#1e4632","stroke-width":Math.max(2*k,M(0.08))},g);
     el("rect",{x:-w/2,y:-h/2,width:w,height:Math.min(h*0.22,M(0.5)),fill:"#1e4632"},g);
     el("rect",{x:w/2-M(1.2),y:h/2-M(0.12),width:M(0.9),height:M(0.24),fill:"#d06a26"},g); // porte
-    lab(g,0,M(0.2),o.use||"Bungalow",{fs:12.5});lab(g,0,M(0.2)+14*k,o.code,{fs:10.5,w:500,c:"#6b736e"});
-  }else if(o.t==="wc"){w=M(1.2);h=M(1.2);el("rect",{x:-w/2,y:-h/2,width:w,height:h,rx:M(0.1),fill:"#2f7fc1",stroke:"#fff","stroke-width":1.2*k},g);lab(g,0,-h/2-10*k,"WC",{fs:11.5})}
+    if(o.lab)lab(g,0,M(0.2),o.lab,{fs:12.5}); // aucun texte par défaut
+  }else if(o.t==="wc"){w=M(1.2);h=M(1.2);el("rect",{x:-w/2,y:-h/2,width:w,height:h,rx:M(0.1),fill:"#2f7fc1",stroke:"#fff","stroke-width":1.2*k},g);lab(g,0,-h/2-10*q,"WC",{fs:11.5})}
   else if(o.t==="benne"){w=M(o.L||5.5);h=M(o.l||2.3);el("path",{d:`M${-w/2} ${-h/2}H${w/2}L${w/2-M(0.5)} ${h/2}H${-w/2+M(0.5)}Z`,fill:"#8a8f8b",stroke:"#1f2622","stroke-width":1.5*k},g);lab(g,0,0,o.lab||"Benne",{fs:12,c:"#fff"})}
   else if(o.t==="camion"){const tk=TRUCKS[o.k]||TRUCKS.semi;w=M(tk.L);h=M(tk.l);
     truck(g,o.k in TRUCKS?o.k:"semi",tk.L,tk.l,k);
     // aire de déchargement (1 m de chaque côté)
     if(!tk.p)el("rect",{"pointer-events":"none",x:-w/2,y:-h/2-M(1),width:w,height:h+M(2),fill:"none",stroke:"#5b6878","stroke-width":1*k,"stroke-dasharray":`${4*k} ${4*k}`},g);
-    if(!tk.p)lab(g,0,-h/2-M(1)-9*k,tk.n,{fs:11.5}); // camion d'équipe : dessin seul, son nom est dans la légende
+    if(!tk.p)lab(g,0,-h/2-M(1)-9*q,tk.n,{fs:11.5}); // camion d'équipe : dessin seul, son nom est dans la légende
   }else if(o.t==="zone"){const z=ZONES[o.k]||ZONES.autre;w=M(o.L||10);h=M(o.l||6);
     el("rect",{x:-w/2,y:-h/2,width:w,height:h,fill:o.k==="stockage"?"url(#hz)":z.c,"fill-opacity":o.k==="stockage"?1:.22,stroke:z.c,"stroke-width":2.5*k,"stroke-dasharray":`${10*k} ${5*k}`},g);
-    lab(g,0,-8*k,o.lab||z.n,{fs:13.5});lab(g,0,8*k,`${fmt(o.L||10,1)} × ${fmt(o.l||6,1)} m`,{fs:11,w:500,c:"#6b736e"});
+    lab(g,0,-8*q,o.lab||z.n,{fs:13.5});lab(g,0,8*q,`${fmt(o.L||10,1)} × ${fmt(o.l||6,1)} m`,{fs:11,w:500,c:"#6b736e"});
   }else if(o.t==="nacelle"){w=M(o.L||6);h=M(o.l||2.3);
     if(o.d>0)el("circle",{"pointer-events":"none",r:M(o.d),fill:"none",stroke:"#d06a26","stroke-width":1.2*k,"stroke-dasharray":`${6*k} ${4*k}`},g);
     nacelle(g,o.L||6,o.l||2.3,k);
-    lab(g,0,-h/2-12*k,o.lab||"Nacelle",{fs:12.5});
+    if(o.lab)lab(g,0,-h/2-12*q,o.lab,{fs:12.5});
   }else if(o.t==="sym"&&o.k==="fleche"){ // flèche : longueur en mètres, se tourne avec la rotation
     const L=M(o.L||8),e=7*k,t=Math.min(18*k,L*.6);w=L;h=24*k;
     el("rect",{x:-w/2,y:-h/2,width:w,height:h,fill:"transparent"},g);
     el("path",{d:`M${-L/2} ${-e/2}H${L/2-t}V${-11*k}L${L/2} 0L${L/2-t} ${11*k}V${e/2}H${-L/2}Z`,fill:SYM.fleche.c,stroke:"#fff","stroke-width":1.5*k,"stroke-linejoin":"round","paint-order":"stroke"},g);
-    if(o.lab){const u=el("g",{transform:`rotate(${-(o.rot||0)})`},g);lab(u,0,-20*k-Math.abs(Math.sin((o.rot||0)*Math.PI/180))*L/2,o.lab,{fs:12.5,c:"#a3501a"})}
+    if(o.lab){const u=el("g",{transform:`rotate(${-(o.rot||0)})`},g);lab(u,0,-11*k-9*q-Math.abs(Math.sin((o.rot||0)*Math.PI/180))*L/2,o.lab,{fs:12.5,c:"#a3501a"})}
   }else if(o.t==="sym"&&o.k==="panneau"){ // panneau sur deux pieds
     w=38*k;h=36*k;const a=(x,y,ww,hh,f,s)=>el("rect",{x:x*k,y:y*k,width:ww*k,height:hh*k,fill:f,stroke:s||"none","stroke-width":1.3*k},g);
     a(-13,6,3,12,"#26302b");a(10,6,3,12,"#26302b");a(-19,-18,38,25,"#fff","#26302b");a(-18.3,-17.3,36.6,7,"#1e4632");
     a(-15,-7,18,2,"#8a938d");a(-15,-3,24,2,"#8a938d");a(-15,1,14,2,"#8a938d");a(9,-7,6,10,"#e3ad3b");
-    lab(g,0,27*k,o.lab||SYM.panneau.n,{fs:11.5,c:"#1e4632"});
-  }else if(o.t==="sym"){const s=SYM[o.k]||SYM.elec,r=11*k;w=h=2*r;el("circle",{r,fill:"#fff",stroke:s.c,"stroke-width":2.5*k},g);const t=el("text",{"font-size":13*k,"text-anchor":"middle","dominant-baseline":"central"},g);t.textContent=s.ch;lab(g,0,r+11*k,o.lab||s.n,{fs:11.5,c:s.c})}
-  else if(o.t==="texte"){const t=lab(g,0,0,o.lab||"Texte",{fs:o.fs||16,w:700});w=Math.max(40*k,(o.lab||"Texte").length*8*k*(o.fs||16)/16);h=22*k*(o.fs||16)/16}
+    lab(g,0,18*k+9*q,o.lab||SYM.panneau.n,{fs:11.5,c:"#1e4632"});
+  }else if(o.t==="sym"){const s=SYM[o.k]||SYM.elec,r=11*k;w=h=2*r;el("circle",{r,fill:"#fff",stroke:s.c,"stroke-width":2.5*k},g);const t=el("text",{"font-size":13*k,"text-anchor":"middle","dominant-baseline":"central"},g);t.textContent=s.ch;lab(g,0,r+2*k+9*q,o.lab||s.n,{fs:11.5,c:s.c})}
+  else if(o.t==="texte"){const t=lab(g,0,0,o.lab||"Texte",{fs:o.fs||16,w:700});w=Math.max(40*k,(o.lab||"Texte").length*8*q*(o.fs||16)/16);h=22*q*(o.fs||16)/16}
   if(isSel)selFrame(g,w,h,k);
 }
 
@@ -558,7 +560,7 @@ function panel(){
   if(o.t==="benne")h+=`<div class="grid2"><div><label class="f" for="pL">Longueur (m)</label><input id="pL" data-p="L" type="number" min="1" step="0.1" value="${o.L}"></div><div><label class="f" for="pl">Largeur (m)</label><input id="pl" data-p="l" type="number" min="1" step="0.1" value="${o.l}"></div></div>`;
   if(o.t==="nacelle")h+=`<div class="grid2"><div><label class="f" for="pL">Longueur (m)</label><input id="pL" data-p="L" type="number" min="1" step="0.1" value="${o.L}"></div><div><label class="f" for="pl">Largeur (m)</label><input id="pl" data-p="l" type="number" min="0.5" step="0.1" value="${o.l}"></div></div><label class="f" for="pD">Déport depuis l'axe (m, 0 = pas de cercle)</label><input id="pD" data-p="d" type="number" min="0" step="0.5" value="${o.d||0}"><p class="k"><a href="nacelles.html">Choisir la nacelle →</a></p>`;
   if(o.t==="sym")h+=`<label class="f" for="pS">Symbole</label><select id="pS" data-p="k">${opt(Object.entries(SYM).map(([k,v])=>[k,v.ch+" "+v.n]),o.k)}</select>${o.k==="fleche"?`<label class="f" for="pL">Longueur (m)</label><input id="pL" data-p="L" type="number" min="1" step="0.5" value="${o.L||8}">`:""}`;
-  if(["zone","benne","nacelle","sym","texte","cloture"].includes(o.t))h+=`<label class="f" for="pLab">Texte affiché</label><input id="pLab" data-p="lab" type="text" value="${(o.lab||"").replace(/"/g,"&quot;")}" placeholder="${o.t==="cloture"||o.k==="fleche"?"(aucun texte)":"(texte par défaut)"}">`;
+  if(["zone","bung","benne","nacelle","sym","texte","cloture"].includes(o.t))h+=`<label class="f" for="pLab">Texte affiché</label><input id="pLab" data-p="lab" type="text" value="${(o.lab||"").replace(/"/g,"&quot;")}" placeholder="${["cloture","bung","nacelle"].includes(o.t)||o.k==="fleche"?"(aucun texte)":"(texte par défaut)"}">`;
   if(o.t==="texte")h+=`<label class="f" for="pFs">Taille</label><input id="pFs" data-p="fs" type="range" min="10" max="40" value="${o.fs||16}">`;
   if(o.t==="cote")h+=`<p class="k">${o.pts.length>2?`${o.pts.length-1} tronçons, total <b>${fmt(plen(o.pts),2)} m</b>`:`Distance : <b>${fmt(plen(o.pts),2)} m</b>`}. La cote reste sur le plan et sort à l'impression : supprime-la si tu n'en as plus besoin.</p>`;
   if(o.t==="cloture"){const d=o.pts.reduce((s,p,i)=>i?s+Math.hypot(p.x-o.pts[i-1].x,p.y-o.pts[i-1].y):0,0)/P.ppm;h+=`<p class="k">Longueur : <b>${fmt(d,1)} m</b>, soit environ ${Math.ceil(d/3.5)} panneaux de 3,5 m.</p>`}
@@ -659,6 +661,8 @@ function scaleInfo(){
   $("ratioRow").style.display=P.ptPerPx?"block":"none";
   $("cutRow").style.display=IMG?"flex":"none";$("bUncut").style.display=P.cut?"":"none";
   $("planInfo").textContent=P.src?`${P.src.name}${P.src.page?" · page "+P.src.page:""}`:"Aucun plan : tu peux quand même dessiner sur un fond quadrillé.";hud()}
+const txtL=()=>$("txtL").textContent=`Taille du texte sur le plan : ${P.txt||100} %`;
+$("txt").oninput=e=>{P.txt=+e.target.value;txtL();save();draw()};
 $("nord").oninput=e=>{P.nord=+e.target.value;save();draw()};
 $("foundRow").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(b){applyRatio(+b.dataset.r,"pdf");toast("Échelle 1/"+b.dataset.r+" appliquée.")}});
 
@@ -753,7 +757,7 @@ $("file").addEventListener("change",async e=>{busy=true;await openFile(e.target.
 $("pdfPage").addEventListener("change",async e=>{toast("Lecture de la page…",0);busy=true;try{await renderPdfPage(+e.target.value)}finally{busy=false}scaleInfo();toast("Page chargée.")});
 
 // ---------- phases ----------
-function champs(){$("effH").value=P.H;$("effF").value=P.F;$("nord").value=P.nord||0;$("nom").value=P.nom||nomChantier()}
+function champs(){$("effH").value=P.H;$("effF").value=P.F;$("nord").value=P.nord||0;$("txt").value=P.txt||100;txtL();$("nom").value=P.nom||nomChantier()}
 function phBar(){const b=$("phs"),m=multi();b.hidden=!m;if(!m)return;
   b.innerHTML=Array.from({length:PH.n},(_,i)=>`<button type="button" data-p="${i+1}" aria-pressed="${ph===i+1}">Phase ${i+1}</button>`).join("")+
     (PH.n<PMAX?`<button type="button" data-p="add" aria-label="Ajouter une phase" title="Ajouter une phase">+</button>`:"")+
