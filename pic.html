@@ -194,7 +194,7 @@ const BU={
 const USES=["Réfectoire","Vestiaire","Bureau","Stockage","Sanitaire","Tout-en-un"];
 const TRUCKS={semi:{n:"Semi-remorque",L:16.5,l:2.55},porteur:{n:"Porteur MCA",L:9.5,l:2.55},petit:{n:"Petit porteur 4x2",L:7.5,l:2.5},toupie:{n:"Camion toupie",L:9.0,l:2.55},equipe:{n:"Camion d'équipe",L:5.5,l:2.05,p:1}};
 const ZONES={stockage:{n:"Zone de stockage",c:"#e3ad3b"},assemblage:{n:"Zone d'assemblage",c:"#7aa37f"},dechets:{n:"Tri des déchets",c:"#8a8f8b"},parking:{n:"Parking",c:"#9fb6c9"},autre:{n:"Zone",c:"#c9b79c"}};
-const SYM={elec:{n:"Coffret électrique",c:"#d08a00",ch:"⚡"},eau:{n:"Point d'eau",c:"#2f7fc1",ch:"💧"},extinct:{n:"Extincteur",c:"#c8382c",ch:"🧯"},secours:{n:"Point de rassemblement",c:"#2e9a5b",ch:"⛑"},panneau:{n:"Panneau de chantier",c:"#1e4632",ch:"ℹ"}};
+const SYM={fleche:{n:"Flèche",c:"#d06a26",ch:"➜"},panneau:{n:"Panneau de chantier",c:"#1e4632",ch:"▤"},elec:{n:"Coffret électrique",c:"#d08a00",ch:"⚡"},eau:{n:"Point d'eau",c:"#2f7fc1",ch:"💧"},extinct:{n:"Extincteur",c:"#c8382c",ch:"🧯"},secours:{n:"Point de rassemblement",c:"#2e9a5b",ch:"⛑"}};
 
 // ---------- état ----------
 const KEY="mca-pic-v1",GKEY="mca-grille-v1";
@@ -472,6 +472,16 @@ function drawEl(L,o,k,print){
     if(o.d>0)el("circle",{"pointer-events":"none",r:M(o.d),fill:"#d06a26","fill-opacity":.08,stroke:"#d06a26","stroke-width":1.5*k,"stroke-dasharray":`${6*k} ${4*k}`},g);
     el("rect",{x:-w/2,y:-h/2,width:w,height:h,rx:M(0.2),fill:"#d06a26",stroke:"#a9521c","stroke-width":1.5*k},g);
     lab(g,0,-h/2-12*k,o.lab||"Nacelle",{fs:12.5});
+  }else if(o.t==="sym"&&o.k==="fleche"){ // flèche : longueur en mètres, se tourne avec la rotation
+    const L=M(o.L||8),e=7*k,t=Math.min(18*k,L*.6);w=L;h=24*k;
+    el("rect",{x:-w/2,y:-h/2,width:w,height:h,fill:"transparent"},g);
+    el("path",{d:`M${-L/2} ${-e/2}H${L/2-t}V${-11*k}L${L/2} 0L${L/2-t} ${11*k}V${e/2}H${-L/2}Z`,fill:SYM.fleche.c,stroke:"#fff","stroke-width":1.5*k,"stroke-linejoin":"round","paint-order":"stroke"},g);
+    if(o.lab){const u=el("g",{transform:`rotate(${-(o.rot||0)})`},g);lab(u,0,-20*k-Math.abs(Math.sin((o.rot||0)*Math.PI/180))*L/2,o.lab,{fs:12.5,c:"#a3501a"})}
+  }else if(o.t==="sym"&&o.k==="panneau"){ // panneau sur deux pieds
+    w=38*k;h=36*k;const a=(x,y,ww,hh,f,s)=>el("rect",{x:x*k,y:y*k,width:ww*k,height:hh*k,fill:f,stroke:s||"none","stroke-width":1.3*k},g);
+    a(-13,6,3,12,"#26302b");a(10,6,3,12,"#26302b");a(-19,-18,38,25,"#fff","#26302b");a(-18.3,-17.3,36.6,7,"#1e4632");
+    a(-15,-7,18,2,"#8a938d");a(-15,-3,24,2,"#8a938d");a(-15,1,14,2,"#8a938d");a(9,-7,6,10,"#e3ad3b");
+    lab(g,0,27*k,o.lab||SYM.panneau.n,{fs:11.5,c:"#1e4632"});
   }else if(o.t==="sym"){const s=SYM[o.k]||SYM.elec,r=11*k;w=h=2*r;el("circle",{r,fill:"#fff",stroke:s.c,"stroke-width":2.5*k},g);const t=el("text",{"font-size":13*k,"text-anchor":"middle","dominant-baseline":"central"},g);t.textContent=s.ch;lab(g,0,r+11*k,o.lab||s.n,{fs:11.5,c:s.c})}
   else if(o.t==="texte"){const t=lab(g,0,0,o.lab||"Texte",{fs:o.fs||16,w:700});w=Math.max(40*k,(o.lab||"Texte").length*8*k*(o.fs||16)/16);h=22*k*(o.fs||16)/16}
   if(isSel)selFrame(g,w,h,k);
@@ -484,7 +494,7 @@ const PAL=[
  ["cameq","Camion d'équipe","#5b6878",()=>({t:"camion",k:"equipe"})],
  ["zone","Zone de stockage","#e3ad3b",()=>({t:"zone",k:"stockage",L:12,l:6})],
  ["zone2","Zone d'assemblage","#7aa37f",()=>({t:"zone",k:"assemblage",L:15,l:10})],
- ["sym","Symbole (élec, eau…)","#d08a00",()=>({t:"sym",k:"elec"})],
+ ["sym","Symbole (flèche, panneau, élec…)","#d06a26",()=>({t:"sym",k:"fleche",L:8})],
  ["texte","Texte","#1f2622",()=>({t:"texte",lab:"Accès chantier",fs:16})]
 ];
 function lev(){try{return JSON.parse(localStorage.getItem("mca-levage-v1")||"null")}catch(e){return null}}
@@ -517,7 +527,7 @@ function panel(){
   if(o.t==="zone")h+=`<label class="f" for="pZ">Type</label><select id="pZ" data-p="k">${opt(Object.entries(ZONES).map(([k,v])=>[k,v.n]),o.k)}</select><div class="grid2"><div><label class="f" for="pL">Longueur (m)</label><input id="pL" data-p="L" type="number" min="1" step="0.5" value="${o.L}"></div><div><label class="f" for="pl">Largeur (m)</label><input id="pl" data-p="l" type="number" min="1" step="0.5" value="${o.l}"></div></div>`;
   if(o.t==="benne")h+=`<div class="grid2"><div><label class="f" for="pL">Longueur (m)</label><input id="pL" data-p="L" type="number" min="1" step="0.1" value="${o.L}"></div><div><label class="f" for="pl">Largeur (m)</label><input id="pl" data-p="l" type="number" min="1" step="0.1" value="${o.l}"></div></div>`;
   if(o.t==="nacelle")h+=`<div class="grid2"><div><label class="f" for="pL">Longueur (m)</label><input id="pL" data-p="L" type="number" min="1" step="0.1" value="${o.L}"></div><div><label class="f" for="pl">Largeur (m)</label><input id="pl" data-p="l" type="number" min="0.5" step="0.1" value="${o.l}"></div></div><label class="f" for="pD">Déport depuis l'axe (m, 0 = pas de cercle)</label><input id="pD" data-p="d" type="number" min="0" step="0.5" value="${o.d||0}"><p class="k"><a href="nacelles.html">Choisir la nacelle →</a></p>`;
-  if(o.t==="sym")h+=`<label class="f" for="pS">Symbole</label><select id="pS" data-p="k">${opt(Object.entries(SYM).map(([k,v])=>[k,v.ch+" "+v.n]),o.k)}</select>`;
+  if(o.t==="sym")h+=`<label class="f" for="pS">Symbole</label><select id="pS" data-p="k">${opt(Object.entries(SYM).map(([k,v])=>[k,v.ch+" "+v.n]),o.k)}</select>${o.k==="fleche"?`<label class="f" for="pL">Longueur (m)</label><input id="pL" data-p="L" type="number" min="1" step="0.5" value="${o.L||8}">`:""}`;
   if(["zone","benne","nacelle","sym","texte","cloture"].includes(o.t))h+=`<label class="f" for="pLab">Texte affiché</label><input id="pLab" data-p="lab" type="text" value="${(o.lab||"").replace(/"/g,"&quot;")}" placeholder="(texte par défaut)">`;
   if(o.t==="texte")h+=`<label class="f" for="pFs">Taille</label><input id="pFs" data-p="fs" type="range" min="10" max="40" value="${o.fs||16}">`;
   if(o.t==="cote")h+=`<p class="k">${o.pts.length>2?`${o.pts.length-1} tronçons, total <b>${fmt(plen(o.pts),2)} m</b>`:`Distance : <b>${fmt(plen(o.pts),2)} m</b>`}. La cote reste sur le plan et sort à l'impression : supprime-la si tu n'en as plus besoin.</p>`;
@@ -688,7 +698,7 @@ function exportSvg(){
   if(P.scaled){const steps=[5,10,20,25,50,100];const m=steps.find(v=>M(v)>=cw*0.35)||100;const bw=M(m);for(let i=0;i<4;i++)el("rect",{x:x0+bw/4*i,y,width:bw/4,height:10*k,fill:i%2?"#fff":"#1f2622",stroke:"#1f2622","stroke-width":1.5*k},s);y+=28*k;T(y,`0 — ${m} m`,13,500)}
   y+=40*k;T(y,"Légende",18,700);y+=26*k;
   legendItems().forEach(([c,n])=>{el("rect",{x:x0,y:y-12*k,width:18*k,height:14*k,fill:c,"fill-opacity":.75,stroke:c},s);T(y,"   "+n,14,500).setAttribute("x",x0+24*k);y+=24*k});
-  const syms=[...new Set(P.els.filter(o=>o.t==="sym").map(o=>o.k))];syms.forEach(kk=>{T(y,SYM[kk].ch+"  "+SYM[kk].n,14,500);y+=24*k});
+  const syms=[...new Set(P.els.filter(o=>o.t==="sym"&&o.k!=="fleche").map(o=>o.k))];syms.forEach(kk=>{T(y,SYM[kk].ch+"  "+SYM[kk].n,14,500);y+=24*k});
   const gr=P.els.filter(o=>o.t==="grue");if(gr.length){y+=10*k;gr.forEach(o=>{const e=E.find(x=>x.id===o.eng)||E[0];T(y,`${e.n} · ${fmt(o.w)} t → ${fmt(reach(e,o.w/0.8),1)} m sûr`,13,500);y+=20*k})}
   const nb=P.els.filter(o=>o.t==="bung").length;if(nb){T(y,`Base vie : ${nb} module${nb>1?"s":""} · effectif ${P.H+P.F}`,13,500);y+=20*k}
   el("rect",{x:1.5*k,y:1.5*k,width:W+cw-3*k,height:H-3*k,fill:"none",stroke:"#1e4632","stroke-width":3*k},s);
