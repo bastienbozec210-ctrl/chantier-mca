@@ -171,12 +171,6 @@
    "Pas encore",
    "Non"
   ],
-  "L_ONSE": [
-   "Oui",
-   "Pas encore",
-   "Non",
-   "Je ne sais pas"
-  ],
   "L_ONSOE": [
    "Oui",
    "Pas encore",
@@ -210,15 +204,11 @@
    "type": "Tous",
    "id": "AP01",
    "text": "Les plans de l'architecte sont-ils à jour ?",
-   "list": "L_ONSE",
+   "list": "L_ONE",
    "rules": [
     [
      "Non",
      "Demander les derniers plans à l'architecte avant de lancer les études BE"
-    ],
-    [
-     "Je ne sais pas",
-     "Vérifier l'indice et la date des plans avec l'architecte"
     ]
    ]
   },
@@ -527,15 +517,11 @@
    "id": "TC13",
    "type": "Tous",
    "text": "Les commandes (menuiseries, bardage, isolant, autres) sont-elles passées ?",
-   "list": "L_ONSE",
+   "list": "L_ONE",
    "rules": [
     [
      "Non",
      "Demander les délais maintenant, et commander dès que les plans et les RAL sont validés"
-    ],
-    [
-     "Je ne sais pas",
-     "Vérifier l'état des commandes avec la personne qui les passe"
     ]
    ],
    "charpente": {
@@ -544,10 +530,6 @@
      [
       "Non",
       "Demander les délais maintenant, et commander dès que les plans sont validés"
-     ],
-     [
-      "Je ne sais pas",
-      "Vérifier l'état des commandes avec la personne qui les passe"
      ]
     ]
    }
@@ -748,7 +730,7 @@
    "id": "TC22",
    "type": "Tous",
    "text": "Toutes les réservations sont-elles reçues avant la fabrication ?",
-   "list": "L_ONSE",
+   "list": "L_ONE",
    "rules": [
     [
      "Oui",
@@ -757,10 +739,6 @@
     [
      "Non",
      "Envoyer la demande de réservation MCA aux lots qui manquent et cocher la liste de l'onglet Réservations"
-    ],
-    [
-     "Je ne sais pas",
-     "Faire le point avec la liste de l'onglet Réservations (couverture, menuiseries, serrurerie, plafonds, sols, CVC, électricité)"
     ]
    ],
    "charpente": {
@@ -772,10 +750,6 @@
      [
       "Non",
       "Envoyer la demande de réservation MCA aux lots qui manquent et cocher la liste de l'onglet Réservations"
-     ],
-     [
-      "Je ne sais pas",
-      "Faire le point avec la liste de l'onglet Réservations (couverture, serrurerie, plafonds, sols, CVC, électricité)"
      ]
     ]
    }
@@ -848,15 +822,11 @@
    "id": "TC19",
    "type": "Tous",
    "text": "Le chargement (matériel et quincaillerie) est-il pointé avant le départ du camion ?",
-   "list": "L_ONSE",
+   "list": "L_ONE",
    "rules": [
     [
      "Non",
      "Pointer le chargement avec la liste du BE avant le départ, surtout si le chantier est éloigné"
-    ],
-    [
-     "Je ne sais pas",
-     "Voir avec le chef d'atelier qui pointe le chargement"
     ]
    ]
   },

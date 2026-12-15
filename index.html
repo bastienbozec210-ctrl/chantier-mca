@@ -162,6 +162,7 @@ function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&
   // anciennes réponses « par type de chantier » : reprises dans les phases
   const al={FOdj:"MOdj",FEea:"CTda",FEeb:"CTdb"};for(const k of Object.keys(S.ans)){const m=k.match(/^L\d~.+~(\w+)$/);if(m){const n="C~Tous~"+(al[m[1]]||m[1]);if(!S.ans[n])S.ans[n]=S.ans[k];delete S.ans[k]}}
   const B="C~Tous~AP12",r=S.ans["C~Tous~MOdj"];if(!S.ans[B]&&(r||S.ans["C~Tous~AP02"]))S.ans[B]=r==="Sans objet"?"Non":"Oui"; // bardage regroupé
+  ["AP01", "TC13", "TC22", "TC19"].forEach(i=>{const k="C~Tous~"+i;if(S.ans[k]==="Je ne sais pas")S.ans[k]="Pas encore"}); // réponse retirée de ces questions
   }}catch(e){}}
 function save(){try{let o=null;try{o=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
   const out=Object.assign({},S);delete out.wipe;if(!S.wipe&&o&&o.resa)out.resa=o.resa;
