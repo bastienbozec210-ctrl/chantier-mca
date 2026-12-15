@@ -67,6 +67,10 @@ main{max-width:860px;margin:0 auto;padding:18px max(3vw,12px) 70px}
 .opt[aria-pressed=true]::before{content:"✓ "}
 @media(min-width:600px){.opt{flex:0 1 auto}}
 select,input.free{width:100%;min-height:48px;padding:9px 12px;border-radius:10px;border:1px solid light-dark(#d9d4c8,#37423e);background:var(--card);font-weight:600;font-size:16px}
+.ralr{display:grid;grid-template-columns:1fr 1fr 1.4fr 44px;gap:8px;margin-bottom:10px}
+.rdel{min-height:44px;border:0;background:none;color:var(--mute);font-size:24px;line-height:1;border-radius:10px;cursor:pointer}.rdel:hover{color:var(--red)}
+.rdel:focus-visible{outline:3px solid var(--gold);outline-offset:-2px}
+@media(max-width:600px){.ralr{grid-template-columns:1fr calc(50% - 56px) 44px;padding-bottom:10px;border-bottom:1px solid var(--line)}.ralr select+select,.ralr input{grid-column:span 2}}
 .pa{display:none;font-weight:700}
 .cons{margin-top:14px;border-radius:10px;border-left:4px solid;padding:10px 14px;font-weight:700;line-height:1.4;white-space:pre-line}
 .cons.ok{background:var(--c-ok);border-color:var(--b-ok);color:var(--t-ok)}
@@ -110,7 +114,7 @@ select,input.free{width:100%;min-height:48px;padding:9px 12px;border-radius:10px
   main{max-width:none;padding:0}
   .q{break-inside:avoid;border:1px solid #ccc;box-shadow:none;padding:5px 8px;margin:3px 0}
   .qh{margin-bottom:3px}
-  .seg,select,input.free{display:none!important}.pa{display:block;background:#f2efe7;padding:2px 6px;border-radius:4px}
+  .seg,.ral,select,input.free{display:none!important}.pa{display:block;background:#f2efe7;padding:2px 6px;border-radius:4px}
   .lot,.ph,.num,.cons,.pa{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .lot{margin:12px 0 4px;break-after:avoid;padding:6px 10px}.ph{margin:10px 0 3px;break-after:avoid}
   .cons{margin-top:4px;padding:4px 8px}
@@ -196,11 +200,11 @@ function compute(){
       if(q.id in memo)return memo[q.id];
       memo[q.id]=false; // anti-boucle
       let v=true;
-      if(q.parent){const p=byId[q.parent];if(!p||!vis(p))v=false;else{const pa=S.ans[ak(p.id)]||"";v=q.cond==="*"?pa!=="":pa===q.cond}}
+      if(q.parent){const p=byId[q.parent];if(!p||!vis(p))v=false;else{const pa=S.ans[ak(p.id)]||"";v=q.cond==="*"?pa!=="":Array.isArray(q.cond)?q.cond.includes(pa):pa===q.cond}}
       return memo[q.id]=v;
     }
     // réponses invalides (hors liste) effacées d'abord
-    qs.forEach(q=>{if(q.list&&q.list!=="TEXTE"){const a=S.ans[ak(q.id)];if(a&&!opts(q).includes(a))delete S.ans[ak(q.id)]}});
+    qs.forEach(q=>{if(q.list&&q.list!=="TEXTE"&&q.list!=="RAL"){const a=S.ans[ak(q.id)];if(a&&!opts(q).includes(a))delete S.ans[ak(q.id)]}});
     b.items=[];b.cons={};
     consOf[b.key]=b.cons;
     let phase=null;
@@ -281,6 +285,19 @@ $("som").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   somCur=b.dataset.s;somLock=Date.now()+900;somMark();t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})});
 let somT=0;window.addEventListener("scroll",()=>{if(!somT)somT=requestAnimationFrame(()=>{somT=0;if(R)somSpy()})},{passive:true});
 
+// ---------- RAL des menuiseries : une ligne par menuiserie (matière, côté, RAL), gardées dans une seule réponse ----------
+const RMAT=["Alu","Bois","Mixte bois-alu","PVC","Acier"],RCOT=["Extérieur","Intérieur","Extérieur et intérieur"];
+const ralRows=a=>String(a||"").split("\n").filter(Boolean).map(l=>l.split("\t"));
+const ralTxt=a=>ralRows(a).map(([m,c,t])=>[m,c,/^\d{4}\b/.test(t||"")?"RAL "+t:t].filter(Boolean).join(" · ")).join("\n");
+function ralRow([m,c,t]=[]){
+  const se=(l,v,ph)=>`<select aria-label="${ph}"><option value="">${ph}</option>${l.map(o=>`<option${o===v?" selected":""}>${o}</option>`).join("")}</select>`;
+  return `<div class="ralr">${se(RMAT,m,"Matière")}${se(RCOT,c,"Côté")}<input class="free" type="text" value="${esc(t||"")}" placeholder="RAL ou teinte (ex. 7016)" aria-label="RAL ou teinte" enterkeyhint="done"><button type="button" class="rdel" aria-label="Supprimer la ligne" title="Supprimer la ligne">×</button></div>`}
+function ralCtl(key,a){const l=ralRows(a);return `<div class="ans"><div class="ral" data-ral="${esc(key)}">${(l.length?l:[[]]).map(ralRow).join("")}<button type="button" class="btn radd">+ Ajouter une menuiserie</button></div><div class="pa">${a?esc(ralTxt(a)).replace(/\n/g,"<br>"):"— sans réponse —"}</div></div>`}
+function ralSave(box){ // sans redessiner la grille : on ne perd pas la case en cours
+  const v=[...box.querySelectorAll(".ralr")].map(w=>[...w.querySelectorAll("select,input")].map(e=>e.value.replace(/\s+/g," ").trim())).filter(x=>x.some(Boolean)).map(x=>x.join("\t")).join("\n"),k=box.dataset.ral;
+  if(v)S.ans[k]=v;else delete S.ans[k];
+  R=compute();save();box.closest(".q").classList.toggle("todo",!v);totaux()}
+
 // ---------- affichage ----------
 function ansCtl(key,a,opts,label,free){
   let h=`<div class="ans">`;
@@ -294,20 +311,26 @@ function ansCtl(key,a,opts,label,free){
   return h+`<div class="pa">${a?esc(a):"— sans réponse —"}</div></div>`;
 }
 function consHtml(c){if(!c)return "";const k=consClass(c);return `<div class="cons ${k}">${k==="in"?"➜ ":""}${txt(c)}</div>`}
+function totaux(){
+  const its=R.blocks.flatMap(flat),todo=R.lotQs.filter(q=>!S.lots[q.k]).length+its.filter(x=>!x.a).length,pts=its.filter(x=>x.c).length;
+  $("cnt").innerHTML=`<b class="z">${todo}</b> question${todo>1?"s":""} sans réponse · <b class="p">${pts}</b> point${pts>1?"s":""} à prévoir`;
+  R.todo=todo;R.pts=pts;sommaire();
+  $("ph").innerHTML=`<img src="logo.svg" alt="MCA Scop"><h1>Préparation de chantier${S.nom?" — "+esc(S.nom):""}</h1><p>${R.lots.length?"Lots : "+esc(R.lots.join(", "))+" · ":""}${todo} question(s) sans réponse · ${pts} point(s) à prévoir · ${new Date().toLocaleDateString("fr-FR")}</p>`;
+}
 function render(){
   const f=document.activeElement,fk=f&&f.dataset?f.dataset.k:null,fv=f&&f.dataset?f.dataset.v:null;
   R=compute();save();
-  let n=0,h="",todo=0,pts=0;
+  let n=0,h="";
   R.lotQs.forEach(q=>{
-    n++;const a=S.lots[q.k]||"";if(!a)todo++;
+    n++;const a=S.lots[q.k]||"";
     h+=`<div${q.k?"":` id="s-type"`} class="q${q.k?"":" first"}${a?"":" todo"}${n%2===0?" alt":""}"><div class="qh"><span class="num">${n}</span><span class="qt">${txt(q.text)}${q.k?` <span style="color:var(--mute);font-weight:500">(lot ${q.k+1})</span>`:""}</span></div>${ansCtl("LOT"+q.k,a,q.opts,q.text)}</div>`;
   });
   if(!R.lots.length)h+=`<p class="empty">Choisis le type de chantier pour afficher les questions.</p>`;
   for(const b of R.blocks){
     h+=`<h2 class="lot" id="s-${b.key}">${esc(b.title)}</h2>`;
     const one=it=>{
-      const sub=!!it.q.parent;if(!sub)n++;if(!it.a)todo++;if(it.c)pts++;
-      return `<div class="q${sub?" sub":""}${it.a?"":" todo"}${n%2===0?" alt":""}"><div class="qh">${sub?`<span class="arr">↳</span>`:`<span class="num">${n}</span>`}<span class="qt">${txt(it.q.text)}</span>${toolLink(it.q)}</div>${ansCtl(it.key,it.a,it.opts,it.q.text,it.q.list==="TEXTE")}${consHtml(it.c)}</div>`;
+      const sub=!!it.q.parent;if(!sub)n++;
+      return `<div class="q${sub?" sub":""}${it.a?"":" todo"}${n%2===0?" alt":""}"><div class="qh">${sub?`<span class="arr">↳</span>`:`<span class="num">${n}</span>`}<span class="qt">${txt(it.q.text)}</span>${toolLink(it.q)}</div>${it.q.list==="RAL"?ralCtl(it.key,it.a):ansCtl(it.key,it.a,it.opts,it.q.text,it.q.list==="TEXTE")}${consHtml(it.c)}</div>`;
     };
     for(const x of b.items){
       if(x.ph){h+=`<h3 class="ph"${b.key==="C"?` id="s-${x.id}"`:""}>${esc(x.ph)}</h3>`+x.items.map(one).join("")}
@@ -315,9 +338,7 @@ function render(){
     }
   }
   $("grid").innerHTML=h;
-  $("cnt").innerHTML=`<b class="z">${todo}</b> question${todo>1?"s":""} sans réponse · <b class="p">${pts}</b> point${pts>1?"s":""} à prévoir`;
-  R.todo=todo;R.pts=pts;sommaire();
-  $("ph").innerHTML=`<img src="logo.svg" alt="MCA Scop"><h1>Préparation de chantier${S.nom?" — "+esc(S.nom):""}</h1><p>${R.lots.length?"Lots : "+esc(R.lots.join(", "))+" · ":""}${todo} question(s) sans réponse · ${pts} point(s) à prévoir · ${new Date().toLocaleDateString("fr-FR")}</p>`;
+  totaux();
   if(fk){const el=[...document.querySelectorAll("[data-k]")].find(e=>e.dataset.k===fk&&(fv==null||e.dataset.v===fv));if(el)el.focus({preventScroll:true})}
 }
 function setAns(k,v){
@@ -345,6 +366,7 @@ function recap(){
     L.push("");L.push(b.title);
     it.forEach(x=>L.push(`- ${x.q.text} → ${x.a}\n  À prévoir : ${x.c}`));
   }
+  const ral=R.blocks.flatMap(flat).find(x=>x.q.list==="RAL"&&x.a);if(ral)L.push("","RAL DES MENUISERIES",...ralTxt(ral.a).split("\n").map(t=>"- "+t));
   const miss=R.blocks.flatMap(b=>flat(b).filter(x=>!x.a).map(x=>`- ${x.q.text}`));
   if(miss.length){L.push("");L.push("QUESTIONS SANS RÉPONSE");L.push(...miss)}
   return L.join("\n");
@@ -385,7 +407,7 @@ function buildPDF(){
   const item=x=>{
     need(14);
     txt(x.q.text,M+2,TW-4,10.5,"bold");
-    txt(x.a?"Réponse : "+x.a:"Réponse : — (sans réponse)",M+2,TW-4,10,"normal",x.a?[20,32,46]:[192,57,43]);
+    txt(x.a?"Réponse : "+(x.q.list==="RAL"?ralTxt(x.a).replace(/\n/g," ; "):x.a):"Réponse : — (sans réponse)",M+2,TW-4,10,"normal",x.a?[20,32,46]:[192,57,43]);
     if(x.c){const s=sym(x.c),col=CC[s]||[208,106,38];y+=1;const y0=y;txt((s?"":"-> ")+x.c,M+5,TW-8,10,"normal",[40,40,40]);doc.setFillColor(...col);doc.rect(M+2,y0,1.2,Math.max(y-y0,4),"F")}
     y+=2.5;doc.setDrawColor(225,225,225);doc.line(M,y,W-M,y);y+=2.5;
   };
@@ -412,7 +434,11 @@ let pdfOn=false;function pdfMode(){if(pdfOn||!inClaude())return;pdfOn=true;$("bP
 pdfMode();setTimeout(pdfMode,800);setTimeout(pdfMode,3000);
 
 // ---------- évènements ----------
-$("grid").addEventListener("click",e=>{const b=e.target.closest("button.opt");if(b)setAns(b.dataset.k,b.dataset.v)});
+$("grid").addEventListener("click",e=>{const b=e.target.closest("button.opt");if(b){setAns(b.dataset.k,b.dataset.v);return}
+  const add=e.target.closest(".radd"),del=e.target.closest(".rdel");
+  if(add){add.insertAdjacentHTML("beforebegin",ralRow());add.previousElementSibling.querySelector("select").focus()}
+  if(del){const box=del.closest(".ral");del.closest(".ralr").remove();if(!box.querySelector(".ralr"))box.insertAdjacentHTML("afterbegin",ralRow());ralSave(box)}});
+$("grid").addEventListener("input",e=>{const b=e.target.closest(".ral");if(b)ralSave(b)});
 $("grid").addEventListener("change",e=>{const s=e.target.closest("select[data-k],input.free[data-k]");if(s)setAns(s.dataset.k,s.value.trim())});
 $("grid").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input.free"))e.target.blur()});
 $("nom").addEventListener("input",e=>{S.nom=e.target.value;save()});

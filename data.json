@@ -464,6 +464,21 @@
   },
   {
    "type": "Tous",
+   "id": "AP13",
+   "text": "Quel RAL pour les menuiseries ?",
+   "list": "RAL",
+   "parent": "AP03",
+   "cond": [
+    "Oui",
+    "Non"
+   ],
+   "pour": [
+    "MOB",
+    "FOB"
+   ]
+  },
+  {
+   "type": "Tous",
    "id": "AP04",
    "text": "Y a-t-il des éléments en alu à fabriquer ?",
    "list": "L_ONS",
