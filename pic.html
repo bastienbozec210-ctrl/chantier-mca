@@ -33,6 +33,7 @@ button,input,select{font:inherit;color:inherit}
 .btn.on{outline:3px solid var(--gold);outline-offset:1px}
 .btn:disabled{opacity:.45;cursor:default}
 .btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn[hidden]{display:none}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .pal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
@@ -79,6 +80,7 @@ aside{counter-reset:st}aside .box h2 .n{counter-increment:st}aside .box h2 .n::b
   body>*:not(#printArea){display:none!important}
   #printArea{display:block!important}
   #printArea svg{width:100%;height:auto;max-height:99vh;display:block}
+  #printArea svg+svg{break-before:page;page-break-before:always}
 }
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chantier MCA">
@@ -155,7 +157,7 @@ aside{counter-reset:st}aside .box h2 .n{counter-increment:st}aside .box h2 .n::b
 
   <section class="box">
     <h2><span class="n"></span>Sortir le PIC</h2>
-    <div class="row" style="margin-top:8px"><button class="btn pri" id="bPrint" type="button">Imprimer / PDF (A3)</button><button class="btn" id="bPng" type="button">Image PNG</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn pri" id="bPrintAll" type="button" hidden>Imprimer toutes les phases (A3)</button><button class="btn pri" id="bPrint" type="button">Imprimer / PDF (A3)</button><button class="btn" id="bPng" type="button">Image PNG</button></div>
     <div class="row" style="margin-top:6px"><button class="btn" id="bClear" type="button" style="color:var(--red)">Tout effacer</button></div>
   </section>
   <p class="note">Valeurs indicatives, à faire valider par le grutiste et le coordonnateur SPS.</p>
@@ -378,7 +380,7 @@ const limOf=o=>{const l=LIM[o.k]||LIM.cloture;return{...l,c:o.c||l.c,s:o.s||l.s}
 function drawLim(L,o,k,q,print,isSel){
   const l=limOf(o),g=el("g",{"data-id":o.id,style:print?"":"cursor:move"},L),pts=o.pts.map(p=>p.x+","+p.y).join(" ");
   const da=(a,b)=>`${Math.max(a*4*k,M(a))} ${Math.max(b*4*k,M(b))}`;
-  const hach=()=>{const id="r"+o.id+(print?"p":""),d=Math.max(M(1.5),9*k),p=el("pattern",{id,width:d,height:d,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"},g);el("rect",{width:d,height:d,fill:l.s==="bande"?l.c:"#fff","fill-opacity":l.s==="bande"?.07:.01},p);el("line",{x1:0,y1:0,x2:0,y2:d,stroke:l.c,"stroke-width":d*.22},p);return`url(#${id})`};
+  const hach=()=>{const id="r"+o.id+(print?"p"+ph:""),d=Math.max(M(1.5),9*k),p=el("pattern",{id,width:d,height:d,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"},g);el("rect",{width:d,height:d,fill:l.s==="bande"?l.c:"#fff","fill-opacity":l.s==="bande"?.07:.01},p);el("line",{x1:0,y1:0,x2:0,y2:d,stroke:l.c,"stroke-width":d*.22},p);return`url(#${id})`};
   if(l.s==="bande"){el("polyline",{points:pts,fill:"none",stroke:hach(),"stroke-width":M(o.l||3),"stroke-linejoin":"round"},g)}
   else if(l.z){
     let fill=l.c,fo=.35,sw=1.6*k;
@@ -428,7 +430,7 @@ function drawEl(L,o,k,print){
 function draw(target,kx){
   const s=target||sv;s.innerHTML="";const k=kx||pxPerScreen();LK=k;
   const defs=el("defs",{},s);
-  const hz=el("pattern",{id:"hz"+(target?"p":""),width:M(1.2),height:M(1.2),patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"},defs);el("rect",{width:M(1.2),height:M(1.2),fill:"#e3ad3b","fill-opacity":.18},hz);el("line",{x1:0,y1:0,x2:0,y2:M(1.2),stroke:"#e3ad3b","stroke-width":M(0.3),"stroke-opacity":.6},hz);
+  const hz=el("pattern",{id:"hz"+(target?"p"+ph:""),width:M(1.2),height:M(1.2),patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"},defs);el("rect",{width:M(1.2),height:M(1.2),fill:"#e3ad3b","fill-opacity":.18},hz);el("line",{x1:0,y1:0,x2:0,y2:M(1.2),stroke:"#e3ad3b","stroke-width":M(0.3),"stroke-opacity":.6},hz);
   // fond
   if(IMG)el("image",{href:IMG.url,x:0,y:0,width:P.W,height:P.Hpx,preserveAspectRatio:"none"},s);
   else{el("rect",{x:0,y:0,width:P.W,height:P.Hpx,fill:"#fff"},s);const st=M(10);for(let x=0;x<=P.W;x+=st)el("line",{x1:x,y1:0,x2:x,y2:P.Hpx,stroke:"#e6e9e4","stroke-width":1.2*k},s);for(let y=0;y<=P.Hpx;y+=st)el("line",{x1:0,y1:y,x2:P.W,y2:y,stroke:"#e6e9e4","stroke-width":1.2*k},s)}
@@ -568,7 +570,7 @@ function drawEl0(L,o,k,print){
     if(!tk.p)el("rect",{"pointer-events":"none",x:-w/2,y:-h/2-M(1),width:w,height:h+M(2),fill:"none",stroke:"#5b6878","stroke-width":1*k,"stroke-dasharray":`${4*k} ${4*k}`},g);
     if(!tk.p)lab(LB(g,o),0,-h/2-M(1)-9*q,tk.n,{fs:11.5}); // camion d'équipe : dessin seul, son nom est dans la légende
   }else if(o.t==="zone"){const z=ZONES[o.k]||ZONES.autre;w=M(o.L||10);h=M(o.l||6);
-    el("rect",{x:-w/2,y:-h/2,width:w,height:h,fill:o.k==="stockage"?`url(#hz${print?"p":""})`:z.c,"fill-opacity":o.k==="stockage"?1:.22,stroke:z.c,"stroke-width":2.5*k,"stroke-dasharray":`${10*k} ${5*k}`},g);
+    el("rect",{x:-w/2,y:-h/2,width:w,height:h,fill:o.k==="stockage"?`url(#hz${print?"p"+ph:""})`:z.c,"fill-opacity":o.k==="stockage"?1:.22,stroke:z.c,"stroke-width":2.5*k,"stroke-dasharray":`${10*k} ${5*k}`},g);
     lab(LB(g,o),0,-8*q,o.lab||z.n,{fs:13.5});lab(LB(g,o),0,8*q,`${fmt(o.L||10,1)} × ${fmt(o.l||6,1)} m`,{fs:11,w:500,c:"#6b736e"});
   }else if(o.t==="nacelle"){w=M(o.L||6);h=M(o.l||2.3);
     if(o.d>0)el("circle",{"pointer-events":"none",r:M(o.d),fill:"none",stroke:"#d06a26","stroke-width":1.2*k,"stroke-dasharray":`${6*k} ${4*k}`},g);
@@ -884,7 +886,23 @@ function exportSvg(){
   const s=document.createElementNS(NS,"svg");s.setAttribute("xmlns",NS);s.setAttribute("viewBox",`0 0 ${P.W} ${P.Hpx+legH()}`);
   draw(el("g",{},s),Math.max(P.W,P.Hpx)/1400);return s;
 }
-$("bPrint").onclick=()=>{if(!P.els.length&&!IMG){toast("Rien à imprimer pour l'instant.");return}const a=$("printArea");a.innerHTML="";a.appendChild(exportSvg());setTimeout(()=>window.print(),80)};
+async function imprime(svgs){const a=$("printArea");a.innerHTML="";svgs.forEach(x=>a.appendChild(x));
+  await Promise.all([...a.querySelectorAll("image")].map(i=>{const m=new Image();m.src=i.getAttribute("href");return m.decode().catch(()=>{})})); // plans chargés avant d'ouvrir l'impression
+  setTimeout(()=>window.print(),80)}
+$("bPrint").onclick=()=>{if(!P.els.length&&!IMG){toast("Rien à imprimer pour l'instant.");return}imprime([exportSvg()])};
+// toutes les phases dans le même PDF, une page chacune ; les phases vides sont sautées
+$("bPrintAll").onclick=async()=>{if(busy)return;busy=true;save();
+  const g={P,IMG,ph},out=[],vides=[];
+  try{
+    const L=[];for(let k=1;k<=PH.n;k++){if(k===ph){L.push({k,P,IMG});continue}
+      let o=null;try{o=JSON.parse(localStorage.getItem(sk(k))||"null")}catch(e){}
+      const im=await getPlan(k),q=Object.assign(JSON.parse(P0),o||{});if(im&&im.url){q.W=im.w;q.Hpx=im.h}L.push({k,P:q,IMG:im&&im.url?im:null})}
+    try{L.forEach(x=>{if(!x.P.els.length&&!x.IMG){vides.push(x.k);return}P=x.P;IMG=x.IMG;ph=x.k;champs();out.push(exportSvg())})}
+    finally{P=g.P;IMG=g.IMG;ph=g.ph;champs();draw()}
+  }finally{busy=false}
+  if(!out.length){toast("Rien à imprimer pour l'instant.");return}
+  if(vides.length)toast(`Phase ${vides.join(", ")} vide : pas imprimée.`,4000);
+  imprime(out)};
 $("bPng").onclick=async()=>{
   if(!P.els.length&&!IMG){toast("Rien à exporter pour l'instant.");return}
   toast("Préparation de l'image…",0);
@@ -904,7 +922,7 @@ $("pdfPage").addEventListener("change",async e=>{toast("Lecture de la page…",0
 // ---------- phases ----------
 function champs(){$("effH").value=P.H;$("effF").value=P.F;$("nord").value=P.nord||0;$("txt").value=P.txt||100;txtL();legSig=null;$("nom").value=P.nom||autrePh("nom")||nomChantier();$("lieu").value=P.lieu||autrePh("lieu");$("titre").value=P.titre||"";$("titre").placeholder=titreAuto()}
 function autrePh(f){for(let i=1;i<=PMAX;i++){try{const v=(JSON.parse(localStorage.getItem(sk(i))||"null")||{})[f];if(v)return v}catch(e){}}return""} // nom et lieu écrits dans une autre phase
-function phBar(){const b=$("phs"),m=multi();b.hidden=!m;if(!m)return;
+function phBar(){const b=$("phs"),m=multi();b.hidden=!m;$("bPrintAll").hidden=!m;$("bPrintAll").textContent=`Imprimer les ${PH.n} phases (A3)`;$("bPrint").textContent=m?"Cette phase seulement":"Imprimer / PDF (A3)";$("bPrint").classList.toggle("pri",!m);if(!m)return;
   b.innerHTML=Array.from({length:PH.n},(_,i)=>`<button type="button" data-p="${i+1}" aria-pressed="${ph===i+1}">Phase ${i+1}</button>`).join("")+
     (PH.n<PMAX?`<button type="button" data-p="add" aria-label="Ajouter une phase" title="Ajouter une phase">+</button>`:"")+
     (PH.n>2&&ph===PH.n?`<button type="button" data-p="del" aria-label="Supprimer la phase ${ph}" title="Supprimer la phase ${ph}">×</button>`:"")}
