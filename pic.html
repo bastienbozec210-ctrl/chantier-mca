@@ -192,7 +192,7 @@ const BU={
  ABRI11:{n:"Abri roulant WC 11 m² · 8 pers.",L:7.0,l:2.35,s:11}
 };
 const USES=["Réfectoire","Vestiaire","Bureau","Stockage","Sanitaire","Tout-en-un"];
-const TRUCKS={semi:{n:"Semi-remorque",L:16.5,l:2.55},porteur:{n:"Porteur MCA",L:9.5,l:2.55},petit:{n:"Petit porteur 4x2",L:7.5,l:2.5},toupie:{n:"Camion toupie",L:9.0,l:2.55},chantier:{n:"Camion de chantier",L:6.5,l:2.2,p:1},equipe:{n:"Camion d'équipe",L:5.5,l:2.05,p:1}};
+const TRUCKS={semi:{n:"Semi-remorque",L:16.5,l:2.55},porteur:{n:"Porteur MCA",L:9.5,l:2.55},petit:{n:"Petit porteur 4x2",L:7.5,l:2.5},toupie:{n:"Camion toupie",L:9.0,l:2.55},equipe:{n:"Camion d'équipe",L:5.5,l:2.05,p:1}};
 const ZONES={stockage:{n:"Zone de stockage",c:"#e3ad3b"},assemblage:{n:"Zone d'assemblage",c:"#7aa37f"},dechets:{n:"Tri des déchets",c:"#8a8f8b"},parking:{n:"Parking",c:"#9fb6c9"},autre:{n:"Zone",c:"#c9b79c"}};
 const SYM={elec:{n:"Coffret électrique",c:"#d08a00",ch:"⚡"},eau:{n:"Point d'eau",c:"#2f7fc1",ch:"💧"},extinct:{n:"Extincteur",c:"#c8382c",ch:"🧯"},secours:{n:"Point de rassemblement",c:"#2e9a5b",ch:"⛑"},panneau:{n:"Panneau de chantier",c:"#1e4632",ch:"ℹ"}};
 
@@ -448,7 +448,6 @@ function drawEl(L,o,k,print){
 const PAL=[
  ["grue","Grue / camion grue","#2e9a5b",()=>({t:"grue",eng:defEng(),w:defW()})],
  ["camion","Camion de livraison","#5b6878",()=>({t:"camion",k:"semi"})],
- ["camch","Camion de chantier","#5b6878",()=>({t:"camion",k:"chantier"})],
  ["cameq","Camion d'équipe","#5b6878",()=>({t:"camion",k:"equipe"})],
  ["zone","Zone de stockage","#e3ad3b",()=>({t:"zone",k:"stockage",L:12,l:6})],
  ["zone2","Zone d'assemblage","#7aa37f",()=>({t:"zone",k:"assemblage",L:15,l:10})],
@@ -629,7 +628,7 @@ function legendItems(){
   if(has("bung"))L.push(["#1e4632","Base vie (bungalows Kiloutou)"]);
   Object.entries(ZONES).forEach(([k,z])=>{if(hasZ(k))L.push([z.c,z.n])});
   if(has("cloture"))L.push(["#c8382c","Clôture de chantier"]);
-  const cam=p=>P.els.some(o=>o.t==="camion"&&!!(TRUCKS[o.k]||{}).p===p);if(cam(false))L.push(["#5b6878","Camion et aire de déchargement"]);if(cam(true))L.push(["#5b6878","Véhicules de chantier et d'équipe"]);
+  const cam=p=>P.els.some(o=>o.t==="camion"&&!!(TRUCKS[o.k]||{}).p===p);if(cam(false))L.push(["#5b6878","Camion et aire de déchargement"]);if(cam(true))L.push(["#5b6878","Camion d'équipe"]);
   if(has("nacelle"))L.push(["#d06a26","Nacelle"]);
   if(has("benne"))L.push(["#8a8f8b","Benne à déchets"]);
   if(has("wc"))L.push(["#2f7fc1","WC chimique"]);
