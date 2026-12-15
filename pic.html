@@ -45,7 +45,7 @@ input[type=range]{width:100%;accent-color:var(--or)}
 .res li{padding:4px 0;border-top:1px solid var(--line)}
 .res li:first-child{border-top:0}
 .res b{font-weight:600}
-.sympal{grid-column:1/-1;display:grid;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fff}.sympal[hidden]{display:none}.sympal p{margin:0}.sympal .btn{justify-content:flex-start;text-align:left}
+.sympal{grid-column:1/-1;display:grid;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fff}.sympal[hidden]{display:none}.sympal p{margin:0}.sympal .btn{justify-content:flex-start;text-align:left}.sympal small{color:var(--mute,#6b736e);font-weight:500;margin-left:auto}
 #bvRes{display:flex;flex-wrap:wrap;gap:6px}#bvRes li{border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:#fff}
 details.more{margin-top:8px;font-size:13.5px;color:var(--mute)}details.more summary{cursor:pointer;font-weight:600;color:var(--ink)}details.more .note{padding:4px 0 0}
 .warn{color:#9a4a12;font-size:14px}
@@ -507,8 +507,7 @@ function drawEl(L,o,k,print){
 // ---------- ajout d'éléments ----------
 const PAL=[
  ["grue","Grue / camion grue","#2e9a5b",()=>({t:"grue",eng:defEng(),w:defW()})],
- ["camion","Camion de livraison","#5b6878",()=>({t:"camion",k:"semi"})],
- ["cameq","Camion d'équipe","#5b6878",()=>({t:"camion",k:"equipe"})],
+ ["camion","Camion…","#5b6878",null],
  ["nacelle","Nacelle à bras","#d06a26",()=>({t:"nacelle",L:6.5,l:2.3,d:0})],
  ["zone","Zone de stockage","#e3ad3b",()=>({t:"zone",k:"stockage",L:12,l:6})],
  ["zone2","Zone d'assemblage","#7aa37f",()=>({t:"zone",k:"assemblage",L:15,l:10})],
@@ -525,12 +524,21 @@ function freeSpot(){ // centre de la vue, décalé tant qu'un élément y est d�
   for(let i=0;i<40;i++){if(!P.els.some(o=>!o.pts&&Math.hypot(o.x-x,o.y-y)<d))break;x+=M(7);if(i%4===3){x-=M(28);y+=M(7)}}
   return{x,y}}
 function add(o){snap();o.id=uid();if(o.x==null){const f=freeSpot();o.x=f.x;o.y=f.y}o.rot=o.rot||0;P.els.push(o);sel=o.id;save();draw();panel()}
-$("pal").innerHTML=PAL.map(([id,n,c])=>`<button class="btn" type="button" data-add="${id}"><i style="background:${c}"></i>${n}</button>`).join("")+`<div class="sympal" id="symPal" hidden><p>Choisis le symbole à poser :</p>${Object.entries(SYM).map(([k,v])=>`<button class="btn" type="button" data-sym="${k}"><span style="color:${v.c}">${v.ch}</span> ${v.n}</button>`).join("")}</div>`;
-const bSym=$("pal").querySelector('[data-add="sym"]');
-function symMenu(on){$("symPal").hidden=!on;bSym.setAttribute("aria-expanded",on);bSym.classList.toggle("on",on)} // rien n'est posé tant que le symbole n'est pas choisi
-bSym.setAttribute("aria-controls","symPal");symMenu(false);
-$("pal").addEventListener("click",e=>{const y=e.target.closest("[data-sym]");if(y){symMenu(false);add({t:"sym",k:y.dataset.sym,...(y.dataset.sym==="fleche"?{L:8}:{})});return}
-  const b=e.target.closest("[data-add]");if(!b)return;if(b===bSym){symMenu($("symPal").hidden);return}symMenu(false);const p=PAL.find(x=>x[0]===b.dataset.add);add(p[3]())});
+// boutons à liste : rien n'est posé tant que le choix n'est pas fait
+const MENUS={
+  camion:{q:"Choisis le camion à poser :",l:Object.entries(TRUCKS).map(([k,v])=>[k,`${v.n} <small>${fmt(v.L,1)} m</small>`]),f:k=>({t:"camion",k})},
+  sym:{q:"Choisis le symbole à poser :",l:Object.entries(SYM).map(([k,v])=>[k,`<span style="color:${v.c}">${v.ch}</span> ${v.n}`]),f:k=>({t:"sym",k,...(k==="fleche"?{L:8}:{})})}
+};
+const palBtn=([id,n,c])=>`<button class="btn" type="button" data-add="${id}"${MENUS[id]?` aria-expanded="false" aria-controls="menu-${id}"`:""}><i style="background:${c}"></i>${n}</button>`;
+const palMenu=id=>`<div class="sympal" id="menu-${id}" hidden><p>${MENUS[id].q}</p>${MENUS[id].l.map(([k,t])=>`<button class="btn" type="button" data-menu="${id}" data-k="${k}">${t}</button>`).join("")}</div>`;
+// chaque liste s'ouvre sous la ligne de son bouton (2 boutons par ligne)
+$("pal").innerHTML=PAL.map((p,i)=>palBtn(p)+(i%2||i===PAL.length-1?PAL.slice(i-i%2,i+1).filter(q=>MENUS[q[0]]).map(q=>palMenu(q[0])).join(""):"")).join("");
+function menu(id){Object.keys(MENUS).forEach(m=>{const on=m===id,b=$("pal").querySelector(`[data-add="${m}"]`);$("menu-"+m).hidden=!on;b.setAttribute("aria-expanded",on);b.classList.toggle("on",on)})}
+$("pal").addEventListener("click",e=>{
+  const y=e.target.closest("[data-menu]");if(y){menu(null);add(MENUS[y.dataset.menu].f(y.dataset.k));return}
+  const b=e.target.closest("[data-add]");if(!b)return;const id=b.dataset.add;
+  if(MENUS[id]){menu($("menu-"+id).hidden?id:null);return}
+  menu(null);add(PAL.find(x=>x[0]===id)[3]())});
 
 // ---------- panneau de l'élément sélectionné ----------
 const cur=()=>P.els.find(o=>o.id===sel);
