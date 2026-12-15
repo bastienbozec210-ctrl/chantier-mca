@@ -480,7 +480,7 @@ function drawEl(L,o,k,print){
     truck(g,o.k in TRUCKS?o.k:"semi",tk.L,tk.l,k);
     // aire de déchargement (1 m de chaque côté)
     if(!tk.p)el("rect",{"pointer-events":"none",x:-w/2,y:-h/2-M(1),width:w,height:h+M(2),fill:"none",stroke:"#5b6878","stroke-width":1*k,"stroke-dasharray":`${4*k} ${4*k}`},g);
-    lab(g,0,-h/2-M(tk.p?0.2:1)-9*k,tk.n,{fs:11.5});
+    if(!tk.p)lab(g,0,-h/2-M(1)-9*k,tk.n,{fs:11.5}); // camion d'équipe : dessin seul, son nom est dans la légende
   }else if(o.t==="zone"){const z=ZONES[o.k]||ZONES.autre;w=M(o.L||10);h=M(o.l||6);
     el("rect",{x:-w/2,y:-h/2,width:w,height:h,fill:o.k==="stockage"?"url(#hz)":z.c,"fill-opacity":o.k==="stockage"?1:.22,stroke:z.c,"stroke-width":2.5*k,"stroke-dasharray":`${10*k} ${5*k}`},g);
     lab(g,0,-8*k,o.lab||z.n,{fs:13.5});lab(g,0,8*k,`${fmt(o.L||10,1)} × ${fmt(o.l||6,1)} m`,{fs:11,w:500,c:"#6b736e"});
