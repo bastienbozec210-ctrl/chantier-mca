@@ -377,9 +377,37 @@
    }
   },
   {
+   "id": "AP12",
+   "type": "Tous",
+   "pour": [
+    "MOB",
+    "FOB"
+   ],
+   "text": "Y a-t-il du bardage à fournir ?",
+   "list": "L_ON"
+  },
+  {
+   "id": "MOdj",
+   "type": "Tous",
+   "text": "La référence correspond-elle au devis ?",
+   "list": "L_ON",
+   "rules": [
+    [
+     "Non",
+     "Corriger la référence avant de commander (essence, profil, teinte)"
+    ]
+   ],
+   "pour": [
+    "MOB",
+    "FOB"
+   ],
+   "parent": "AP12",
+   "cond": "Oui"
+  },
+  {
    "type": "Tous",
    "id": "AP02",
-   "text": "Y a-t-il un échantillon de bardage à faire valider ?",
+   "text": "Y a-t-il un échantillon à faire valider ?",
    "list": "L_ONS",
    "rules": [
     [
@@ -394,7 +422,9 @@
    "pour": [
     "MOB",
     "FOB"
-   ]
+   ],
+   "parent": "AP12",
+   "cond": "Oui"
   },
   {
    "id": "AP09",
@@ -455,22 +485,6 @@
    "list": "TEXTE",
    "parent": "AP04",
    "cond": "Oui",
-   "pour": [
-    "MOB",
-    "FOB"
-   ]
-  },
-  {
-   "id": "MOdj",
-   "type": "Tous",
-   "text": "La référence du bardage à commander correspond-elle au devis ?",
-   "list": "L_ONSO",
-   "rules": [
-    [
-     "Non",
-     "Corriger la référence avant de commander (essence, profil, teinte)"
-    ]
-   ],
    "pour": [
     "MOB",
     "FOB"

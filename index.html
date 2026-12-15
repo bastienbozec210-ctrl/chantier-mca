@@ -153,7 +153,9 @@ let D,U,S={nom:"",lots:[],ans:{}},R=null;
 
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object"){S.nom=s.nom||"";S.lots=Array.isArray(s.lots)?s.lots:[];S.ans=s.ans&&typeof s.ans==="object"?s.ans:{};if(s.resa&&typeof s.resa==="object")S.resa=s.resa;
   // anciennes réponses « par type de chantier » : reprises dans les phases
-  const al={FOdj:"MOdj",FEea:"CTda",FEeb:"CTdb"};for(const k of Object.keys(S.ans)){const m=k.match(/^L\d~.+~(\w+)$/);if(m){const n="C~Tous~"+(al[m[1]]||m[1]);if(!S.ans[n])S.ans[n]=S.ans[k];delete S.ans[k]}}}}catch(e){}}
+  const al={FOdj:"MOdj",FEea:"CTda",FEeb:"CTdb"};for(const k of Object.keys(S.ans)){const m=k.match(/^L\d~.+~(\w+)$/);if(m){const n="C~Tous~"+(al[m[1]]||m[1]);if(!S.ans[n])S.ans[n]=S.ans[k];delete S.ans[k]}}
+  const B="C~Tous~AP12",r=S.ans["C~Tous~MOdj"];if(!S.ans[B]&&(r||S.ans["C~Tous~AP02"]))S.ans[B]=r==="Sans objet"?"Non":"Oui"; // bardage regroupé
+  }}catch(e){}}
 function save(){try{let o=null;try{o=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
   const out=Object.assign({},S);delete out.wipe;if(!S.wipe&&o&&o.resa)out.resa=o.resa;
   localStorage.setItem(KEY,JSON.stringify(out));if(out.resa)S.resa=out.resa;else delete S.resa;delete S.wipe}catch(e){}}
