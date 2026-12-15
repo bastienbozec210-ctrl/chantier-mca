@@ -99,6 +99,7 @@ aside{counter-reset:st}aside .box h2 .n{counter-increment:st}aside .box h2 .n::b
       <input id="file" type="file" accept="application/pdf,image/*" hidden>
       <button class="btn" id="bNoPlan" type="button">Retirer le plan</button>
     </div>
+    <div class="row" id="cutRow" style="margin-top:6px;display:none"><button class="btn" id="bCut" type="button">Enlever un cartouche</button><button class="btn" id="bUncut" type="button">Remettre l'original</button></div>
     <label class="f" for="nord">Nord (angle sur le plan)</label><input id="nord" type="range" min="0" max="359" value="0">
     <div id="pageRow" class="row" style="margin-top:6px;display:none"><label class="f" for="pdfPage" style="margin:0">Page du PDF</label><select id="pdfPage" style="width:auto"></select></div>
   </section>
@@ -221,8 +222,8 @@ function nomChantier(){try{const s=JSON.parse(localStorage.getItem(GKEY)||"null"
 
 // ---------- image du plan (IndexedDB : trop gros pour localStorage) ----------
 function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open("mca-pic",1);r.onupgradeneeded=()=>r.result.createObjectStore("plan");r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
-async function putPlan(v,k=ph){try{const d=await idb();await new Promise((ok,ko)=>{const t=d.transaction("plan","readwrite");v?t.objectStore("plan").put(v,ik(k)):t.objectStore("plan").delete(ik(k));t.oncomplete=ok;t.onerror=()=>ko(t.error)})}catch(e){toast("Le plan n'a pas pu être gardé sur cet appareil (il faudra le rouvrir).",4000)}}
-async function getPlan(k=ph){try{const d=await idb();return await new Promise(ok=>{const r=d.transaction("plan").objectStore("plan").get(ik(k));r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)})}catch(e){return null}}
+async function putPlan(v,k=ph,o=""){try{const d=await idb();await new Promise((ok,ko)=>{const t=d.transaction("plan","readwrite");v?t.objectStore("plan").put(v,ik(k)+o):t.objectStore("plan").delete(ik(k)+o);t.oncomplete=ok;t.onerror=()=>ko(t.error)})}catch(e){toast("Le plan n'a pas pu être gardé sur cet appareil (il faudra le rouvrir).",4000)}}
+async function getPlan(k=ph,o=""){try{const d=await idb();return await new Promise(ok=>{const r=d.transaction("plan").objectStore("plan").get(ik(k)+o);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)})}catch(e){return null}}
 
 // ---------- lecture PDF (pdf.js chargé seulement quand on ouvre un PDF) ----------
 function script(src){return new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>ko(new Error(src));document.head.appendChild(s)})}
@@ -247,7 +248,7 @@ async function openFile(f){
       const im=await imgSize(url);await setPlan({url,w:im.w,h:im.h},{name:f.name,page:null},null);
     }
   }catch(e){console.error(e);toast("Impossible de lire ce fichier : "+(e.message||e),5000);return}
-  toast(P.scaleSrc==="pdf"?`Plan chargé, échelle 1/${P.ratio} lue sur le plan.`:"Plan chargé. Règle maintenant l'échelle (étape 2).",4000);
+  toast((P.cut?"Plan chargé, cartouche d'origine enlevé. ":"Plan chargé. ")+(P.scaleSrc==="pdf"?`Échelle 1/${P.ratio} lue sur le plan.`:"Règle maintenant l'échelle (étape 2)."),5000);
 }
 function imgSize(url){return new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok({w:i.naturalWidth,h:i.naturalHeight});i.onerror=()=>ko(new Error("image illisible"));i.src=url})}
 async function renderPdfPage(n,name){
@@ -268,8 +269,54 @@ async function setPlan(img,src,ptPerPx){
   if(!keep&&P.els.length){snap();P.els=[]}
   IMG=img;P.src=src;P.ptPerPx=ptPerPx;if(!ptPerPx){P.found=[];P.fmt=null;P.ratio=null}if(!keep)P.scaleSrc=null;P.W=img.w;P.Hpx=img.h;
   if(!keep){P.scaled=false;P.ppm=Math.max(img.w,img.h)/150} // 150 m sur la plus grande dimension en attendant l'échelle
-  await putPlan(img);save();fit();draw();panel();
+  await putPlan(img);await putPlan(null,ph,"-o");P.cut=false;
+  let b=null;try{b=await findBox(img)}catch(e){console.error(e)}
+  if(b)await cutBox(b);
+  save();fit();draw();panel();
 }
+
+// ---------- cartouche de l'architecte ----------
+async function canvasOf(img,max){const i=new Image();await new Promise((ok,ko)=>{i.onload=ok;i.onerror=ko;i.src=img.url});const s=max?Math.min(1,max/Math.max(img.w,img.h)):1,c=document.createElement("canvas");c.width=Math.round(img.w*s);c.height=Math.round(img.h*s);const x=c.getContext("2d",{willReadFrequently:true});x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);return{c,x,s}}
+function darkMap(x,w,h){const d=x.getImageData(0,0,w,h).data,m=new Uint8Array(w*h);for(let i=0;i<m.length;i++)m[i]=d[i*4]+d[i*4+1]+d[i*4+2]<480?1:0;return m}
+// cherche un cadre (trait vertical + trait horizontal) collé au bord droit et à un coin de la feuille
+async function findBox(img){
+  const {c,x,s}=await canvasOf(img,2000),w=c.width,h=c.height,m=darkMap(x,w,h);
+  const v=(X,Y)=>m[Y*w+X]||(X&&m[Y*w+X-1])||(X<w-1&&m[Y*w+X+1]);
+  const hor=(X,Y)=>{let best=X;for(let dy=-4;dy<=4;dy++){const yy=Y+dy;if(yy<1||yy>=h-1)continue;let gap=0,q=X;for(;q<w&&gap<4;q++)gap=m[yy*w+q]||m[(yy-1)*w+q]||m[(yy+1)*w+q]?0:gap+1;best=Math.max(best,q-gap)}return best};
+  let B=null;
+  for(let X=Math.round(w*.5);X<w*.92;X++){
+    let y0=-1,gap=0;
+    for(let Y=0;Y<=h;Y++){
+      if(Y<h&&v(X,Y)){if(y0<0)y0=Y;gap=0;continue}
+      if(y0<0||(Y<h&&++gap<4))continue;
+      const y1=Y-gap;const a=y0,len=y1-a;y0=-1;gap=0;
+      if(len<h*.2||!(a<h*.08||y1>h*.9))continue;
+      const haut=a<h*.015||hor(X,a)>=w*.92,bas=y1>h*.985||hor(X,y1)>=w*.92;
+      if(!haut||!bas)continue;
+      const area=(w-X)*len;if(!B||area>B.area)B={x:X,y0:a<h*.08?0:a,y1:y1>h*.9?h:y1,area};
+    }
+  }
+  return B&&{x0:(B.x-3)/s,y0:Math.max(0,B.y0-3)/s,x1:img.w,y1:Math.min(h,B.y1+3)/s};
+}
+async function cutBox(b){
+  const o=IMG;if(!P.cut)await putPlan(o,ph,"-o");
+  const {c,x}=await canvasOf(o);x.fillStyle="#fff";x.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);
+  let W=o.w;const bx=Math.max(1,Math.round(b.x0));
+  if(b.x1>=o.w*.97&&bx>o.w*.4){ // s'il ne reste rien d'utile au-dessus ou en dessous : on coupe la bande de droite
+    const m=darkMap({getImageData:()=>x.getImageData(bx,0,o.w-bx,o.h)},o.w-bx,o.h);let n=0;for(const q of m)n+=q;if(n/m.length<.01)W=bx}
+  let out=c;if(W<o.w){out=document.createElement("canvas");out.width=W;out.height=o.h;out.getContext("2d").drawImage(c,0,0)}
+  IMG={url:out.toDataURL("image/jpeg",.9),w:W,h:o.h};P.W=W;P.cut=true;await putPlan(IMG);save();
+}
+let cut=null;
+function endCut(){cut=null;sv.classList.remove("pick");$("bCut").classList.remove("on")}
+$("bCut").onclick=()=>{if(cut){endCut();draw();toast("Annulé.");return}if(fence)endFence();cal=null;sel=null;panel();cut={};sv.classList.add("pick");$("bCut").classList.add("on");toast("Clique un coin de la partie à enlever, puis le coin opposé.",0)};
+async function cutPick(p){
+  if(!cut.a){cut.a=p;draw();return}
+  const a=cut.a,c=(v,m)=>Math.min(Math.max(v,0),m),b={x0:c(Math.min(a.x,p.x),P.W),x1:c(Math.max(a.x,p.x),P.W),y0:c(Math.min(a.y,p.y),P.Hpx),y1:c(Math.max(a.y,p.y),P.Hpx)};
+  endCut();if(busy||b.x1-b.x0<5||b.y1-b.y0<5){draw();toast("Zone trop petite : recommence.");return}
+  busy=true;try{await cutBox(b)}finally{busy=false}fit();draw();scaleInfo();toast("Partie enlevée.");
+}
+$("bUncut").onclick=async()=>{if(busy)return;busy=true;try{const o=await getPlan(ph,"-o");if(o){IMG=o;P.W=o.w;P.Hpx=o.h;await putPlan(o);await putPlan(null,ph,"-o")}P.cut=false;save()}finally{busy=false}fit();draw();scaleInfo();toast("Plan d'origine remis.")};
 
 // ---------- vue (viewBox en pixels du plan) ----------
 let V={x:0,y:0,w:1600,h:1100};
@@ -306,6 +353,7 @@ function draw(target,kx){
   P.els.slice().sort((a,b)=>(order[a.t]||0)-(order[b.t]||0)).forEach(o=>drawEl(L,o,k,!!target));
   // calibration en cours
   if(!target&&cal&&cal.a){const g=el("g",{},s);const b=cal.b||cal.m||cal.a;el("line",{x1:cal.a.x,y1:cal.a.y,x2:b.x,y2:b.y,stroke:"#d06a26","stroke-width":3*k,"stroke-dasharray":`${8*k} ${5*k}`},g);[cal.a,cal.b].filter(Boolean).forEach(p=>el("circle",{cx:p.x,cy:p.y,r:6*k,fill:"#fff",stroke:"#d06a26","stroke-width":3*k},g))}
+  if(!target&&cut&&cut.a){const a=cut.a,b=cut.m||a;el("rect",{x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),width:Math.abs(a.x-b.x),height:Math.abs(a.y-b.y),fill:"#d06a26","fill-opacity":.2,stroke:"#d06a26","stroke-width":2.5*k},s)}
   if(!target&&fence){const g=el("g",{},s),cc=fence.kind==="cote"?"#1f5fa8":"#d06a26",all=[...fence.pts,fence.m].filter(Boolean);if(fence.pts.length)el("polyline",{points:all.map(p=>p.x+","+p.y).join(" "),fill:"none",stroke:cc,"stroke-width":3*k,"stroke-dasharray":`${8*k} ${5*k}`},g);fence.pts.forEach(p=>el("circle",{cx:p.x,cy:p.y,r:5*k,fill:cc},g));
     if(all.length>=2){const a=all[all.length-2],b=all[all.length-1],tot=plen(all);lab(g,(a.x+b.x)/2,(a.y+b.y)/2-14*k,`${fmt(Math.hypot(b.x-a.x,b.y-a.y)/P.ppm,2)} m${all.length>2?` · total ${fmt(tot,2)} m`:""}`,{fs:14,c:cc})}}
   // nord
@@ -464,6 +512,7 @@ sv.addEventListener("pointerdown",e=>{
   if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),w:V.w};drag=null;return}
   const p=toPlan(e);
   if(cal){if(!cal.a){cal.a=p;toast("Clique le 2e point.",0)}else if(!cal.b){cal.b=p;$("calRow").style.display="block";$("calD").focus();toast("Indique la distance réelle à gauche.",3000)}draw();return}
+  if(cut){cutPick(p);return}
   if(fence){fence.pts.push(p);draw();return}
   const g=e.target.closest("[data-id]");
   if(g){const o=P.els.find(x=>x.id===g.dataset.id);if(o){sel=o.id;drag={o,p0:p,orig:o.pts?o.pts.map(q=>({...q})):{x:o.x,y:o.y},moved:false};draw();panel();return}}
@@ -474,6 +523,7 @@ sv.addEventListener("pointermove",e=>{
   if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(d>10){zoomAt(pinch.w*pinch.d/d/V.w,(a.x+b.x)/2,(a.y+b.y)/2)}return}
   if(cal&&cal.a&&!cal.b){cal.m=toPlan(e);draw();return}
+  if(cut&&cut.a){cut.m=toPlan(e);draw();return}
   if(fence&&fence.pts.length){fence.m=toPlan(e);draw();return}
   if(!drag)return;
   if(drag.pan){const r=sv.getBoundingClientRect(),k=V.w/r.width;V.x=drag.v0.x-(e.clientX-drag.c0.x)*k;V.y=drag.v0.y-(e.clientY-drag.c0.y)*k;setVB();return}
@@ -493,7 +543,7 @@ $("zFit").onclick=()=>{fit();draw()};
 document.addEventListener("keydown",e=>{
   if(e.target.matches("input,select,textarea"))return;
   if((e.ctrlKey||e.metaKey)&&e.key==="z"){e.preventDefault();$("bUndo").click();return}
-  if(e.key==="Escape"){if(fence)endFence();if(cal){cal=null;sv.classList.remove("pick");$("bCal").classList.remove("on");toast("Mesure annulée.")}return}
+  if(e.key==="Escape"){if(cut){endCut();draw();toast("Annulé.")}if(fence)endFence();if(cal){cal=null;sv.classList.remove("pick");$("bCal").classList.remove("on");toast("Mesure annulée.")}return}
   if(e.key==="Enter"&&fence){endFence();return}
   const o=cur();if(!o)return;
   if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();$("bDel").click()}
@@ -504,11 +554,11 @@ document.addEventListener("keydown",e=>{
 // ---------- clôture ----------
 function endFence(){const pts=fence.pts.filter((p,i,a)=>!i||Math.hypot(p.x-a[i-1].x,p.y-a[i-1].y)>1);const kind=fence.kind||"cloture";fence=null;sv.classList.remove("pick");["bFence","bMes"].forEach(b=>$(b).classList.remove("on"));$("bFence").textContent="✏️ Tracer la clôture";$("bMes").textContent="📏 Mesurer";if(pts.length>=2){add({t:kind,pts,x:0,y:0});if(kind==="cote")toast(`Distance : ${fmt(plen(pts),2)} m`,4000)}else{draw();toast(kind==="cote"?"Mesure annulée.":"Clôture annulée (il faut au moins 2 points).")}}
 const plen=pts=>pts.reduce((s,p,i)=>i?s+Math.hypot(p.x-pts[i-1].x,p.y-pts[i-1].y):0,0)/P.ppm;
-$("bMes").onclick=()=>{if(fence){endFence();return}cal=null;sel=null;panel();fence={pts:[],kind:"cote"};sv.classList.add("pick");$("bMes").classList.add("on");$("bMes").textContent="✓ Terminer la mesure";toast((P.scaled?"":"Attention : échelle non réglée, la distance sera fausse. ")+"Clique le 1er point, puis le 2e (zoome pour être précis). Plusieurs points = chemin. « Terminer » ou double-clic.",0)};
-$("bFence").onclick=()=>{if(fence){endFence();return}cal=null;sel=null;panel();fence={pts:[],kind:"cloture"};sv.classList.add("pick");$("bFence").classList.add("on");$("bFence").textContent="✓ Terminer la clôture";toast("Clique chaque angle de la clôture, puis « Terminer » (ou double-clic).",0)};
+$("bMes").onclick=()=>{if(fence){endFence();return}if(cut)endCut();cal=null;sel=null;panel();fence={pts:[],kind:"cote"};sv.classList.add("pick");$("bMes").classList.add("on");$("bMes").textContent="✓ Terminer la mesure";toast((P.scaled?"":"Attention : échelle non réglée, la distance sera fausse. ")+"Clique le 1er point, puis le 2e (zoome pour être précis). Plusieurs points = chemin. « Terminer » ou double-clic.",0)};
+$("bFence").onclick=()=>{if(fence){endFence();return}if(cut)endCut();cal=null;sel=null;panel();fence={pts:[],kind:"cloture"};sv.classList.add("pick");$("bFence").classList.add("on");$("bFence").textContent="✓ Terminer la clôture";toast("Clique chaque angle de la clôture, puis « Terminer » (ou double-clic).",0)};
 
 // ---------- échelle ----------
-$("bCal").onclick=()=>{if(fence)endFence();cal={};sv.classList.add("pick");$("bCal").classList.add("on");$("calRow").style.display="none";toast("Clique le 1er point d'une cote connue sur le plan.",0)};
+$("bCal").onclick=()=>{if(fence)endFence();if(cut)endCut();cal={};sv.classList.add("pick");$("bCal").classList.add("on");$("calRow").style.display="none";toast("Clique le 1er point d'une cote connue sur le plan.",0)};
 $("bCalOk").onclick=()=>{const d=parseFloat(String($("calD").value).replace(",","."));if(!cal||!cal.a||!cal.b||!(d>0)){toast("Mesure 2 points puis indique la distance.");return}
   const px=Math.hypot(cal.b.x-cal.a.x,cal.b.y-cal.a.y);setPpm(px/d,true);cal=null;sv.classList.remove("pick");$("bCal").classList.remove("on");$("calRow").style.display="none";$("calD").value="";toast("Échelle réglée.")};
 $("bRatio").onclick=()=>{const r=parseFloat($("ratio").value);if(!(r>0)||!P.ptPerPx)return;applyRatio(r,"saisie");toast("Échelle 1/"+r+" appliquée.")};
@@ -534,6 +584,7 @@ function scaleInfo(){
   $("scaleInfo").textContent=t;
   const fd=(P.found||[]).filter(f=>P.ptPerPx);$("foundRow").innerHTML=fd.length>1?"Autres échelles écrites sur le plan : "+fd.map(f=>`<button class="btn" type="button" data-r="${f.r}" style="min-height:34px;padding:3px 10px">1/${f.r}</button>`).join(" "):"";
   $("ratioRow").style.display=P.ptPerPx?"block":"none";
+  $("cutRow").style.display=IMG?"flex":"none";$("bUncut").style.display=P.cut?"":"none";
   $("planInfo").textContent=P.src?`${P.src.name}${P.src.page?" · page "+P.src.page:""}`:"Aucun plan : tu peux quand même dessiner sur un fond quadrillé.";hud()}
 $("nord").oninput=e=>{P.nord=+e.target.value;save();draw()};
 $("foundRow").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(b){applyRatio(+b.dataset.r,"pdf");toast("Échelle 1/"+b.dataset.r+" appliquée.")}});
@@ -568,6 +619,8 @@ $("bBV").onclick=()=>{const list=bv();if(!list||!list.length)return;snap();const
   sel=null;save();draw();panel();toast(`${list.length} modules posés : déplace-les ensemble ou un par un.`)};
 
 // ---------- export ----------
+let LOGO=null; // logo intégré au cartouche (nécessaire pour l'image PNG)
+(async()=>{const u=document.querySelector(".mcalogo img").src;if(u.startsWith("data:")){LOGO=u;return}try{const t=await (await fetch(u)).text();LOGO="data:image/svg+xml;base64,"+btoa(unescape(encodeURIComponent(t)))}catch(e){LOGO=u}})();
 function legendItems(){
   const L=[],has=t=>P.els.some(o=>o.t===t),hasZ=k=>P.els.some(o=>o.t==="zone"&&o.k===k);
   if(has("grue"))L.push(["#2e9a5b","Grue : pose sûre (pièce ≤ 80 % de la capacité)"],["#d08a00","Grue : à la limite"]);
@@ -589,11 +642,15 @@ function exportSvg(){
   const g=el("g",{},s);draw(g,k);
   el("rect",{x:W,y:0,width:cw,height:H,fill:"#fff"},s);el("line",{x1:W,x2:W,y1:0,y2:H,stroke:"#1e4632","stroke-width":3*k},s);
   const T=(y,t,fs,w,c)=>{const e=el("text",{x:x0,y,"font-size":fs*k,"font-weight":w||400,fill:c||"#1f2622","font-family":"Barlow,system-ui,sans-serif"},s);e.textContent=t;return e};
-  el("rect",{x:W,y:0,width:cw,height:70*k,fill:"#1e4632"},s);
-  const t1=el("text",{x:x0,y:45*k,"font-size":30*k,"font-weight":700,fill:"#fff","font-family":"Barlow Condensed,Barlow,sans-serif"},s);t1.textContent="PIC · MCA Scop";
-  let y=110*k;T(y,$("nom").value||nomChantier()||"Chantier",24*k/k,700);y+=30*k;
-  T(y,"Plan d'installation de chantier"+(multi()?" · Phase "+ph:""),16,500,"#6b736e");y+=24*k;T(y,new Date().toLocaleDateString("fr-FR"),16,500,"#6b736e");y+=24*k;
-  if(P.src)T(y,"Fond : "+P.src.name+(P.src.page?" p."+P.src.page:""),13,400,"#6b736e"),y+=22*k;
+  if(LOGO)el("image",{href:LOGO,x:x0,y:22*k,width:211*k,height:80*k},s);
+  el("rect",{x:W,y:122*k,width:cw,height:44*k,fill:"#1e4632"},s);
+  T(151*k,"PLAN D'INSTALLATION DE CHANTIER"+(multi()?" · PHASE "+ph:""),multi()?16:19,700,"#fff");
+  let y=196*k;T(y,"CHANTIER",12,700,"#b8582b");y+=28*k;
+  // nom du chantier sur plusieurs lignes si besoin
+  const mots=($("nom").value||nomChantier()||"À compléter").split(/\s+/),lg=[""];mots.forEach(m=>{const l=lg[lg.length-1];if(l&&(l+" "+m).length>25)lg.push(m);else lg[lg.length-1]=l?l+" "+m:m});
+  lg.slice(0,4).forEach(t=>{T(y,t,24,700);y+=28*k});
+  T(y,"Le "+new Date().toLocaleDateString("fr-FR")+" · MCA Scop, Plonévez-du-Faou",14,500,"#6b736e");y+=24*k;
+  if(P.src)T(y,"Fond de plan : "+P.src.name+(P.src.page?" p."+P.src.page:""),13,400,"#6b736e"),y+=22*k;
   T(y,P.scaled?"Échelle graphique :":"Échelle non réglée",15,600,P.scaled?"#1f2622":"#c8382c");y+=14*k;
   if(P.scaled){const steps=[5,10,20,25,50,100];const m=steps.find(v=>M(v)>=cw*0.35)||100;const bw=M(m);for(let i=0;i<4;i++)el("rect",{x:x0+bw/4*i,y,width:bw/4,height:10*k,fill:i%2?"#fff":"#1f2622",stroke:"#1f2622","stroke-width":1.5*k},s);y+=28*k;T(y,`0 — ${m} m`,13,500)}
   y+=40*k;T(y,"Légende",18,700);y+=26*k;
@@ -601,6 +658,7 @@ function exportSvg(){
   const syms=[...new Set(P.els.filter(o=>o.t==="sym").map(o=>o.k))];syms.forEach(kk=>{T(y,SYM[kk].ch+"  "+SYM[kk].n,14,500);y+=24*k});
   const gr=P.els.filter(o=>o.t==="grue");if(gr.length){y+=10*k;gr.forEach(o=>{const e=E.find(x=>x.id===o.eng)||E[0];T(y,`${e.n} · ${fmt(o.w)} t → ${fmt(reach(e,o.w/0.8),1)} m sûr`,13,500);y+=20*k})}
   const nb=P.els.filter(o=>o.t==="bung").length;if(nb){T(y,`Base vie : ${nb} module${nb>1?"s":""} · effectif ${P.H+P.F}`,13,500);y+=20*k}
+  el("rect",{x:1.5*k,y:1.5*k,width:W+cw-3*k,height:H-3*k,fill:"none",stroke:"#1e4632","stroke-width":3*k},s);
   y=H-40*k;T(y,"Valeurs indicatives : plan de levage à valider avec le grutiste,",11.5,400,"#6b736e");T(y+16*k,"PIC à valider avec le coordonnateur SPS.",11.5,400,"#6b736e");
   return s;
 }
@@ -616,8 +674,8 @@ $("bPng").onclick=async()=>{
   catch(e){toast("L'image n'a pas pu être créée sur ce navigateur : utilise Imprimer / PDF.",5000)}
   finally{URL.revokeObjectURL(url)}};
 $("nom").addEventListener("input",()=>{P.nom=$("nom").value;save()});
-$("bClear").onclick=async()=>{if(!confirm(`Effacer le plan et tous les éléments du PIC${multi()?" de la phase "+ph:""} ?`))return;snap();P.els=[];P.src=null;P.ptPerPx=null;P.scaled=false;P.W=1600;P.Hpx=1100;P.ppm=10;IMG=null;await putPlan(null);$("pageRow").style.display="none";save();fit();draw();panel();scaleInfo()};
-$("bNoPlan").onclick=async()=>{if(!IMG)return;IMG=null;P.src=null;P.ptPerPx=null;await putPlan(null);$("pageRow").style.display="none";save();draw();scaleInfo()};
+$("bClear").onclick=async()=>{if(!confirm(`Effacer le plan et tous les éléments du PIC${multi()?" de la phase "+ph:""} ?`))return;snap();P.els=[];P.src=null;P.ptPerPx=null;P.scaled=false;P.W=1600;P.Hpx=1100;P.ppm=10;IMG=null;P.cut=false;await putPlan(null);await putPlan(null,ph,"-o");$("pageRow").style.display="none";save();fit();draw();panel();scaleInfo()};
+$("bNoPlan").onclick=async()=>{if(!IMG)return;IMG=null;P.src=null;P.ptPerPx=null;P.cut=false;await putPlan(null);await putPlan(null,ph,"-o");$("pageRow").style.display="none";save();draw();scaleInfo()};
 $("file").addEventListener("change",async e=>{busy=true;await openFile(e.target.files[0]);busy=false;e.target.value="";scaleInfo()});
 $("pdfPage").addEventListener("change",async e=>{toast("Lecture de la page…",0);busy=true;try{await renderPdfPage(+e.target.value)}finally{busy=false}scaleInfo();toast("Page chargée.")});
 
@@ -630,20 +688,20 @@ function phBar(){const b=$("phs"),m=multi();b.hidden=!m;if(!m)return;
 async function goPh(k){
   if(busy)return;busy=true;
   try{
-    if(fence)endFence();cal=null;sv.classList.remove("pick");$("bCal").classList.remove("on");$("calRow").style.display="none";$("msg").classList.remove("on");
+    if(fence)endFence();if(cut)endCut();cal=null;sv.classList.remove("pick");$("bCal").classList.remove("on");$("calRow").style.display="none";$("msg").classList.remove("on");
     sel=null;undo=[];$("bUndo").disabled=true;PDF=PDFbytes=null;$("pageRow").style.display="none";showScale=false;
     let s=null;try{s=JSON.parse(localStorage.getItem(sk(k))||"null")}catch(e){}
     const neuf=k>1&&(!s||!s.src&&!(s.els||[]).length),src=P,im0=IMG;
     ph=PH.cur=k;try{localStorage.setItem(PKEY,JSON.stringify(PH))}catch(e){}
     P=JSON.parse(P0);IMG=null;
-    if(neuf&&im0){P=Object.assign(JSON.parse(JSON.stringify(src)),{els:[]});IMG=im0;await putPlan(im0);save();toast(`Phase ${k} : même plan et même échelle, à toi de poser les éléments.`,4500)} // nouvelle phase : on repart du plan affiché
+    if(neuf&&im0){P=Object.assign(JSON.parse(JSON.stringify(src)),{els:[],cut:false});IMG=im0;await putPlan(im0);save();toast(`Phase ${k} : même plan et même échelle, à toi de poser les éléments.`,4500)} // nouvelle phase : on repart du plan affiché
     else{load();const im=await getPlan();if(im&&im.url){IMG=im;P.W=im.w;P.Hpx=im.h}}
     champs();phBar();fit();draw();panel();scaleInfo();bv();
   }finally{busy=false}
 }
 $("phs").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||busy)return;const a=b.dataset.p;
   if(a==="add"){PH.n++;await goPh(PH.n)}
-  else if(a==="del"){const k=PH.n;if(!confirm(`Supprimer le PIC de la phase ${k} ?`))return;PH.n--;await goPh(k-1);try{localStorage.removeItem(sk(k))}catch(_){}await putPlan(null,k)}
+  else if(a==="del"){const k=PH.n;if(!confirm(`Supprimer le PIC de la phase ${k} ?`))return;PH.n--;await goPh(k-1);try{localStorage.removeItem(sk(k))}catch(_){}await putPlan(null,k);await putPlan(null,k,"-o")}
   else if(+a!==ph)await goPh(+a)});
 addEventListener("storage",e=>{if(e.key!==GKEY)return;if(!multi()&&ph>1)goPh(1);else phBar()});
 
