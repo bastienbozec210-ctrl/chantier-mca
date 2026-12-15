@@ -457,7 +457,8 @@
      "Je ne sais pas",
      "Regarder le CCTP ou demander à l'architecte"
     ]
-   ]
+   ],
+   "murs": true
   },
   {
    "id": "AP09",
@@ -473,7 +474,8 @@
      "Je ne sais pas",
      "Regarder le CCTP ou demander à l'architecte"
     ]
-   ]
+   ],
+   "murs": true
   },
   {
    "type": "Tous",
@@ -485,7 +487,8 @@
      "Non",
      "Vérifier les RAL sur le devis et les plans de l'architecte avant la commande des menuiseries"
     ]
-   ]
+   ],
+   "murs": true
   },
   {
    "type": "Tous",
@@ -497,7 +500,8 @@
      "Je ne sais pas",
      "Vérifier le devis et les plans de l'architecte"
     ]
-   ]
+   ],
+   "murs": true
   },
   {
    "type": "Tous",
@@ -505,7 +509,8 @@
    "text": "Quel RAL pour l'alu ?",
    "list": "TEXTE",
    "parent": "AP04",
-   "cond": "Oui"
+   "cond": "Oui",
+   "murs": true
   },
   {
    "id": "TC13",
@@ -521,7 +526,20 @@
      "Je ne sais pas",
      "Vérifier l'état des commandes avec la personne qui les passe"
     ]
-   ]
+   ],
+   "charpente": {
+    "text": "Les commandes (bois, quincaillerie, autres) sont-elles passées ?",
+    "rules": [
+     [
+      "Non",
+      "Demander les délais maintenant, et commander dès que les plans sont validés"
+     ],
+     [
+      "Je ne sais pas",
+      "Vérifier l'état des commandes avec la personne qui les passe"
+     ]
+    ]
+   }
   },
   {
    "type": "Tous",
@@ -757,7 +775,15 @@
      "Non",
      "Faire inscrire le chantier avec le chef d'atelier : coupe, montage, bardage / chargement, livraison"
     ]
-   ]
+   ],
+   "charpente": {
+    "rules": [
+     [
+      "Non",
+      "Faire inscrire le chantier avec le chef d'atelier : coupe, chargement, livraison"
+     ]
+    ]
+   }
   },
   {
    "id": "PH23",

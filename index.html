@@ -182,7 +182,8 @@ function compute(){
   lots.forEach((t,i)=>blocks.push({key:"L"+(i+1),type:t,title:`LOT ${i+1} — ${t.toUpperCase()}`}));
   const keep=new Set(),consOf={};
   for(const b of blocks){
-    const qs=D.questions.filter(q=>q.type===b.type);
+    // charpente seule (ni MOB ni FOB) : pas de questions sur les murs, et textes adaptés
+    const qs=D.questions.filter(q=>q.type===b.type&&!(q.murs&&mode==="C")).map(q=>mode==="C"&&q.charpente?{...q,...q.charpente}:q);
     const byId={};qs.forEach(q=>byId[q.id]=q);
     const ak=id=>`${b.key}~${b.type}~${id}`;
     const opts=q=>{const dl=U.dyn_lists[q.list];return D.lists[dl?dl[mode]:q.list]||[]};
