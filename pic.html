@@ -541,7 +541,7 @@ function drawEl0(L,o,k,print){
       el("circle",{r:M(0.9),fill:"#d06a26"},g);}
     const lg=el("g",{transform:`rotate(${rot})`},g);
     const top=-(e.L?M((e.B||4.5)/2):M(e.W0/2)),nom=e.n.replace(/ · .*/,"");
-    if(R100>0){lab(LB(lg,o,0),0,top-12*q,`${nom} · ${fmt(w)} t`,{fs:12});
+    if(R100>0){lab(LB(lg,o,0),0,top-12*q,nom,{fs:12});
       if(R80>0)lab(lg,0,M(R80),fmt(R80,1)+" m",{fs:11,c:"#1f7a45"});if(R100>R80)lab(lg,0,M(R100),fmt(R100,1)+" m",{fs:11,c:"#a86f00"})}
     else lab(LB(lg,o,0),0,top-12*q,`${nom} · ${fmt(w)} t : trop lourd`,{fs:12,c:"#c8382c"});
     if(isSel)selFrame(g,M(e.L?(e.B||4.5):e.L0),M(e.L?(e.B||4.5):e.W0),k);
