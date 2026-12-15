@@ -295,12 +295,12 @@ let latI=null;$("cnt").addEventListener("click",e=>{if(!e.target.closest(".lat")
 let somT=0;window.addEventListener("scroll",()=>{if(!somT)somT=requestAnimationFrame(()=>{somT=0;if(R)somSpy()})},{passive:true});
 
 // ---------- RAL des menuiseries : une ligne par menuiserie (matière, côté, RAL), gardées dans une seule réponse ----------
-const RMAT=["Alu","Bois","Mixte bois-alu","PVC","Acier"],RCOT=["Extérieur","Intérieur","Extérieur et intérieur"];
+const RMAT=["Alu","Bois","PVC","Acier"],RCOT=["Extérieur","Intérieur","Extérieur et intérieur","Porte"];
 const ralRows=a=>String(a||"").split("\n").filter(Boolean).map(l=>l.split("\t"));
 const ralTxt=a=>ralRows(a).map(([m,c,t])=>[m,c,/^\d{4}\b/.test(t||"")?"RAL "+t:t].filter(Boolean).join(" · ")).join("\n");
 function ralRow([m,c,t]=[]){
-  const se=(l,v,ph)=>`<select aria-label="${ph}"><option value="">${ph}</option>${l.map(o=>`<option${o===v?" selected":""}>${o}</option>`).join("")}</select>`;
-  return `<div class="ralr">${se(RMAT,m,"Matière")}${se(RCOT,c,"Côté")}<input class="free" type="text" value="${esc(t||"")}" placeholder="RAL ou teinte (ex. 7016)" aria-label="RAL ou teinte" enterkeyhint="done"><button type="button" class="rdel" aria-label="Supprimer la ligne" title="Supprimer la ligne">×</button></div>`}
+  const se=(l,v,ph)=>`<select aria-label="${ph}"><option value="">${ph}</option>${(v&&!l.includes(v)?[...l,v]:l).map(o=>`<option${o===v?" selected":""}>${o}</option>`).join("")}</select>`;
+  return `<div class="ralr">${se(RMAT,m,"Matière")}${se(RCOT,c,"Côté ou porte")}<input class="free" type="text" value="${esc(t||"")}" placeholder="RAL ou teinte (ex. 7016)" aria-label="RAL ou teinte" enterkeyhint="done"><button type="button" class="rdel" aria-label="Supprimer la ligne" title="Supprimer la ligne">×</button></div>`}
 function ralCtl(key,a){const l=ralRows(a);return `<div class="ans"><div class="ral" data-ral="${esc(key)}">${(l.length?l:[[]]).map(ralRow).join("")}<button type="button" class="btn radd">+ Ajouter une menuiserie</button></div><div class="pa">${a?esc(ralTxt(a)).replace(/\n/g,"<br>"):"— sans réponse —"}</div></div>`}
 function ralSave(box){ // sans redessiner la grille : on ne perd pas la case en cours
   const v=[...box.querySelectorAll(".ralr")].map(w=>[...w.querySelectorAll("select,input")].map(e=>e.value.replace(/\s+/g," ").trim())).filter(x=>x.some(Boolean)).map(x=>x.join("\t")).join("\n"),k=box.dataset.ral;

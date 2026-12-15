@@ -74,6 +74,7 @@ aside{counter-reset:st}aside .box h2 .n{counter-increment:st}aside .box h2 .n::b
 .sel h2{color:var(--or)}
 .cols{display:flex;flex-wrap:wrap;gap:6px}.cols button{width:34px;height:34px;border-radius:8px;border:2px solid #fff;box-shadow:0 0 0 1px #cfc9bb;cursor:pointer}.cols button.on{box-shadow:0 0 0 3px var(--ink)}
 .leg{display:grid;gap:6px;margin:6px 0}.leg div{display:grid;grid-template-columns:22px 26px 1fr auto;gap:8px;align-items:center}.leg input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--or)}.leg input[type=color]{width:26px;height:26px;padding:0;border:0;background:none}.leg input[type=text]{min-height:36px;font-size:15px}.leg .off input[type=text]{opacity:.45;text-decoration:line-through}.leg button{width:34px;min-height:34px;padding:0}
+.nb{display:flex;align-items:center;gap:8px;font-weight:600;margin-top:10px;min-height:32px;cursor:pointer}.nb input{width:20px;height:20px;accent-color:#1e4632}
 #printArea{display:none}
 @media print{
   @page{size:A3 landscape;margin:8mm}
@@ -105,6 +106,7 @@ aside{counter-reset:st}aside .box h2 .n{counter-increment:st}aside .box h2 .n::b
       <button class="btn" id="bNoPlan" type="button">Retirer le plan</button>
     </div>
     <div class="row" id="cutRow" style="margin-top:6px;display:none"><button class="btn" id="bCut" type="button">Enlever un cartouche</button><button class="btn" id="bUncut" type="button">Remettre l'original</button></div>
+    <label class="nb"><input type="checkbox" id="nb"> Plan en noir et blanc</label>
     <label class="f" for="nord">Nord (angle sur le plan)</label><input id="nord" type="range" min="0" max="359" value="0">
     <div id="pageRow" class="row" style="margin-top:6px;display:none"><label class="f" for="pdfPage" style="margin:0">Page du PDF</label><select id="pdfPage" style="width:auto"></select></div>
   </section>
@@ -227,6 +229,15 @@ function multi(){try{const s=JSON.parse(localStorage.getItem(GKEY)||"null");retu
 const sk=k=>KEY+(k>1?"-"+k:""),ik=k=>"img"+(k>1?k:"");
 if(multi())ph=PH.cur;
 let IMG=null; // {url,w,h}
+// plan de masse en noir et blanc (réglage commun à toutes les phases) : seule l'image du plan change, l'original couleur est gardé
+const NBKEY="mca-pic-nb",GRIS=new WeakMap();let NB=true;try{NB=localStorage.getItem(NBKEY)!=="0"}catch(e){}
+function enGris(im){ // promesse gardée par image ; gris un peu éclaircis pour laisser ressortir les éléments posés
+  let g=GRIS.get(im);if(g)return g.p;g={url:null};GRIS.set(im,g);
+  return g.p=(async()=>{try{const i=new Image();await new Promise((ok,ko)=>{i.onload=ok;i.onerror=ko;i.src=im.url});
+    const e=Math.min(1,Math.sqrt(16e6/(im.w*im.h))),c=document.createElement("canvas");c.width=Math.round(im.w*e);c.height=Math.round(im.h*e);const x=c.getContext("2d",{willReadFrequently:true});x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);
+    for(let y=0;y<c.height;y+=256){const d=x.getImageData(0,y,c.width,Math.min(256,c.height-y)),a=d.data;for(let n=0;n<a.length;n+=4)a[n]=a[n+1]=a[n+2]=255-(255-(a[n]*.3+a[n+1]*.59+a[n+2]*.11))*.75;x.putImageData(d,0,y)}
+    g.url=c.toDataURL("image/jpeg",.9)}catch(e){console.error(e);g.url=im.url}})()}
+function planUrl(){if(!NB)return IMG.url;const im=IMG,g=GRIS.get(im);if(g&&g.url)return g.url;enGris(im).then(()=>{if(IMG===im)draw()});return im.url}
 let sel=null,mode=null,fence=null,cal=null,undo=[];
 const $=id=>document.getElementById(id);
 const sv=$("sv"),NS="http://www.w3.org/2000/svg";
@@ -432,7 +443,7 @@ function draw(target,kx){
   const defs=el("defs",{},s);
   const hz=el("pattern",{id:"hz"+(target?"p"+ph:""),width:M(1.2),height:M(1.2),patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"},defs);el("rect",{width:M(1.2),height:M(1.2),fill:"#e3ad3b","fill-opacity":.18},hz);el("line",{x1:0,y1:0,x2:0,y2:M(1.2),stroke:"#e3ad3b","stroke-width":M(0.3),"stroke-opacity":.6},hz);
   // fond
-  if(IMG)el("image",{href:IMG.url,x:0,y:0,width:P.W,height:P.Hpx,preserveAspectRatio:"none"},s);
+  if(IMG)el("image",{href:planUrl(),x:0,y:0,width:P.W,height:P.Hpx,preserveAspectRatio:"none"},s);
   else{el("rect",{x:0,y:0,width:P.W,height:P.Hpx,fill:"#fff"},s);const st=M(10);for(let x=0;x<=P.W;x+=st)el("line",{x1:x,y1:0,x2:x,y2:P.Hpx,stroke:"#e6e9e4","stroke-width":1.2*k},s);for(let y=0;y<=P.Hpx;y+=st)el("line",{x1:0,y1:y,x2:P.W,y2:y,stroke:"#e6e9e4","stroke-width":1.2*k},s)}
   const L=el("g",{},s);
   // ordre : zones, grue (cercles), clôture, bâtiments, engins, symboles
@@ -919,7 +930,7 @@ async function sortPdf(svgs,nom,fin){toast("Préparation du PDF…",0);
   try{const pages=[];for(const s of svgs){const v=s.getAttribute("viewBox").split(" ").map(Number),mm=Math.min(404/v[2],281/v[3])*v[2],c=await raster(s,mm/25.4*300);pages.push({w:c.width,h:c.height,j:new Uint8Array(await (await enBlob(c,"image/jpeg",.93)).arrayBuffer())})}
     donne(pdfA3(pages),nom);toast(fin||"PDF A3 enregistré dans tes téléchargements.",5000)}
   catch(e){console.error(e);toast("Le PDF n'a pas pu être créé sur ce navigateur.",5000)}}
-$("bPrint").onclick=async()=>{if(busy)return;if(!P.els.length&&!IMG){toast("Rien à sortir pour l'instant.");return}busy=true;try{await sortPdf([exportSvg()],fichier((multi()?"_phase"+ph:"")+".pdf"))}finally{busy=false}};
+$("bPrint").onclick=async()=>{if(busy)return;if(!P.els.length&&!IMG){toast("Rien à sortir pour l'instant.");return}busy=true;try{if(NB&&IMG)await enGris(IMG);await sortPdf([exportSvg()],fichier((multi()?"_phase"+ph:"")+".pdf"))}finally{busy=false}};
 // toutes les phases dans le même PDF, une page chacune ; les phases vides sont sautées
 $("bPrintAll").onclick=async()=>{if(busy)return;busy=true;save();
   const g={P,IMG,ph},out=[],vides=[];
@@ -927,6 +938,7 @@ $("bPrintAll").onclick=async()=>{if(busy)return;busy=true;save();
     const L=[];for(let k=1;k<=PH.n;k++){if(k===ph){L.push({k,P,IMG});continue}
       let o=null;try{o=JSON.parse(localStorage.getItem(sk(k))||"null")}catch(e){}
       const im=await getPlan(k),q=Object.assign(JSON.parse(P0),o||{});if(im&&im.url){q.W=im.w;q.Hpx=im.h}L.push({k,P:q,IMG:im&&im.url?im:null})}
+    if(NB)for(const x of L)if(x.IMG)await enGris(x.IMG);
     try{L.forEach(x=>{if(!x.P.els.length&&!x.IMG){vides.push(x.k);return}P=x.P;IMG=x.IMG;ph=x.k;champs();out.push(exportSvg())})}
     finally{P=g.P;IMG=g.IMG;ph=g.ph;champs();draw()}
     if(!out.length)toast("Rien à sortir pour l'instant.");
@@ -935,11 +947,12 @@ $("bPrintAll").onclick=async()=>{if(busy)return;busy=true;save();
 $("bPng").onclick=async()=>{
   if(!P.els.length&&!IMG){toast("Rien à exporter pour l'instant.");return}
   toast("Préparation de l'image…",0);
-  try{donne(await enBlob(await raster(exportSvg(),P.W<2000?3200:P.W),"image/png"),fichier((multi()?"_phase"+ph:"")+".png"));toast("Image enregistrée.")}
+  try{if(NB&&IMG)await enGris(IMG);donne(await enBlob(await raster(exportSvg(),P.W<2000?3200:P.W),"image/png"),fichier((multi()?"_phase"+ph:"")+".png"));toast("Image enregistrée.")}
   catch(e){toast("L'image n'a pas pu être créée sur ce navigateur : utilise le PDF.",5000)}};
 window.addEventListener("beforeprint",()=>{const a=$("printArea");a.innerHTML="";a.appendChild(exportSvg())}); // Cmd+P : la phase affichée
 ["nom","lieu","titre"].forEach(i=>$(i).addEventListener("input",()=>{P[i]=$(i).value;save();draw()}));
 $("bClear").onclick=async()=>{if(!confirm(`Effacer le plan et tous les éléments du PIC${multi()?" de la phase "+ph:""} ?`))return;snap();P.els=[];P.leg={};P.legX=[];P.src=null;P.ptPerPx=null;P.scaled=false;P.W=1600;P.Hpx=1100;P.ppm=10;IMG=null;P.cut=false;await putPlan(null);await putPlan(null,ph,"-o");$("pageRow").style.display="none";save();fit();draw();panel();scaleInfo()};
+$("nb").checked=NB;$("nb").onchange=()=>{NB=$("nb").checked;try{localStorage.setItem(NBKEY,NB?"1":"0")}catch(e){}draw()};
 $("bNoPlan").onclick=async()=>{if(!IMG)return;IMG=null;P.src=null;P.ptPerPx=null;P.cut=false;await putPlan(null);await putPlan(null,ph,"-o");$("pageRow").style.display="none";save();draw();scaleInfo()};
 $("file").addEventListener("change",async e=>{busy=true;await openFile(e.target.files[0]);busy=false;e.target.value="";scaleInfo()});
 $("pdfPage").addEventListener("change",async e=>{toast("Lecture de la page…",0);busy=true;try{await renderPdfPage(+e.target.value)}finally{busy=false}scaleInfo();toast("Page chargée.")});
