@@ -165,10 +165,6 @@
    "15 à 26 m",
    "26 à 29 m",
    "Plus de 29 m"
-  ],
-  "L_FAIT": [
-   "Fait",
-   "À faire"
   ]
  },
  "questions": [
@@ -664,12 +660,12 @@
   {
    "id": "AP11",
    "type": "Tous",
-   "text": "Prévoir le PIC",
-   "list": "L_FAIT",
+   "text": "Le plan d'installation de chantier (PIC) est-il prêt ?",
+   "list": "L_ON",
    "rules": [
     [
-     "À faire",
-     "Placer l'accès, la grue, le stockage et les nacelles dans l'onglet PIC"
+     "Non",
+     "Le préparer dans l'onglet PIC : accès, grue, stockage, nacelles"
     ]
    ]
   },
