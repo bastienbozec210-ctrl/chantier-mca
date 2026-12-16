@@ -230,21 +230,6 @@
    "text": "1 · AVANT-PROJET : STRUCTURE"
   },
   {
-   "id": "FEa",
-   "type": "Tous",
-   "text": "Le plan de pose des fermettes (BE) est-il validé ?",
-   "list": "L_ONE",
-   "rules": [
-    [
-     "Non",
-     "Faire valider le plan de pose par le BE avant fabrication à l'atelier"
-    ]
-   ],
-   "pour": [
-    "Charpente fermettes"
-   ]
-  },
-  {
    "id": "CTa",
    "type": "Tous",
    "text": "Y a-t-il des pièces en lamellé-collé ?",
@@ -797,6 +782,21 @@
    ],
    "pour": [
     "FOB"
+   ]
+  },
+  {
+   "id": "FEa",
+   "type": "Tous",
+   "text": "Le plan de pose des fermettes (BE) est-il validé ?",
+   "list": "L_ONE",
+   "rules": [
+    [
+     "Non",
+     "Faire valider le plan de pose par le BE avant fabrication à l'atelier"
+    ]
+   ],
+   "pour": [
+    "Charpente fermettes"
    ]
   },
   {
