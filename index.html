@@ -53,7 +53,7 @@ button,input,select{font:inherit;color:inherit}
 .cmd>h3 span{font:600 14.5px Barlow,sans-serif;background:#fff;color:var(--ort);border-radius:999px;padding:3px 12px}.cmd>h3 span.ok{color:#1d5a37}
 .cmd h4{margin:0;padding:12px 18px 4px;color:var(--ort);font:700 13.5px Barlow,sans-serif;letter-spacing:.12em;text-transform:uppercase}
 .cl{display:grid;grid-template-columns:170px minmax(0,1fr) 250px;gap:4px 18px;padding:11px 18px;border-top:1px solid var(--line)}h4+.cl{border-top:0}
-.cl>b{font-size:17px;line-height:1.3}.cl .d{line-height:1.45}.cl .d div{display:flex;flex-wrap:wrap;gap:0 10px}.cl .d strong{white-space:nowrap}
+.cl>b{font-size:17px;line-height:1.3}.cl .d{line-height:1.45}.cl .d div{display:flex;flex-wrap:wrap;gap:0 10px}.cl .d strong{overflow-wrap:anywhere}
 .cl .x{color:var(--ort);font-weight:600}.cl .n{font-size:15px;font-weight:600;line-height:1.35;color:var(--t-wa)}.cl .n.ok{color:var(--t-ok)}
 .cmd .vid{margin:0;padding:16px 18px;color:var(--mute)}
 .cm{display:grid;grid-template-columns:170px minmax(0,1fr) 44px;gap:8px 18px;padding:10px 18px;border-top:1px solid var(--line)}.cm input{min-height:44px}
@@ -357,7 +357,7 @@ function commandes(){
   if(a("AP03")&&a("AP03")!=="Sans objet"){const l=ralRows(a("AP13")),ok=l.length&&l.every(x=>x[1]);
     add(C,"Menuiseries",l.length?l.map(([x,t])=>[x||"Menuiserie",ral(t)||"?RAL à renseigner"]):[["","?RAL à renseigner"]],[ok?"":"Renseigner les RAL",oui("AP03")?"":"Vérifier les RAL sur le devis et les plans"])}
   if(oui("AP04"))add(C,"Éléments en alu",[["",ral(a("AP05"))||"?RAL à renseigner"]],[a("AP05")?"":"Renseigner le RAL"]);
-  if(oui("AP12"))add(C,"Bardage",[oui("MOdj")?["Référence conforme au devis",""]:["","?Référence à vérifier"]],[oui("MOdj")?"":a("MOdj")?"Corriger la référence (essence, profil, teinte)":"Vérifier la référence du devis",oui("AP02")?"Faire valider l'échantillon par l'architecte":a("AP02")==="Je ne sais pas"?"Voir s'il faut un échantillon":""]);
+  if(oui("AP12"))add(C,"Bardage",[["",a("AP14")||"?Référence à renseigner"],[oui("MOdj")?"Conforme au devis":"",""]],[a("AP14")?"":"Renseigner la référence",oui("MOdj")?"":a("MOdj")?"Corriger la référence (essence, profil, teinte)":"Vérifier la référence du devis",oui("AP02")?"Faire valider l'échantillon par l'architecte":a("AP02")==="Je ne sais pas"?"Voir s'il faut un échantillon":""]);
   if(oui("CTa"))add(C,"Lamellé-collé",[],["Vérifier le délai et le poids des pièces"]);
   if(a("POa"))add(C,"Lamellé-collé",[[oui("POa")?"Délai connu":"",""]],[oui("POa")?"":"Demander le délai au lamelliste"]);
   if(a("FOb"))add(C,"Fixations au béton",[[oui("FOb")?"Définies":"",""]],[oui("FOb")?"":"Demander la note de calcul au BE"]);
@@ -386,10 +386,10 @@ function cmdTexte(){ // pour le mail et le récap
 function cmdSave(){S.cmd=[...document.querySelectorAll(".cm")].map(l=>[...l.querySelectorAll("input")].map(i=>i.value.trim()));save()}
 
 // ---------- affichage ----------
-function ansCtl(key,a,opts,label,free){
+function ansCtl(key,a,opts,label,free,ex){
   let h=`<div class="ans">`;
   if(free){
-    h+=`<input class="free" type="text" data-k="${esc(key)}" value="${esc(a)}" placeholder="Écrire la réponse (ex. RAL 7016)" aria-label="${esc(label)}" enterkeyhint="done">`;
+    h+=`<input class="free" type="text" data-k="${esc(key)}" value="${esc(a)}" placeholder="${esc(ex||"Écrire la réponse (ex. RAL 7016)")}" aria-label="${esc(label)}" enterkeyhint="done">`;
   }else if(opts.length<=5){
     h+=`<div class="seg" role="group" aria-label="${esc(label)}">`+opts.map(o=>`<button type="button" class="opt" data-k="${esc(key)}" data-v="${esc(o)}" aria-pressed="${o===a}">${esc(o)}</button>`).join("")+`</div>`;
   }else{
@@ -416,7 +416,7 @@ function render(){
     let n=0;
     const one=it=>{
       const sub=!!it.q.parent;if(!sub)n++;
-      return `<div class="q${sub?" sub":""}${it.miss?" todo":""}${it.later?" later":""}${n%2===0?" alt":""}"><div class="qh">${sub?`<span class="arr">↳</span>`:`<span class="num">${n}</span>`}<span class="qt">${txt(it.q.text)}</span>${toolLink(it.q)}</div>${it.q.list==="RAL"?ralCtl(it.key,it.a):ansCtl(it.key,it.a,it.opts,it.q.text,it.q.list==="TEXTE")}${consHtml(it.c,it.later)}</div>`;
+      return `<div class="q${sub?" sub":""}${it.miss?" todo":""}${it.later?" later":""}${n%2===0?" alt":""}"><div class="qh">${sub?`<span class="arr">↳</span>`:`<span class="num">${n}</span>`}<span class="qt">${txt(it.q.text)}</span>${toolLink(it.q)}</div>${it.q.list==="RAL"?ralCtl(it.key,it.a):ansCtl(it.key,it.a,it.opts,it.q.text,it.q.list==="TEXTE",it.q.ex)}${consHtml(it.c,it.later)}</div>`;
     };
     // « 1 · AVANT-PROJET : ACCÈS » -> « ACCÈS » ; le nom de la page est déjà dans le titre
     const ph=t=>{const m=t.match(/:\s*(.+)$/);return m?`<h3 class="ph">${esc(m[1])}</h3>`:""};

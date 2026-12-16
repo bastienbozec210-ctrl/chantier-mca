@@ -394,6 +394,19 @@
    "list": "L_ON"
   },
   {
+   "type": "Tous",
+   "id": "AP14",
+   "text": "Quelle est la référence du bardage ?",
+   "list": "TEXTE",
+   "parent": "AP12",
+   "cond": "Oui",
+   "pour": [
+    "MOB",
+    "FOB"
+   ],
+   "ex": "Essence, profil, teinte (ex. : Douglas, claire-voie, gris)"
+  },
+  {
    "id": "MOdj",
    "type": "Tous",
    "text": "La référence correspond-elle au devis ?",
