@@ -62,6 +62,7 @@ aside{counter-reset:st}aside .box h2 .n{counter-increment:st}aside .box h2 .n::b
 .phs{position:absolute;left:10px;top:10px;display:flex;gap:2px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:10px;padding:3px}
 .phs button{border:0;background:none;border-radius:7px;min-height:36px;min-width:36px;padding:4px 11px;font:600 14px Barlow,sans-serif;color:var(--mute);cursor:pointer}
 .phs button[aria-pressed=true]{background:var(--g);color:#fff}.phs button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.trbar{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);display:flex;gap:8px;padding:8px;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.16);max-width:calc(100% - 16px)}.trbar[hidden]{display:none}.trbar .btn{white-space:nowrap}
 .zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}
 .zoom .btn{width:44px;padding:0;font-size:20px}
 .msg{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:7px 16px;font-weight:600;font-size:14.5px;max-width:92%;text-align:center;display:none}
@@ -171,6 +172,7 @@ aside{counter-reset:st}aside .box h2 .n{counter-increment:st}aside .box h2 .n::b
   <div class="hud" id="hud"></div>
   <div class="phs" id="phs" role="group" aria-label="Phase du chantier" hidden></div>
   <div class="zoom"><button class="btn" id="zIn" type="button" aria-label="Zoomer">+</button><button class="btn" id="zOut" type="button" aria-label="Dézoomer">−</button><button class="btn" id="zFit" type="button" aria-label="Voir tout le plan" style="font-size:15px">⤢</button></div>
+  <div class="trbar" id="trbar" hidden><button class="btn" id="trDel" type="button">Supprimer le dernier point</button><button class="btn pri" id="trOk" type="button">✓ Terminer</button></div>
   <div class="msg" id="msg"></div>
 </div>
 </div>
@@ -406,6 +408,9 @@ function drawLim(L,o,k,q,print,isSel){
   }
   if(o.lab){let x,y;if(l.z){const n=o.pts.length;x=o.pts.reduce((s,p)=>s+p.x,0)/n;y=o.pts.reduce((s,p)=>s+p.y,0)/n}else{const i=Math.max(1,Math.floor(o.pts.length/2)),a=o.pts[i-1],b=o.pts[i];x=(a.x+b.x)/2;y=(a.y+b.y)/2-(l.s==="bande"?0:12*q)}const e=lab(LB(g,o),x,y,o.lab,{fs:13});if(o.lr)e.setAttribute("transform",`rotate(${o.lr} ${x} ${y})`)}
 }
+// pendant un tracé : barre sur le plan pour enlever le point choisi (ou le dernier) et terminer
+function barreTrace(){const n=fence?fence.pts.length:0;$("trbar").hidden=!n;if(n)$("trDel").textContent=fence.s!=null?"Supprimer ce point":"Supprimer le dernier point"}
+function delTrace(){if(!fence||!fence.pts.length)return;fence.pts.splice(fence.s!=null?fence.s:-1,1);fence.s=fence.m=null;$("bUndo").disabled=!fence.pts.length&&!undo.length;draw()}
 // tracé sélectionné : ronds blancs = points à déplacer, petits « + » = ajouter un point ; toujours au-dessus des autres éléments
 let vs=null; // point choisi {id,i}
 const ferme=o=>o.t==="lim"&&!!(LIM[o.k]||{}).z,ptSel=o=>o&&o.pts&&vs&&vs.id===o.id&&vs.i<o.pts.length?vs.i:-1;
@@ -468,7 +473,8 @@ function draw(target,kx){
   // calibration en cours
   if(!target&&cal&&cal.a){const g=el("g",{},s);const b=cal.b||cal.m||cal.a;el("line",{x1:cal.a.x,y1:cal.a.y,x2:b.x,y2:b.y,stroke:"#d06a26","stroke-width":3*k,"stroke-dasharray":`${8*k} ${5*k}`},g);[cal.a,cal.b].filter(Boolean).forEach(p=>el("circle",{cx:p.x,cy:p.y,r:6*k,fill:"#fff",stroke:"#d06a26","stroke-width":3*k},g))}
   if(!target&&cut&&cut.a){const a=cut.a,b=cut.m||a;el("rect",{x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),width:Math.abs(a.x-b.x),height:Math.abs(a.y-b.y),fill:"#d06a26","fill-opacity":.2,stroke:"#d06a26","stroke-width":2.5*k},s)}
-  if(!target&&fence){const g=el("g",{},s),cc=fence.kind==="cote"?"#1f5fa8":fence.k?LIM[fence.k].c:"#d06a26",all=[...fence.pts,fence.m].filter(Boolean);if(fence.k&&LIM[fence.k].z&&all.length>2)el("polygon",{points:all.map(p=>p.x+","+p.y).join(" "),fill:cc,"fill-opacity":.15},g);if(fence.k&&LIM[fence.k].s==="bande"&&all.length>1)el("polyline",{points:all.map(p=>p.x+","+p.y).join(" "),fill:"none",stroke:cc,"stroke-opacity":.22,"stroke-width":M(3),"stroke-linejoin":"round"},g);if(fence.pts.length)el("polyline",{points:all.map(p=>p.x+","+p.y).join(" "),fill:"none",stroke:cc,"stroke-width":3*k,"stroke-dasharray":`${8*k} ${5*k}`},g);fence.pts.forEach(p=>el("circle",{cx:p.x,cy:p.y,r:5*k,fill:cc},g));
+  if(!target)barreTrace();
+  if(!target&&fence){const g=el("g",{},s),cc=fence.kind==="cote"?"#1f5fa8":fence.k?LIM[fence.k].c:"#d06a26",all=[...fence.pts,fence.m].filter(Boolean);if(fence.k&&LIM[fence.k].z&&all.length>2)el("polygon",{points:all.map(p=>p.x+","+p.y).join(" "),fill:cc,"fill-opacity":.15},g);if(fence.k&&LIM[fence.k].s==="bande"&&all.length>1)el("polyline",{points:all.map(p=>p.x+","+p.y).join(" "),fill:"none",stroke:cc,"stroke-opacity":.22,"stroke-width":M(3),"stroke-linejoin":"round"},g);if(fence.pts.length)el("polyline",{points:all.map(p=>p.x+","+p.y).join(" "),fill:"none",stroke:cc,"stroke-width":3*k,"stroke-dasharray":`${8*k} ${5*k}`},g);fence.pts.forEach((p,i)=>{const on=i===fence.s;el("circle",{cx:p.x,cy:p.y,r:(on?9:6)*k,fill:on?"#1f5fa8":cc,stroke:"#fff","stroke-width":(on?2.5:1.5)*k,style:"cursor:pointer"},g)});
     if(all.length>=2){const a=all[all.length-2],b=all[all.length-1],tot=plen(all);lab(g,(a.x+b.x)/2,(a.y+b.y)/2-14*k,`${fmt(Math.hypot(b.x-a.x,b.y-a.y)/P.ppm,2)} m${all.length>2?` · total ${fmt(tot,2)} m`:""}`,{fs:14,c:cc})}}
   drawBas(s);
   if(!target&&!fence&&!cut&&!cal){const o=cur();if(o&&o.pts)poignees(s,o,k)}
@@ -771,7 +777,7 @@ function rot(d){const o=cur();if(!o)return;snap();o.rot=((o.rot||0)+d+360)%360;s
 $("bRotL").onclick=()=>rot(-15);$("bRotR").onclick=()=>rot(15);
 $("bDel").onclick=()=>{const o=cur();if(!o)return;snap();P.els=P.els.filter(x=>x!==o);sel=null;save();draw();panel()};
 $("bDup").onclick=()=>{const o=cur();if(!o)return;const c=JSON.parse(JSON.stringify(o));c.id=uid();const off=M(3);if(c.pts)c.pts=c.pts.map(p=>({x:p.x+off,y:p.y+off}));else{c.x+=off;c.y+=off}snap();P.els.push(c);sel=c.id;save();draw();panel()};
-$("bUndo").onclick=()=>{if(fence){fence.pts.pop();if(!fence.pts.length)fence.m=null;$("bUndo").disabled=!fence.pts.length&&!undo.length;draw();return}if(!undo.length)return;P.els=JSON.parse(undo.pop());$("bUndo").disabled=!undo.length;if(!cur())sel=null;save();draw();panel()};
+$("bUndo").onclick=()=>{if(fence){fence.s=null;delTrace();return}if(!undo.length)return;P.els=JSON.parse(undo.pop());$("bUndo").disabled=!undo.length;if(!cur())sel=null;save();draw();panel()};
 
 // ---------- souris / doigt : sélection, déplacement, zoom ----------
 const ptrs=new Map();let drag=null,pinch=null;
@@ -781,7 +787,9 @@ sv.addEventListener("pointerdown",e=>{
   const p=toPlan(e);
   if(cal){if(!cal.a){cal.a=p;toast("Clique le 2e point.",0)}else if(!cal.b){cal.b=p;$("calRow").style.display="block";$("calD").focus();toast("Indique la distance réelle à gauche.",3000)}draw();return}
   if(cut){cutPick(p);return}
-  if(fence){fence.pts.push(p);$("bUndo").disabled=false;draw();return}
+  if(fence){const R=13*pxPerScreen(),d=fence.pts.map(q=>Math.hypot(q.x-p.x,q.y-p.y)),i=d.indexOf(Math.min(...d));
+    if(i>=0&&d[i]<R){fence.s=i;fence.m=null;drag={fv:i,p0:p,q:{...fence.pts[i]},moved:false};draw();return} // point déjà posé : on le choisit (ou on le glisse), on n'en ajoute pas
+    fence.s=null;fence.pts.push(p);$("bUndo").disabled=false;draw();return}
   const g=e.target.closest("[data-id]");
   if(g){const o=P.els.find(x=>x.id===g.dataset.id);if(o){const v=e.target.dataset.v,dt=e.target.dataset;
     if(dt.lm){drag={o,lm:{x:o.lx||0,y:o.ly||0},p0:p,moved:false};return}
@@ -799,7 +807,8 @@ sv.addEventListener("pointermove",e=>{
   if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(d>10){zoomAt(pinch.w*pinch.d/d/V.w,(a.x+b.x)/2,(a.y+b.y)/2)}return}
   if(cal&&cal.a&&!cal.b){cal.m=toPlan(e);draw();return}
   if(cut&&cut.a){cut.m=toPlan(e);draw();return}
-  if(fence&&fence.pts.length){fence.m=toPlan(e);draw();return}
+  if(fence&&drag&&drag.fv!=null){const p=toPlan(e),dx=p.x-drag.p0.x,dy=p.y-drag.p0.y;if(!drag.moved&&Math.hypot(dx,dy)<4*pxPerScreen())return;drag.moved=true;fence.pts[drag.fv]={x:drag.q.x+dx,y:drag.q.y+dy};draw();return}
+  if(fence&&fence.pts.length){fence.m=fence.s!=null?null:toPlan(e);draw();return}
   if(!drag)return;
   if(drag.pan){const r=sv.getBoundingClientRect(),k=V.w/r.width;V.x=drag.v0.x-(e.clientX-drag.c0.x)*k;V.y=drag.v0.y-(e.clientY-drag.c0.y)*k;setVB();return}
   const p=toPlan(e),dx=p.x-drag.p0.x,dy=p.y-drag.p0.y;
@@ -810,18 +819,20 @@ sv.addEventListener("pointermove",e=>{
   if(drag.v!=null)drag.o.pts=drag.orig.map((q,i)=>i===drag.v?{x:q.x+dx,y:q.y+dy}:q);else if(drag.o.pts)drag.o.pts=drag.orig.map(q=>({x:q.x+dx,y:q.y+dy}));else{drag.o.x=drag.orig.x+dx;drag.o.y=drag.orig.y+dy}
   draw();
 });
-function up(e){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(drag&&drag.moved){save();if(drag.v!=null||drag.lm)panel()}if(drag&&drag.pan)draw();drag=null;sv.classList.remove("pan")}
+function up(e){ptrs.delete(e.pointerId);if(drag&&drag.fv!=null){drag=null;return}if(ptrs.size<2)pinch=null;if(drag&&drag.moved){save();if(drag.v!=null||drag.lm)panel()}if(drag&&drag.pan)draw();drag=null;sv.classList.remove("pan")}
 sv.addEventListener("pointerup",up);sv.addEventListener("pointercancel",up);
 sv.addEventListener("dblclick",e=>{if(fence)endFence()});
 sv.addEventListener("wheel",e=>{e.preventDefault();zoomAt(Math.exp(e.deltaY*0.0015),e.clientX,e.clientY)},{passive:false});
 $("zIn").onclick=()=>{const r=sv.getBoundingClientRect();zoomAt(1/1.4,r.left+r.width/2,r.top+r.height/2)};
 $("zOut").onclick=()=>{const r=sv.getBoundingClientRect();zoomAt(1.4,r.left+r.width/2,r.top+r.height/2)};
+$("trDel").onclick=delTrace;$("trOk").onclick=()=>{if(fence)endFence()};
 $("zFit").onclick=()=>{fit();draw()};
 document.addEventListener("keydown",e=>{
   if(e.target.matches("input,select,textarea"))return;
   if((e.ctrlKey||e.metaKey)&&e.key==="z"){e.preventDefault();$("bUndo").click();return}
   if(e.key==="Escape"){if(cut){endCut();draw();toast("Annulé.")}if(fence)endFence();if(cal){cal=null;sv.classList.remove("pick");$("bCal").classList.remove("on");toast("Mesure annulée.")}return}
   if(e.key==="Enter"&&fence){endFence();return}
+  if(fence&&(e.key==="Delete"||e.key==="Backspace")){e.preventDefault();delTrace();return}
   const o=cur();if(!o)return;
   if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();const i=ptSel(o);if(i>=0)delPt(o,i);else $("bDel").click()}
   else if(e.key==="r"||e.key==="R")rot(e.shiftKey?-15:15);
