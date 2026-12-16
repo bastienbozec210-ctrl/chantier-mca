@@ -405,8 +405,23 @@ function drawLim(L,o,k,q,print,isSel){
     if(l.s==="fleche"){const a=o.pts[o.pts.length-2],b=o.pts[o.pts.length-1],t=w*2.2;el("path",{d:`M${t*1.6} 0L${-t*.6} ${-t}L${-t*.6} ${t}Z`,fill:l.c,transform:`translate(${b.x} ${b.y}) rotate(${Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI})`},g)}
   }
   if(o.lab){let x,y;if(l.z){const n=o.pts.length;x=o.pts.reduce((s,p)=>s+p.x,0)/n;y=o.pts.reduce((s,p)=>s+p.y,0)/n}else{const i=Math.max(1,Math.floor(o.pts.length/2)),a=o.pts[i-1],b=o.pts[i];x=(a.x+b.x)/2;y=(a.y+b.y)/2-(l.s==="bande"?0:12*q)}const e=lab(LB(g,o),x,y,o.lab,{fs:13});if(o.lr)e.setAttribute("transform",`rotate(${o.lr} ${x} ${y})`)}
-  if(isSel)o.pts.forEach((p,i)=>el("circle",{cx:p.x,cy:p.y,r:7*k,fill:"#fff",stroke:"#d06a26","stroke-width":2.5*k,"data-v":i,style:"cursor:grab"},g));
 }
+// tracé sélectionné : ronds blancs = points à déplacer, petits « + » = ajouter un point ; toujours au-dessus des autres éléments
+let vs=null; // point choisi {id,i}
+const ferme=o=>o.t==="lim"&&!!(LIM[o.k]||{}).z,ptSel=o=>o&&o.pts&&vs&&vs.id===o.id&&vs.i<o.pts.length?vs.i:-1;
+function poignees(s,o,k){
+  const g=el("g",{"data-id":o.id},s),n=o.pts.length,v=ptSel(o);
+  for(let i=0;i<(ferme(o)?n:n-1);i++){const a=o.pts[i],b=o.pts[(i+1)%n],x=(a.x+b.x)/2,y=(a.y+b.y)/2,t=4*k;if(Math.hypot(a.x-b.x,a.y-b.y)<46*k)continue;
+    el("circle",{cx:x,cy:y,r:7.5*k,fill:"#d06a26",stroke:"#fff","stroke-width":1.5*k,"pointer-events":"none"},g);el("path",{d:`M${x-t} ${y}H${x+t}M${x} ${y-t}V${y+t}`,stroke:"#fff","stroke-width":2*k,"pointer-events":"none"},g);
+    el("circle",{cx:x,cy:y,r:13*k,fill:"transparent","data-mi":i,style:"cursor:copy"},g)}
+  o.pts.forEach((p,i)=>{el("circle",{cx:p.x,cy:p.y,r:(i===v?9:7.5)*k,fill:i===v?"#1f5fa8":"#fff",stroke:i===v?"#fff":"#d06a26","stroke-width":2.5*k,"pointer-events":"none"},g);el("circle",{cx:p.x,cy:p.y,r:15*k,fill:"transparent","data-v":i,style:"cursor:grab"},g)});
+}
+function delPt(o,i){const mi=ferme(o)?3:2;if(o.pts.length<=mi){toast(ferme(o)?"Une zone garde au moins 3 points.":"Un trait garde au moins 2 points.");return}snap();o.pts.splice(i,1);vs=null;save();draw();panel()}
+function reprendre(o){ // repart du dernier point (ou du premier s'il est choisi) d'un tracé déjà validé
+  const inv=ptSel(o)===0&&!ferme(o);if(cut)endCut();cal=null;vs=null;
+  fence={pts:(inv?[...o.pts].reverse():o.pts).map(p=>({...p})),kind:o.t,k:o.t==="lim"?o.k:undefined,edit:o.id,inv};sel=null;panel();sv.classList.add("pick");$("bUndo").disabled=false;
+  if(o.t==="lim")$("pal").querySelector('[data-add="lim"]').lastChild.textContent="✓ Terminer le tracé";else if(o.t==="cote"){$("bMes").classList.add("on");$("bMes").textContent="✓ Terminer la mesure"}else{$("bFence").classList.add("on");$("bFence").textContent="✓ Terminer la clôture"}
+  draw();toast("Clique la suite du tracé. « Annuler » enlève le dernier point, double-clic pour finir.",0)}
 // échantillon de légende, 22 × 14
 function swatch(g,c,s,ch){
   const R=a=>el("rect",{x:1,y:1,width:20,height:12,...a},g);
@@ -456,6 +471,7 @@ function draw(target,kx){
   if(!target&&fence){const g=el("g",{},s),cc=fence.kind==="cote"?"#1f5fa8":fence.k?LIM[fence.k].c:"#d06a26",all=[...fence.pts,fence.m].filter(Boolean);if(fence.k&&LIM[fence.k].z&&all.length>2)el("polygon",{points:all.map(p=>p.x+","+p.y).join(" "),fill:cc,"fill-opacity":.15},g);if(fence.k&&LIM[fence.k].s==="bande"&&all.length>1)el("polyline",{points:all.map(p=>p.x+","+p.y).join(" "),fill:"none",stroke:cc,"stroke-opacity":.22,"stroke-width":M(3),"stroke-linejoin":"round"},g);if(fence.pts.length)el("polyline",{points:all.map(p=>p.x+","+p.y).join(" "),fill:"none",stroke:cc,"stroke-width":3*k,"stroke-dasharray":`${8*k} ${5*k}`},g);fence.pts.forEach(p=>el("circle",{cx:p.x,cy:p.y,r:5*k,fill:cc},g));
     if(all.length>=2){const a=all[all.length-2],b=all[all.length-1],tot=plen(all);lab(g,(a.x+b.x)/2,(a.y+b.y)/2-14*k,`${fmt(Math.hypot(b.x-a.x,b.y-a.y)/P.ppm,2)} m${all.length>2?` · total ${fmt(tot,2)} m`:""}`,{fs:14,c:cc})}}
   drawBas(s);
+  if(!target&&!fence&&!cut&&!cal){const o=cur();if(o&&o.pts)poignees(s,o,k)}
   // nord
   const kn=Math.max(P.W,P.Hpx)/1400;drawNorth(s,{x:P.W-50*kn,y:60*kn},kn);
   $("empty").style.display=IMG||P.els.length?"none":"grid";
@@ -521,6 +537,7 @@ function nacelle(g,L,l,k){
 }
 function drawEl0(L,o,k,print){
   const isSel=!print&&sel===o.id,q=k*TX()*LS; // q : écarts autour des textes
+  if(!print&&fence&&fence.edit===o.id)return; // en cours de reprise : dessiné par le tracé
   if(o.t==="lim"){drawLim(L,o,k,q,print,isSel);return}
   if(o.t==="cote"){
     const g=el("g",{"data-id":o.id,style:print?"":"cursor:move"},L),cc=isSel?"#d06a26":"#1f5fa8",pts=o.pts.map(p=>p.x+","+p.y).join(" ");
@@ -675,9 +692,10 @@ function panel(){
     if(l.s==="bande")h+=`<label class="f" for="pl">Largeur du chemin (m)</label><input id="pl" data-p="l" type="number" min="0.5" step="0.5" value="${o.l||3}">`;
     if(l.z)h+=`<label class="f" for="pA">Aspect</label><select id="pA" data-p="s">${opt([["plein","Couleur pleine"],["rayures","Rayures"],["contour","Contour seul"]],l.s)}</select>`;
     const A=Math.abs(o.pts.reduce((s,p,i,a)=>{const n=a[(i+1)%a.length];return s+p.x*n.y-n.x*p.y},0))/2/P.ppm/P.ppm;
-    h+=`<p class="k" style="margin-top:6px">${l.z?`Surface : <b>${fmt(A,0)} m²</b>`:`Longueur : <b>${fmt(plen(o.pts),1)} m</b>`}. Glisse un rond blanc pour déplacer un angle.</p>`}
+    h+=`<p class="k" style="margin-top:6px">${l.z?`Surface : <b>${fmt(A,0)} m²</b>`:`Longueur : <b>${fmt(plen(o.pts),1)} m</b>`}.</p>`}
   if(o.t==="cote")h+=`<p class="k">${o.pts.length>2?`${o.pts.length-1} tronçons, total <b>${fmt(plen(o.pts),2)} m</b>`:`Distance : <b>${fmt(plen(o.pts),2)} m</b>`}. La cote reste sur le plan et sort à l'impression : supprime-la si tu n'en as plus besoin.</p>`;
   if(o.t==="cloture"){const d=o.pts.reduce((s,p,i)=>i?s+Math.hypot(p.x-o.pts[i-1].x,p.y-o.pts[i-1].y):0,0)/P.ppm;h+=`<p class="k">Longueur : <b>${fmt(d,1)} m</b>, soit environ ${Math.ceil(d/3.5)} panneaux de 3,5 m.</p>`}
+  if(o.pts)h+=`<p class="k" style="margin-top:6px"><b>Modifier le tracé :</b> glisse un rond blanc pour déplacer un point, un <b>+</b> orange pour en ajouter un.</p><div class="row">${ferme(o)?"":`<button class="btn" type="button" data-rep="1">Continuer le tracé</button>`}<button class="btn" type="button" data-dpt="1"${ptSel(o)<0?' disabled title="Clique d\'abord un rond blanc"':""}>Supprimer le point</button></div>`;
   if(!o.pts)h+=`<label class="f" for="pR">Rotation : ${Math.round(o.rot||0)}°</label><input id="pR" data-p="rot" type="range" min="0" max="359" value="${Math.round(((o.rot||0)%360+360)%360)}">`;
   $("selBody").innerHTML=h;
   $("bRotL").style.display=$("bRotR").style.display=o.pts?"none":"";
@@ -690,7 +708,7 @@ $("selBody").addEventListener("input",e=>{const i=e.target.closest("[data-p]");i
   if(p==="ts")i.previousElementSibling.textContent=`Taille de ce texte : ${v} %`;if(p==="lr")i.previousElementSibling.textContent=`Orientation du texte : ${v}°`;
   if(p==="rot")i.previousElementSibling.textContent=`Rotation : ${Math.round(v)}°`});
 $("selBody").addEventListener("change",e=>{panel.snapped=false;if(e.target.dataset.p==="w")panel()});
-$("selBody").addEventListener("click",e=>{if(e.target.closest("[data-lz]")&&cur()){snap();const o=cur();delete o.lx;delete o.ly;save();draw();panel();return}const b=e.target.closest("[data-c]"),o=cur();if(!b||!o)return;snap();o.c=b.dataset.c;save();draw();panel()});
+$("selBody").addEventListener("click",e=>{if(e.target.closest("[data-rep]")&&cur()){reprendre(cur());return}if(e.target.closest("[data-dpt]")&&cur()){const o=cur(),i=ptSel(o);if(i>=0)delPt(o,i);return}if(e.target.closest("[data-lz]")&&cur()){snap();const o=cur();delete o.lx;delete o.ly;save();draw();panel();return}const b=e.target.closest("[data-c]"),o=cur();if(!b||!o)return;snap();o.c=b.dataset.c;save();draw();panel()});
 function rot(d){const o=cur();if(!o)return;snap();o.rot=((o.rot||0)+d+360)%360;save();draw();panel()}
 $("bRotL").onclick=()=>rot(-15);$("bRotR").onclick=()=>rot(15);
 $("bDel").onclick=()=>{const o=cur();if(!o)return;snap();P.els=P.els.filter(x=>x!==o);sel=null;save();draw();panel()};
@@ -710,8 +728,10 @@ sv.addEventListener("pointerdown",e=>{
   if(g){const o=P.els.find(x=>x.id===g.dataset.id);if(o){const v=e.target.dataset.v,dt=e.target.dataset;
     if(dt.lm){drag={o,lm:{x:o.lx||0,y:o.ly||0},p0:p,moved:false};return}
     if(dt.bw){drag={o,bw:+dt.bw,p0:p,moved:false};return}
-    if(v!=null){drag={o,v:+v,p0:p,orig:o.pts.map(q=>({...q})),moved:false};return}
-    if(o.t==="lim"&&(LIM[o.k]||{}).z&&sel!==o.id){sel=o.id;draw();panel();drag={pan:true,c0:{x:e.clientX,y:e.clientY},v0:{...V}};return} // une zone se sélectionne d'abord : on ne la bouge pas en voulant déplacer la vue
+    if(dt.mi!=null){const i=+dt.mi,a=o.pts[i],b=o.pts[(i+1)%o.pts.length];snap();o.pts.splice(i+1,0,{x:(a.x+b.x)/2,y:(a.y+b.y)/2});vs={id:o.id,i:i+1};drag={o,v:i+1,p0:p,orig:o.pts.map(q=>({...q})),moved:true};draw();panel();return}
+    if(v!=null){vs={id:o.id,i:+v};drag={o,v:+v,p0:p,orig:o.pts.map(q=>({...q})),moved:false};draw();panel();return}
+    vs=null;
+    if((o.t==="lim"||o.t==="cloture")&&sel!==o.id){sel=o.id;draw();panel();drag={pan:true,c0:{x:e.clientX,y:e.clientY},v0:{...V}};return} // un tracé se sélectionne d'abord : on ne le bouge pas en voulant déplacer la vue
     sel=o.id;drag={o,p0:p,orig:o.pts?o.pts.map(q=>({...q})):{x:o.x,y:o.y},moved:false};draw();panel();return}}
   if(sel){sel=null;draw();panel()}
   drag={pan:true,c0:{x:e.clientX,y:e.clientY},v0:{...V}};sv.classList.add("pan");
@@ -745,13 +765,16 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){if(cut){endCut();draw();toast("Annulé.")}if(fence)endFence();if(cal){cal=null;sv.classList.remove("pick");$("bCal").classList.remove("on");toast("Mesure annulée.")}return}
   if(e.key==="Enter"&&fence){endFence();return}
   const o=cur();if(!o)return;
-  if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();$("bDel").click()}
+  if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();const i=ptSel(o);if(i>=0)delPt(o,i);else $("bDel").click()}
   else if(e.key==="r"||e.key==="R")rot(e.shiftKey?-15:15);
   else if(e.key.startsWith("Arrow")&&!o.pts){e.preventDefault();snap();const s=M(e.shiftKey?1:0.1);if(e.key==="ArrowLeft")o.x-=s;if(e.key==="ArrowRight")o.x+=s;if(e.key==="ArrowUp")o.y-=s;if(e.key==="ArrowDown")o.y+=s;save();draw()}
 });
 
 // ---------- clôture ----------
-function endFence(){const pts=fence.pts.filter((p,i,a)=>!i||Math.hypot(p.x-a[i-1].x,p.y-a[i-1].y)>1);const kind=fence.kind||"cloture",lk=fence.k;fence=null;$("bUndo").disabled=!undo.length;$("pal").querySelector('[data-add="lim"]').lastChild.textContent="Limites et zones…";sv.classList.remove("pick");["bFence","bMes"].forEach(b=>$(b).classList.remove("on"));$("bFence").textContent="✏️ Tracer la clôture";$("bMes").textContent="📏 Mesurer";if(lk){const z=LIM[lk].z;$("msg").classList.remove("on");if(pts.length>=(z?3:2))add({t:"lim",k:lk,pts,x:0,y:0});else{draw();toast(z?"Zone annulée (il faut au moins 3 points).":"Tracé annulé (il faut au moins 2 points).")}return}
+function endFence(){const pts=fence.pts.filter((p,i,a)=>!i||Math.hypot(p.x-a[i-1].x,p.y-a[i-1].y)>1);const kind=fence.kind||"cloture",lk=fence.k,ed=fence.edit?{id:fence.edit,inv:fence.inv}:null;fence=null;$("bUndo").disabled=!undo.length;$("pal").querySelector('[data-add="lim"]').lastChild.textContent="Limites et zones…";sv.classList.remove("pick");["bFence","bMes"].forEach(b=>$(b).classList.remove("on"));$("bFence").textContent="✏️ Tracer la clôture";$("bMes").textContent="📏 Mesurer";if(ed){const o=P.els.find(x=>x.id===ed.id);$("msg").classList.remove("on");sel=ed.id;
+    if(o&&pts.length>=(ferme(o)?3:2)){snap();o.pts=ed.inv?pts.reverse():pts;save()}else toast("Pas assez de points : le tracé d'avant est gardé.");
+    draw();panel();return}
+  if(lk){const z=LIM[lk].z;$("msg").classList.remove("on");if(pts.length>=(z?3:2))add({t:"lim",k:lk,pts,x:0,y:0});else{draw();toast(z?"Zone annulée (il faut au moins 3 points).":"Tracé annulé (il faut au moins 2 points).")}return}
   if(pts.length>=2){add({t:kind,pts,x:0,y:0});if(kind==="cote")toast(`Distance : ${fmt(plen(pts),2)} m`,4000)}else{draw();toast(kind==="cote"?"Mesure annulée.":"Clôture annulée (il faut au moins 2 points).")}}
 function startLim(k){if(cut)endCut();cal=null;sel=null;panel();fence={pts:[],kind:"lim",k};sv.classList.add("pick");$("pal").querySelector('[data-add="lim"]').lastChild.textContent="✓ Terminer le tracé";draw();toast(LIM[k].s==="bande"?"Clique le milieu du chemin, à chaque virage. Double-clic pour finir.":LIM[k].n+" : clique chaque "+(LIM[k].z?"angle de la zone":"point")+", double-clic pour finir.",0)}
 const plen=pts=>pts.reduce((s,p,i)=>i?s+Math.hypot(p.x-pts[i-1].x,p.y-pts[i-1].y):0,0)/P.ppm;
