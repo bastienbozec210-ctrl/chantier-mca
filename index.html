@@ -277,7 +277,7 @@ const flat=b=>b.items.flatMap(x=>x.ph?x.items:[x]);
 
 // ---------- une page par point du sommaire ----------
 // chaque page regroupe des phases qui se suivent dans data.json
-const GROUPES=[["📐","Avant-projet",["PH30","PH34","PH35","PH32","PH24","PH25"]],["🏗️","Production",["PH31"]],["🚚","Avant le départ",["PH23"]]];
+const GROUPES=[["📐","Avant-projet",["PH30","PH34","PH35","PH32","PH24","PH25","PH36"]],["🏗️","Production",["PH31"]],["🚚","Avant le départ",["PH23"]]];
 const PKEY="mca-grille-page";
 let pg="",avis=false,fini=false,modif=false; // page ouverte ; alerte « il reste… » ; fin de la dernière page ; choix du type ouvert
 try{pg=localStorage.getItem(PKEY)||""}catch(e){}
