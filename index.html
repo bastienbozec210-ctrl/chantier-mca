@@ -39,7 +39,24 @@ button,input,select{font:inherit;color:inherit}
 .confirm{display:none;background:#fff;color:#8a2219;border-left:5px solid var(--red);border-radius:10px;padding:12px 14px;font-weight:700;margin-top:12px}
 .confirm.on{display:block}
 .confirm .btn{background:#fff;color:#1f2622;border-color:#d5d0c4}
-.toast{display:none;color:#b4e5c7;font-weight:700;margin-top:10px}.toast.on{display:block}
+.toast{display:none;position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9;background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-weight:600;font-size:15px;max-width:92%;width:max-content;text-align:center}.toast.on{display:block}
+.tl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}.tl .top-acts{margin-top:0}
+.typ{border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:14px;background:var(--card);padding:12px 16px;scroll-margin-top:126px}
+.typ.on{padding:18px 20px 20px}.typ .qt{margin-bottom:12px}.typ .ans+.qt{margin-top:20px}
+.typl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.typl>span:first-child{color:var(--mute);font-weight:600;font-size:15px}
+.chip{background:var(--c-ok);color:var(--t-ok);border-radius:999px;padding:4px 13px;font-weight:700;font-size:15px}
+.typl .tool{margin-left:auto;min-height:38px;cursor:pointer}.tok{display:block;margin-top:14px}
+.ptit{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 14px;margin:28px 4px 8px}
+.ptit h2{font-size:clamp(28px,5vw,36px);color:var(--gt);outline:0}.ptit span{color:var(--mute);font-weight:600;font-size:15px}
+.fin{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.nav2{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}.nav2 .go{margin-left:auto}
+.go{background:var(--g);border-color:var(--g);color:#fff;min-height:50px;padding:11px 22px;font-size:16.5px}.go:hover{background:#163626}
+.avis{border-radius:14px;padding:14px 18px;margin-bottom:16px;border:1px solid var(--b-wa);background:var(--c-wa);color:var(--t-wa);font-weight:600}
+.avis.ok{border-color:var(--b-ok);background:var(--c-ok);color:var(--t-ok)}.avis b{display:block;font:700 23px/1.1 "Barlow Condensed",sans-serif}
+.avis .ab{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.avis .btn{color:var(--ink)}
+.som button:disabled{cursor:default;color:var(--mute)}
+@media(max-width:600px){.typl>span:first-child{flex:1 0 100%}.nav2 .btn{flex:1 1 100%}.nav2 .go{order:-1}}
+@media(min-width:1000px){.typ{scroll-margin-top:66px}.cols main{padding-top:32px}}
 .bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:9px max(4vw,14px)}
 .cnt{max-width:860px;margin:0 auto;font-weight:600;font-size:15px;color:var(--mute)}
 .cnt b{font-family:"Barlow Condensed",sans-serif;font-size:22px;margin-right:2px}
@@ -48,7 +65,6 @@ button,input,select{font:inherit;color:inherit}
 .q.flash{animation:fl 1.6s}@keyframes fl{0%,60%{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}}
 .cnt .z{color:var(--ort)}.cnt .p{color:var(--gt)}
 main{max-width:860px;margin:0 auto;padding:18px max(3vw,12px) 70px}
-.lot{display:flex;align-items:center;gap:10px;background:var(--g);color:#fff;font:700 clamp(20px,4.5vw,25px) "Barlow Condensed",sans-serif;letter-spacing:.03em;padding:14px 18px;border-radius:14px;margin:44px 0 6px;border-left:6px solid var(--gold)}
 .ph{display:flex;align-items:center;gap:12px;color:var(--ort);font:700 14px Barlow,sans-serif;letter-spacing:.14em;margin:34px 4px 4px}
 .ph::after{content:"";flex:1;height:1px;background:var(--line)}
 .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px 20px;margin:14px 0;box-shadow:0 1px 2px light-dark(#0000000a,#0003)}
@@ -94,7 +110,6 @@ select,input.free{width:100%;min-height:48px;padding:9px 12px;border-radius:10px
 .som .nb.ok{background:var(--c-ok);color:var(--t-ok)}
 .som button[aria-current=true]{background:var(--g);border-color:var(--g);color:#fff}
 .som button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
-.lot,.ph,.q.first{scroll-margin-top:126px}
 @media(min-width:1000px){
   .cols{display:grid;grid-template-columns:270px minmax(0,860px);justify-content:center;align-items:start;gap:0 12px}
   .cols main{margin:0;width:100%}
@@ -103,14 +118,13 @@ select,input.free{width:100%;min-height:48px;padding:9px 12px;border-radius:10px
   .som button{border-color:transparent;padding:8px 12px;font-size:16px;white-space:normal;line-height:1.2}
   .som button:hover:not([aria-current=true]){background:var(--alt)}
   .som .nb{margin-left:auto}
-  .lot,.ph,.q.first{scroll-margin-top:66px}
 }
 @media (prefers-reduced-motion:reduce){.opt{transition:none}}
 @media(max-width:480px){.q{padding:16px 14px 16px}.q.sub{margin-left:12px}.qh{gap:10px;flex-wrap:wrap}.qt{flex:1 1 calc(100% - 60px)}.tool{margin-left:auto}.arr{width:auto}}
 @media print{
   @page{margin:12mm}
   body{background:#fff;color:#000;font-size:11pt}
-  .top,.bar,.som,.tool,.foot{display:none!important}.cols{display:block}
+  .top,.bar,.som,.tool,.typ,.fin,.ptit span{display:none!important}.pg[hidden]{display:block!important}.cols{display:block}
   .printhead{display:block;margin-bottom:8px}
   .printhead img{height:34px}
   .printhead h1{font-size:20pt;margin-top:6px}.printhead p{margin:2px 0}
@@ -118,8 +132,8 @@ select,input.free{width:100%;min-height:48px;padding:9px 12px;border-radius:10px
   .q{break-inside:avoid;border:1px solid #ccc;box-shadow:none;padding:5px 8px;margin:3px 0}
   .qh{margin-bottom:3px}
   .seg,.ral,select,input.free{display:none!important}.pa{display:block;background:#f2efe7;padding:2px 6px;border-radius:4px}
-  .lot,.ph,.num,.cons,.pa{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .lot{margin:12px 0 4px;break-after:avoid;padding:6px 10px}.ph{margin:10px 0 3px;break-after:avoid}
+  .ptit,.ph,.num,.cons,.pa{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ptit{margin:12px 0 4px;break-after:avoid}.ptit h2{font-size:17pt}.ph{margin:10px 0 3px;break-after:avoid}
   .cons{margin-top:4px;padding:4px 8px}
 }
 </style>
@@ -128,14 +142,13 @@ select,input.free{width:100%;min-height:48px;padding:9px 12px;border-radius:10px
 <body>
 <nav class="mcanav" aria-label="Pages"><a class="mcalogo" href="index.html" aria-label="MCA Scop, accueil de la grille"><img src="logo.svg" alt="MCA Scop" width="110" height="38"></a><div class="mcalinks"><a href="index.html" aria-current="page">Grille</a><a href="reservations.html">Réservations</a><a href="camions.html">Accès camion</a><a href="levage.html">Levage</a><a href="nacelles.html">Nacelles</a><a href="pic.html">PIC</a></div></nav>
 <header class="top">
-  <h1>Préparation de chantier</h1>
-  <p>Choisis le type de chantier puis réponds aux questions : les points à prévoir s'affichent sous chaque réponse. Les réponses restent enregistrées sur cet appareil.</p>
-  <div class="nom"><label for="nom">Nom du chantier</label><input id="nom" type="text" autocomplete="off" placeholder="Ex. : Maison Le Gall, Quimper"></div>
+  <div class="tl"><h1>Préparation de chantier</h1>
   <div class="acts top-acts">
     <button class="btn" id="bPrint" type="button">Imprimer / PDF</button>
     <button class="btn" id="bCopy" type="button">Copier le récap</button>
     <button class="btn red" id="bClear" type="button">Tout effacer</button>
-  </div>
+  </div></div>
+  <div class="nom"><label for="nom">Nom du chantier</label><input id="nom" type="text" autocomplete="off" placeholder="Ex. : Maison Le Gall, Quimper"></div>
   <div class="toast" id="toast" role="status"></div>
   <div class="confirm" id="confirm" role="alertdialog" aria-labelledby="cfmT">
     <div id="cfmT">Effacer toutes les réponses et le nom du chantier ? Cette action ne peut pas être annulée.</div>
@@ -262,37 +275,49 @@ function toolLink(q){
 }
 const flat=b=>b.items.flatMap(x=>x.ph?x.items:[x]);
 
-// ---------- sommaire par phase ----------
-// chaque entrée regroupe des phases qui se suivent dans la grille
+// ---------- une page par point du sommaire ----------
+// chaque page regroupe des phases qui se suivent dans data.json
 const GROUPES=[["📐","Avant-projet",["PH30","PH34","PH35","PH32","PH24","PH25"]],["🏗️","Préparation",["PH31"]],["🚚","Avant le départ",["PH23"]]];
-let somCur="s-type",somLock=0;
+const PKEY="mca-grille-page";
+let pg="",avis=false,fini=false,modif=false; // page ouverte ; alerte « il reste… » ; fin de la dernière page ; choix du type ouvert
+try{pg=localStorage.getItem(PKEY)||""}catch(e){}
+function pages(){
+  const it=R.blocks.flatMap(b=>b.items),out=GROUPES.map(([ic,n,ids])=>({ic,n,it:it.filter(x=>ids.includes(x.id))}));
+  out.push({ic:"📌",n:"Autres points",it:it.filter(x=>!GROUPES.some(g=>g[2].includes(x.id)))}); // phase ajoutée plus tard dans data.json
+  return out.filter(p=>p.it.length).map(p=>({...p,q:p.it.flatMap(x=>x.ph?x.items:[x])}));
+}
+const reste=p=>p.q.filter(x=>x.miss).length,pl=n=>n>1?"s":"";
+const doux=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
+function go(n){
+  pg=n;avis=fini=modif=false;try{localStorage.setItem(PKEY,n)}catch(e){}
+  render();document.querySelector(".typ").scrollIntoView();const h=document.querySelector(".pg:not([hidden]) h2");if(h)h.focus({preventScroll:true});
+}
+function montre(q){if(!q)return;q.scrollIntoView({behavior:doux(),block:"center"});q.classList.remove("flash");void q.offsetWidth;q.classList.add("flash")}
 function sommaire(){
-  const it=[["s-type","📋","Type de chantier",R.lotQs.filter(q=>!S.lots[q.k]).length]],out=[];
-  const b1=(id,ic,n,r)=>`<button type="button" data-s="${id}"><span class="ic" aria-hidden="true">${ic}</span><span>${esc(n)}</span><span class="nb${r?"":" ok"}" aria-label="${r?r+" sans réponse":"terminé"}">${r||"✓"}</span></button>`;
-  out.push(b1(...it[0]));
-  const left=x=>x.filter(i=>i.miss).length;
-  const com=R.blocks.find(b=>b.key==="C");
-  if(com){const ph=com.items.filter(x=>x.ph);
-    GROUPES.forEach(([ic,n,ids])=>{const p=ph.filter(x=>ids.includes(x.id));if(p.length)out.push(b1("s-"+p[0].id,ic,n,left(p.flatMap(x=>x.items))))});
-    const reste=ph.filter(x=>!GROUPES.some(g=>g[2].includes(x.id)));if(reste.length)out.push(b1("s-"+reste[0].id,"📌","Autres points",left(reste.flatMap(x=>x.items))))}
-  $("som").innerHTML=out.join("");if(!document.getElementById(somCur))somCur="s-type";somMark();
+  const n=$("som"),b1=(p,r)=>`<button type="button" data-s="${esc(p.n)}" aria-current="${p.n===pg}"${r==null?" disabled":""}><span class="ic" aria-hidden="true">${p.ic}</span><span>${esc(p.n)}</span>${r==null?"":`<span class="nb${r?"":" ok"}" aria-label="${r?r+" sans réponse":"terminé"}">${r||"✓"}</span>`}</button>`;
+  n.innerHTML=R.pages.length?R.pages.map(p=>b1(p,reste(p))).join(""):GROUPES.map(([ic,nm])=>b1({ic,n:nm},null)).join("");
+  const c=n.querySelector("[aria-current=true]");if(c&&n.scrollWidth>n.clientWidth)n.scrollLeft=c.offsetLeft-n.offsetLeft-(n.clientWidth-c.offsetWidth)/2;
 }
-function somMark(){
-  const n=$("som");let c=null;n.querySelectorAll("button").forEach(b=>{const on=b.dataset.s===somCur;b.setAttribute("aria-current",on);if(on)c=b});
-  if(c&&n.scrollWidth>n.clientWidth)n.scrollLeft=c.offsetLeft-n.offsetLeft-(n.clientWidth-c.offsetWidth)/2;
+// bas de page : valider et passer à la suite ; s'il manque des réponses, on prévient sans bloquer
+function bas(){
+  const e=$("fin");if(!e)return;const i=R.pages.findIndex(p=>p.n===pg),p=R.pages[i],av=R.pages[i-1],ap=R.pages[i+1],n=reste(p);let h="";
+  if(!n)avis=false;
+  if(avis)h=`<div class="avis" role="alert"><b>Il reste ${n} question${pl(n)} sans réponse sur cette page</b><div class="ab"><button type="button" class="btn" data-f="voir">Voir la question</button><button type="button" class="btn" data-f="passer">${ap?"Passer quand même":"Terminer quand même"}</button></div></div>`;
+  else if(fini){const m=R.pages.filter(x=>reste(x));
+    h=`<div class="avis${m.length?"":" ok"}" role="status"><b>${m.length?`Il reste ${m.reduce((t,x)=>t+reste(x),0)} question(s) sans réponse`:"✓ La grille est terminée"}</b><div class="ab">${m.filter(x=>x!==p).map(x=>`<button type="button" class="btn" data-go="${esc(x.n)}">${esc(x.n)} (${reste(x)})</button>`).join("")}<button type="button" class="btn" data-f="pdf">Imprimer / PDF</button><button type="button" class="btn" data-f="copie">Copier le récap</button></div></div>`}
+  e.innerHTML=h+`<div class="nav2">${av?`<button type="button" class="btn" data-go="${esc(av.n)}">← ${esc(av.n)}</button>`:""}<button type="button" class="btn go" data-f="valide">${ap?`Valider et passer à « ${esc(ap.n)} » →`:"✓ Valider et terminer"}</button></div>`;
 }
-function somSpy(){
-  if(Date.now()<somLock)return;let cur="s-type";
-  $("som").querySelectorAll("button").forEach(b=>{const t=document.getElementById(b.dataset.s);if(t&&t.getBoundingClientRect().top<170)cur=b.dataset.s});
-  if(innerHeight+scrollY>=document.documentElement.scrollHeight-4){const l=$("som").querySelector("button:last-of-type");if(l&&scrollY>0)cur=l.dataset.s}
-  if(cur!==somCur){somCur=cur;somMark()}
+function suite(){const i=R.pages.findIndex(p=>p.n===pg),ap=R.pages[i+1];avis=false;if(ap)go(ap.n);else{fini=true;bas();$("fin").scrollIntoView({behavior:doux(),block:"center"})}}
+function finClic(f){
+  if(f==="valide"){if(reste(R.pages.find(p=>p.n===pg))){avis=true;fini=false;bas();const v=$("fin").querySelector("[data-f=voir]");v.focus({preventScroll:true});$("fin").scrollIntoView({behavior:doux(),block:"nearest"})}else suite()}
+  if(f==="passer")suite();
+  if(f==="voir")montre(document.querySelector(".pg:not([hidden]) .q.todo"));
+  if(f==="pdf")printOrPdf();if(f==="copie")copy();
 }
-$("som").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const t=document.getElementById(b.dataset.s);if(!t)return;
-  somCur=b.dataset.s;somLock=Date.now()+900;somMark();t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})});
-let latI=null;$("cnt").addEventListener("click",e=>{if(!e.target.closest(".lat"))return; // va à la question « Pas encore » suivante, en boucle
-  const l=[...document.querySelectorAll(".q.later")];if(!l.length)return;const key=q=>q.querySelector(".opt[data-k]").dataset.k,q=l[(l.findIndex(x=>key(x)===latI)+1)%l.length];latI=key(q);
-  q.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"center"});q.classList.remove("flash");void q.offsetWidth;q.classList.add("flash")});
-let somT=0;window.addEventListener("scroll",()=>{if(!somT)somT=requestAnimationFrame(()=>{somT=0;if(R)somSpy()})},{passive:true});
+$("som").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.s)});
+let latI=null;$("cnt").addEventListener("click",e=>{if(!e.target.closest(".lat"))return; // va à la question « Pas encore » suivante, en boucle, même sur une autre page
+  const l=R.pages.flatMap(p=>p.q.filter(x=>x.later).map(x=>({p:p.n,k:x.key})));if(!l.length)return;const c=l[(l.findIndex(x=>x.k===latI)+1)%l.length];latI=c.k;
+  if(c.p!==pg)go(c.p);montre([...document.querySelectorAll(".q.later")].find(q=>q.querySelector(".opt[data-k]").dataset.k===c.k))});
 
 // ---------- RAL des menuiseries : une ligne par menuiserie (matière, côté, RAL), gardées dans une seule réponse ----------
 const RMAT=["Alu","Bois","PVC","Acier"],RCOT=["Extérieur","Intérieur","Extérieur et intérieur","Porte"];
@@ -323,35 +348,34 @@ function consHtml(c,later){if(!c)return "";if(later)return `<div class="cons qq"
 function totaux(){
   const its=R.blocks.flatMap(flat),todo=R.lotQs.filter(q=>!S.lots[q.k]).length+its.filter(x=>x.miss).length,pts=its.filter(x=>x.c&&!x.later).length,lat=its.filter(x=>x.later).length;
   $("cnt").innerHTML=`<b class="z">${todo}</b> <span class="lg">question${todo>1?"s":""} </span>sans réponse · <b class="p">${pts}</b> <span class="lg">point${pts>1?"s":""} </span>à prévoir`+(lat?` · <button type="button" class="lat" title="Aller à la question suivante"><b>${lat}</b> <span class="lg">à faire </span>plus tard</button>`:"");
-  R.todo=todo;R.pts=pts;R.lat=lat;sommaire();
+  R.todo=todo;R.pts=pts;R.lat=lat;R.pages=pages();if(!R.pages.some(p=>p.n===pg))pg=R.pages.length?R.pages[0].n:"";sommaire();bas();
   $("ph").innerHTML=`<img src="logo.svg" alt="MCA Scop"><h1>Préparation de chantier${S.nom?" — "+esc(S.nom):""}</h1><p>${R.lots.length?"Lots : "+esc(R.lots.join(", "))+" · ":""}${todo} question(s) sans réponse · ${pts} point(s) à prévoir${lat?` · ${lat} à faire plus tard`:""} · ${new Date().toLocaleDateString("fr-FR")}</p>`;
 }
 function render(){
   const f=document.activeElement,fk=f&&f.dataset?f.dataset.k:null,fv=f&&f.dataset?f.dataset.v:null;
   R=compute();save();
-  let n=0,h="";
-  R.lotQs.forEach(q=>{
-    n++;const a=S.lots[q.k]||"";
-    h+=`<div${q.k?"":` id="s-type"`} class="q${q.k?"":" first"}${a?"":" todo"}${n%2===0?" alt":""}"><div class="qh"><span class="num">${n}</span><span class="qt">${txt(q.text)}${q.k?` <span style="color:var(--mute);font-weight:500">(lot ${q.k+1})</span>`:""}</span></div>${ansCtl("LOT"+q.k,a,q.opts,q.text)}</div>`;
-  });
+  R.pages=pages();if(!R.pages.some(p=>p.n===pg))pg=R.pages.length?R.pages[0].n:"";
+  const ouvert=modif||R.lotQs.some(q=>!S.lots[q.k]);
+  let h=ouvert?`<div class="typ on">`+R.lotQs.map(q=>`<div class="qt">${txt(q.text)}</div>${ansCtl("LOT"+q.k,S.lots[q.k]||"",q.opts,q.text)}`).join("")+(modif?`<button type="button" class="btn tok" data-t="0">OK</button>`:"")+`</div>`
+    :`<div class="typ"><div class="typl"><span>Type de chantier</span>${R.lots.map(t=>`<span class="chip">${esc(t)}</span>`).join("")}<button type="button" class="tool" data-t="1">Modifier</button></div></div>`;
   if(!R.lots.length)h+=`<p class="empty">Choisis le type de chantier pour afficher les questions.</p>`;
-  for(const b of R.blocks){
-    h+=`<h2 class="lot" id="s-${b.key}">${esc(b.title)}</h2>`;
+  R.pages.forEach((p,i)=>{
+    let n=0;
     const one=it=>{
       const sub=!!it.q.parent;if(!sub)n++;
       return `<div class="q${sub?" sub":""}${it.miss?" todo":""}${it.later?" later":""}${n%2===0?" alt":""}"><div class="qh">${sub?`<span class="arr">↳</span>`:`<span class="num">${n}</span>`}<span class="qt">${txt(it.q.text)}</span>${toolLink(it.q)}</div>${it.q.list==="RAL"?ralCtl(it.key,it.a):ansCtl(it.key,it.a,it.opts,it.q.text,it.q.list==="TEXTE")}${consHtml(it.c,it.later)}</div>`;
     };
-    for(const x of b.items){
-      if(x.ph){h+=`<h3 class="ph"${b.key==="C"?` id="s-${x.id}"`:""}>${esc(x.ph)}</h3>`+x.items.map(one).join("")}
-      else h+=one(x);
-    }
-  }
+    // « 1 · AVANT-PROJET : ACCÈS » -> « ACCÈS » ; le nom de la page est déjà dans le titre
+    const ph=t=>{const m=t.match(/:\s*(.+)$/);return m?`<h3 class="ph">${esc(m[1])}</h3>`:""};
+    h+=`<section class="pg"${p.n===pg?"":" hidden"}><div class="ptit"><h2 tabindex="-1">${esc(p.n)}</h2><span>Page ${i+1} sur ${R.pages.length}</span></div>`+p.it.map(x=>x.ph?ph(x.ph)+x.items.map(one).join(""):one(x)).join("")+`</section>`;
+  });
+  if(R.pages.length)h+=`<div class="fin" id="fin"></div>`;
   $("grid").innerHTML=h;
   totaux();
   if(fk){const el=[...document.querySelectorAll("[data-k]")].find(e=>e.dataset.k===fk&&(fv==null||e.dataset.v===fv));if(el)el.focus({preventScroll:true})}
 }
 function setAns(k,v){
-  if(k.startsWith("LOT")){const i=+k.slice(3);if(S.lots[i]===v)return;S.lots[i]=v;if(!isType(v))S.lots=S.lots.slice(0,i+1)}
+  if(k.startsWith("LOT")){const i=+k.slice(3);if(S.lots[i]===v)return;S.lots[i]=v;if(!isType(v)){S.lots=S.lots.slice(0,i+1);modif=false}}
   else{if(v)S.ans[k]=v;else delete S.ans[k]}
   render();
 }
@@ -445,6 +469,8 @@ pdfMode();setTimeout(pdfMode,800);setTimeout(pdfMode,3000);
 
 // ---------- évènements ----------
 $("grid").addEventListener("click",e=>{const b=e.target.closest("button.opt");if(b){setAns(b.dataset.k,b.dataset.v);return}
+  const nv=e.target.closest("[data-go],[data-f],[data-t]");
+  if(nv){const d=nv.dataset;if(d.go)go(d.go);else if(d.f)finClic(d.f);else{modif=d.t==="1";render();const f=$("grid").querySelector(modif?".tok":"[data-t]");if(f)f.focus({preventScroll:true})}return}
   const add=e.target.closest(".radd"),del=e.target.closest(".rdel");
   if(add){add.insertAdjacentHTML("beforebegin",ralRow());add.previousElementSibling.querySelector("select").focus()}
   if(del){const box=del.closest(".ral");del.closest(".ralr").remove();if(!box.querySelector(".ralr"))box.insertAdjacentHTML("afterbegin",ralRow());ralSave(box)}});
@@ -456,7 +482,7 @@ $("bPrint").onclick=printOrPdf;
 $("bCopy").onclick=copy;
 $("bClear").onclick=()=>{$("confirm").classList.add("on");$("cNo").focus()};
 $("cNo").onclick=()=>{$("confirm").classList.remove("on");$("bClear").focus()};
-$("cYes").onclick=()=>{S={nom:"",lots:[],ans:{},wipe:1};$("nom").value="";$("confirm").classList.remove("on");render();window.scrollTo(0,0);toast("Toutes les réponses ont été effacées.")};
+$("cYes").onclick=()=>{S={nom:"",lots:[],ans:{},wipe:1};pg="";avis=fini=modif=false;try{localStorage.removeItem(PKEY)}catch(e){}$("nom").value="";$("confirm").classList.remove("on");render();window.scrollTo(0,0);toast("Toutes les réponses ont été effacées.")};
 window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()}); // retour depuis Accès camion : relire les réponses
 window.addEventListener("beforeprint",()=>{if(R)render()});
 
