@@ -270,7 +270,7 @@ function findAns(list){ // réponse (bloc commun en priorité) à une question u
 function toolLink(q){
   const t=(U.links_id||{})[q.id]||U.links[q.list];if(!t)return "";
   if(t==="resa"){const a=(Object.entries(S.ans).find(([k])=>k.endsWith("~"+q.id))||[])[1]||"",hot=a==="Non"||a==="Je ne sais pas",m=resaMissing();
-    return `<a class="tool${hot?" hot":""}" href="reservations.html">Réservations${m?` (${m} à suivre)`:""} →</a>`}
+    return `<a class="tool${hot?" hot":""}" href="reservations.html">Réservations${m?` (${m} à recevoir)`:""} →</a>`}
   if(t==="acces")return `<a class="tool" href="camions.html">Accès camion →</a>`;
   if(t==="pic")return `<a class="tool" href="pic.html">PIC →</a>`;
   if(t==="camions")return `<a class="tool" href="camions.html">🚚 Camions</a>`;
@@ -389,8 +389,8 @@ function setAns(k,v){
 // charpente seule (traditionnelle, fermettes, portiques) : les lignes sur les murs ne comptent pas
 function resaItems(){const r=D.reservations,l=getLots();return ((r&&r.items)||[]).filter(x=>!(x.murs&&l.length&&lotMode(l)==="C"))}
 function resaMissing(){const it=(S.resa&&S.resa.it)||{};return resaItems().filter(x=>{const st=(it[x.lot+"|"+x.el]||{}).st;return st!=="Reçu"&&st!=="Sans objet"}).length}
-function resaLine(){if(!resaItems().length)return "";const it=(S.resa&&S.resa.it)||{},c={};resaItems().forEach(x=>{const st=(it[x.lot+"|"+x.el]||{}).st||"à renseigner";c[st]=(c[st]||0)+1});
-  return "Réservations des autres corps d'état : "+[["Reçu","reçu(s)"],["Manquant","manquant(s)"],["Relancé","relancé(s)"],["à renseigner","à renseigner"]].filter(([k])=>c[k]).map(([k,l])=>`${c[k]} ${l}`).join(" · ")}
+function resaLine(){const l=resaItems();if(!l.length)return "";const it=(S.resa&&S.resa.it)||{},n=s=>l.filter(x=>(it[x.lot+"|"+x.el]||{}).st===s).length,na=n("Sans objet"),rel=n("Relancé");
+  return `Réservations des autres corps d'état : ${n("Reçu")} reçue(s) sur ${l.length-na} · ${resaMissing()} à recevoir${rel?`, dont ${rel} relancée(s)`:""}`}
 
 // ---------- récap ----------
 function recap(){

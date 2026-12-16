@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="nav.css?v=5">
 <style>
 /* VOICE: chantier, sobre ; IDEA: la feuille de suivi des demandes de réservation, cochée au fil des réponses
-   PICTURE: une carte par corps d'état, chaque élément avec ses 4 statuts en boutons
+   PICTURE: une carte par corps d'état, une ligne par document : Reçu / Relancé / Pas concerné ; rien de coché = à recevoir
    COLOUR: vert MCA, orange, or (charte validée), fond blanc ; TYPE: Barlow Condensed + Barlow
    LAYOUT: bandeau vert (titre, chantier, boutons), compteur collant, cartes par corps d'état */
 :root{color-scheme:light;--g:#1e4632;--or:#d06a26;--ort:#b4561a;--gold:#e3ad3b;--bg:#fff;--card:#fff;--ink:#1f2622;--mute:#6b736e;--line:#e6e2d8;--alt:#f8f5ee;--red:#c8382c;
@@ -32,30 +32,36 @@ button,input{font:inherit;color:inherit}
 .confirm .btn{color:#1f2622;border-color:#d5d0c4;background:#fff}.confirm .btn.go{background:var(--red);border-color:var(--red);color:#fff}
 .toast{display:none;color:#b4e5c7;font-weight:700;margin-top:10px}.toast.on{display:block}
 .bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,#fff 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:9px max(4vw,14px)}
-.cnt{max-width:860px;margin:0 auto;display:flex;flex-wrap:wrap;gap:4px 16px;font-weight:600;font-size:15px;color:var(--mute)}
-.cnt b{font-family:"Barlow Condensed",sans-serif;font-size:22px;margin-right:3px}
-.cnt .s-ok b{color:var(--ok)}.cnt .s-ko b{color:var(--ko)}.cnt .s-re b{color:var(--re)}.cnt .s-to b{color:var(--ort)}
-main{max-width:860px;margin:0 auto;padding:10px max(3vw,12px) 60px}
+.cnt{max-width:860px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-weight:600;font-size:15.5px;color:var(--mute)}
+.cnt b{font-family:"Barlow Condensed",sans-serif;font-size:24px;margin-right:3px;color:var(--ok)}.cnt .s-to b{color:var(--ort)}
+.pr{flex:1 1 120px;height:10px;border-radius:5px;background:#eceae3;overflow:hidden}.pr i{display:block;height:100%;background:var(--ok);border-radius:5px;transition:width .25s}
+.filt{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;font-size:14.5px;cursor:pointer}
+.filt[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+main{max-width:860px;margin:0 auto;padding:10px 0 60px}@media(max-width:900px){main{padding-inline:max(3vw,12px)}}
 .lot{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:22px 0;overflow:hidden;box-shadow:0 1px 2px #0000000a}
 .lot.alt{background:var(--alt)}
-.lh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 18px;border-bottom:1px solid var(--line)}
-.lh h2{font-size:clamp(21px,4.5vw,25px);flex:1 1 220px}
-.lh .ent{flex:1 1 220px;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
-.lh .ent input{flex:1;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:16px}
-.it{padding:14px 18px 16px;border-top:1px solid var(--line)}.it:first-of-type{border-top:0}
-.el{font-weight:600;font-size:16.5px;line-height:1.35;margin-bottom:10px}
-.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.seg button{min-height:44px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:15px;cursor:pointer}
+.lh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.lh h2{font-size:clamp(22px,4.5vw,26px)}
+.etat{border-radius:999px;padding:3px 12px;font-weight:700;font-size:14px;background:#fbeee3;color:var(--ort);white-space:nowrap}.etat.ok{background:var(--okb);color:#1d5a37}
+.lh .ent{margin-left:auto;flex:0 1 230px}.lh input{width:100%;min-height:42px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:16px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 18px;padding:12px 18px;border-top:1px solid var(--line)}.lh+.it{border-top:0}
+.el{font-weight:600;font-size:16px;line-height:1.35}
+.it.fait .el{color:var(--mute);font-weight:500}
+.seg{display:grid;grid-template-columns:88px 96px 124px;gap:6px}
+.seg button{min-height:44px;padding:6px 4px;border-radius:10px;border:1px solid #d9d4c8;background:#fff;font-weight:600;font-size:15px;cursor:pointer}
+.seg button:hover{border-color:var(--g)}
 .seg button[aria-pressed=true]{color:#fff}
 .seg button[data-c=ok][aria-pressed=true]{background:var(--ok);border-color:var(--ok)}
-.seg button[data-c=ko][aria-pressed=true]{background:var(--ko);border-color:var(--ko)}
 .seg button[data-c=re][aria-pressed=true]{background:var(--re);border-color:var(--re)}
 .seg button[data-c=na][aria-pressed=true]{background:var(--na);border-color:var(--na)}
-@media(max-width:520px){.seg{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.more{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:8px 10px;margin-top:10px}
-.more label{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}
-.more input{width:100%;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:16px}
-@media(max-width:520px){.more{grid-template-columns:minmax(0,1fr)}}
+.more{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.more label{display:flex;align-items:center;gap:8px;font-size:14.5px;color:var(--mute)}
+.more input{min-height:42px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:16px}.more input[type=text]{flex:1 1 220px}
+.lien{border:0;background:none;padding:6px 0;min-height:32px;color:var(--g);font-weight:600;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.tout{padding:4px 18px 10px;border-top:1px solid var(--line);text-align:right}
+.lien[data-rq]{color:var(--mute);text-decoration:none;font-weight:500;margin-left:4px;white-space:nowrap}.lien[data-rq]:hover{color:var(--g);text-decoration:underline}
+.vide{text-align:center;padding:40px 0;font-weight:700;font-size:18px;color:#1d5a37}
+@media(max-width:700px){.pr,.dt{display:none}.it{grid-template-columns:minmax(0,1fr)}.seg{grid-template-columns:1fr 1fr 1.35fr}.lh .ent{flex:1 1 100%}}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .note{color:var(--mute);font-size:14px;margin:26px 4px 0}
 .err{color:var(--red);font-weight:600}
@@ -70,10 +76,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   <p id="intro">Chargement de la liste…</p>
   <div class="nom"><label for="nom">Nom du chantier</label><input id="nom" type="text" placeholder="Ex. : Maison Le Gall, Quimper" autocomplete="off"></div>
   <div class="acts">
-    <button class="btn" id="bCopy" type="button">Copier les manquants</button>
+    <button class="btn" id="bCopy" type="button">Copier ce qui manque</button>
     <button class="btn red" id="bClear" type="button">Tout remettre à zéro</button>
   </div>
-  <div class="confirm" id="confirm" role="alertdialog" aria-label="Confirmer">Effacer tous les statuts, entreprises, dates et remarques de cette liste ?
+  <div class="confirm" id="confirm" role="alertdialog" aria-label="Confirmer">Effacer toutes les réponses, entreprises, dates et remarques de cette liste ?
     <div class="acts"><button class="btn go" id="cYes" type="button">Oui, tout effacer</button><button class="btn" id="cNo" type="button">Annuler</button></div></div>
   <div class="toast" id="toast" role="status"></div>
 </header>
@@ -86,7 +92,9 @@ const KEY="mca-grille-v1";
 let D=null,TOUS=[],FAC=[],G={nom:"",lots:[],ans:{},resa:{}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const CL={"Reçu":"ok","Manquant":"ko","Relancé":"re","Sans objet":"na"};
+// trois choix ; rien de coché (ou ancien « Manquant ») = à recevoir
+const ST=[["Reçu","Reçu","ok"],["Relancé","Relancé","re"],["Sans objet","Pas concerné","na"]];
+let filtre=false;const ouv=new Set(); // « seulement ce qui manque » ; remarques ouvertes
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")G=Object.assign({nom:"",lots:[],ans:{}},s)}catch(e){}if(!G.resa||typeof G.resa!=="object")G.resa={};if(!G.resa.it)G.resa.it={};if(!G.resa.ent)G.resa.ent={};
   // charpente seule (traditionnelle, fermettes, portiques) : pas de lignes sur les murs
@@ -94,39 +102,53 @@ function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&
 function save(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null")||{};s.nom=G.nom;s.resa=G.resa;if(!s.lots)s.lots=[];if(!s.ans)s.ans={};localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 const ik=x=>x.lot+"|"+x.el;
 const groups=()=>{const g=[];D.items.forEach(x=>{let l=g.find(y=>y.lot===x.lot);if(!l)g.push(l={lot:x.lot,items:[]});l.items.push(x)});return g};
-function counts(){const c={tot:D.items.length,to:0};D.statuts.forEach(s=>c[s]=0);D.items.forEach(x=>{const st=(G.resa.it[ik(x)]||{}).st;if(st&&st in c)c[st]++;else c.to++});return c}
+const stOf=x=>(G.resa.it[ik(x)]||{}).st||"",reste=x=>!["Reçu","Sans objet"].includes(stOf(x));
+function counts(){const n=f=>D.items.filter(f).length;return {rec:n(x=>stOf(x)==="Reçu"),rel:n(x=>stOf(x)==="Relancé"),left:n(reste),tot:n(x=>stOf(x)!=="Sans objet")}}
+const pl=n=>n>1?"s":"";
 function counter(){const c=counts();
-  $("cnt").innerHTML=`<span class="s-ok"><b>${c["Reçu"]||0}</b>reçu${(c["Reçu"]||0)>1?"s":""}</span><span class="s-ko"><b>${c["Manquant"]||0}</b>manquant${(c["Manquant"]||0)>1?"s":""}</span><span class="s-re"><b>${c["Relancé"]||0}</b>relancé${(c["Relancé"]||0)>1?"s":""}</span><span><b>${c["Sans objet"]||0}</b>sans objet</span><span class="s-to"><b>${c.to}</b>à renseigner</span>`}
+  $("cnt").innerHTML=`<span><b>${c.rec}</b>reçue${pl(c.rec)} sur ${c.tot}</span><span class="pr" aria-hidden="true"><i style="width:${c.tot?c.rec/c.tot*100:100}%"></i></span><span class="s-to"><b>${c.left}</b>à recevoir${c.rel?`<span class="dt">, dont ${c.rel} relancée${pl(c.rel)}</span>`:""}</span><button type="button" class="filt" aria-pressed="${filtre}">Seulement ce qui manque</button>`}
+const etat=g=>{const n=g.items.filter(reste).length;return `<span class="etat${n?"":" ok"}">${n?n+" à recevoir":"✓ Complet"}</span>`};
+const tout=g=>g.items.filter(reste).length>1?`<button type="button" class="lien" data-tout="${esc(g.lot)}">Tout est reçu</button>`:"";
+function ligne(x){const k=ik(x),v=G.resa.it[k]||{},rel=v.st==="Relancé",rq=v.rem||ouv.has(k);
+  return `<div class="it${reste(x)?"":" fait"}" data-k="${esc(k)}"><div class="el">${esc(x.el)}${rq||!reste(x)?"":` <button type="button" class="lien" data-rq aria-label="Ajouter une remarque : ${esc(x.el)}">+ remarque</button>`}</div><div class="seg" role="group" aria-label="${esc(x.el)}">${ST.map(([s,n,c])=>`<button type="button" data-st="${s}" data-c="${c}" aria-pressed="${v.st===s}">${n}</button>`).join("")}</div>`+
+    (rel||rq?`<div class="more">${rel?`<label>Relancé le <input type="date" data-f="date" value="${esc(v.date||"")}"></label>`:""}${rq?`<input type="text" data-f="rem" value="${esc(v.rem||"")}" placeholder="Remarque, ex. : plans reçus en partie" aria-label="Remarque">`:""}</div>`:"")+`</div>`}
 function render(){
-  $("list").innerHTML=groups().map((g,gi)=>`<section class="lot${gi%2?" alt":""}"><div class="lh"><h2>${esc(g.lot)}</h2><label class="ent">Entreprise <input data-ent="${esc(g.lot)}" value="${esc(G.resa.ent[g.lot]||"")}" placeholder="Nom de l'entreprise"></label></div>`+
-    g.items.map(x=>{const k=ik(x),v=G.resa.it[k]||{};return `<div class="it" data-k="${esc(k)}"><div class="el">${esc(x.el)}</div><div class="seg" role="group" aria-label="Statut : ${esc(x.el)}">${D.statuts.map(s=>`<button type="button" data-st="${esc(s)}" data-c="${CL[s]||"na"}" aria-pressed="${v.st===s}">${esc(s)}</button>`).join("")}</div>`+
-      `<div class="more"><div><label>Relancé le</label><input type="date" data-f="date" value="${esc(v.date||"")}"></div><div><label>Remarque</label><input type="text" data-f="rem" value="${esc(v.rem||"")}" placeholder="Ex. : plans reçus partiellement"></div></div></div>`}).join("")+`</section>`).join("");
+  const gs=groups().map(g=>({...g,vus:filtre?g.items.filter(reste):g.items})).filter(g=>g.vus.length);
+  $("list").innerHTML=gs.map((g,gi)=>`<section class="lot${gi%2?" alt":""}" data-lot="${esc(g.lot)}"><div class="lh"><h2>${esc(g.lot)}</h2>${etat(g)}<div class="ent"><input data-ent="${esc(g.lot)}" value="${esc(G.resa.ent[g.lot]||"")}" placeholder="Nom de l'entreprise" aria-label="Entreprise : ${esc(g.lot)}"></div></div>${g.vus.map(ligne).join("")}<div class="tout"${tout(g)?"":" hidden"}>${tout(g)}</div></section>`).join("")||`<p class="vide">✓ Tout est reçu, rien ne manque.</p>`;
   counter();
 }
+function maj(k,foc){ // redessine une seule ligne : la page ne bouge pas
+  const x=D.items.find(y=>ik(y)===k),box=[...document.querySelectorAll(".it")].find(y=>y.dataset.k===k),sec=box.closest(".lot"),g=groups().find(y=>y.lot===x.lot);
+  box.outerHTML=ligne(x);sec.querySelector(".etat").outerHTML=etat(g);const t=sec.querySelector(".tout");t.innerHTML=tout(g);t.hidden=!t.innerHTML;counter();
+  const f=[...sec.querySelectorAll(".it")].find(y=>y.dataset.k===k).querySelector(foc);if(f)f.focus({preventScroll:true})}
 const itemOf=el=>{const it=el.closest(".it");return it&&it.dataset.k};
-$("list").addEventListener("click",e=>{const b=e.target.closest("button[data-st]");if(!b)return;const k=itemOf(b),v=G.resa.it[k]=G.resa.it[k]||{};
-  v.st=v.st===b.dataset.st?"":b.dataset.st; // un 2e clic enlève le statut
+$("list").addEventListener("click",e=>{
+  const t=e.target.closest("[data-tout]");if(t){const g=groups().find(y=>y.lot===t.dataset.tout);g.items.filter(reste).forEach(x=>{const k=ik(x);G.resa.it[k]=Object.assign(G.resa.it[k]||{},{st:"Reçu"})});save();render();return}
+  const q=e.target.closest("[data-rq]");if(q){const k=itemOf(q);ouv.add(k);maj(k,"[data-f=rem]");return}
+  const b=e.target.closest("button[data-st]");if(!b)return;const k=itemOf(b),v=G.resa.it[k]=G.resa.it[k]||{};
+  v.st=v.st===b.dataset.st?"":b.dataset.st; // un 2e clic enlève le choix
   if(v.st==="Relancé"&&!v.date)v.date=today();
-  save();const box=b.closest(".it");box.querySelectorAll("button[data-st]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.st===v.st));box.querySelector('[data-f=date]').value=v.date||"";counter()});
+  save();maj(k,`[data-st="${b.dataset.st}"]`)});
+$("cnt").addEventListener("click",e=>{if(!e.target.closest(".filt"))return;filtre=!filtre;render();$("cnt").querySelector(".filt").focus({preventScroll:true})});
 $("list").addEventListener("input",e=>{const i=e.target;if(i.dataset.ent!=null){G.resa.ent[i.dataset.ent]=i.value;save();return}
   const f=i.dataset.f;if(!f)return;const k=itemOf(i),v=G.resa.it[k]=G.resa.it[k]||{};v[f]=i.value;save()});
 $("nom").addEventListener("input",e=>{G.nom=e.target.value;save()});
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),3500)}
-function recap(){const c=counts(),L=[`RÉSERVATIONS DES AUTRES CORPS D'ÉTAT${G.nom?" — "+G.nom:""}`,`${c["Reçu"]||0} reçus · ${c["Manquant"]||0} manquants · ${c["Relancé"]||0} relancés · ${c.to} à renseigner`];
-  groups().forEach(g=>{const m=g.items.filter(x=>{const st=(G.resa.it[ik(x)]||{}).st;return st!=="Reçu"&&st!=="Sans objet"});if(!m.length)return;L.push("",g.lot.toUpperCase()+(G.resa.ent[g.lot]?" ("+G.resa.ent[g.lot]+")":""));
-    m.forEach(x=>{const v=G.resa.it[ik(x)]||{};L.push(`- ${x.el} : ${v.st||"à renseigner"}${v.date&&v.st==="Relancé"?" le "+v.date.split("-").reverse().join("/"):""}${v.rem?" — "+v.rem:""}`)})});
+function recap(){const c=counts(),L=[`RÉSERVATIONS DES AUTRES CORPS D'ÉTAT${G.nom?" — "+G.nom:""}`,`${c.rec} reçue${pl(c.rec)} sur ${c.tot} · ${c.left} à recevoir`];
+  groups().forEach(g=>{const m=g.items.filter(reste);if(!m.length)return;L.push("",g.lot.toUpperCase()+(G.resa.ent[g.lot]?" ("+G.resa.ent[g.lot]+")":""));
+    m.forEach(x=>{const v=G.resa.it[ik(x)]||{};L.push(`- ${x.el}${v.st==="Relancé"?" (relancé"+(v.date?" le "+v.date.split("-").reverse().join("/"):"")+")":""}${v.rem?" — "+v.rem:""}`)})});
   return L.join("\n")}
 $("bCopy").onclick=async()=>{const t=recap();try{await navigator.clipboard.writeText(t);toast("✓ Liste copiée : colle-la dans ton mail.");return}catch(e){}
   const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}ta.remove();toast(ok?"✓ Liste copiée : colle-la dans ton mail.":"Copie impossible sur ce navigateur.")};
 $("bClear").onclick=()=>{$("confirm").classList.add("on");$("cNo").focus()};
 $("cNo").onclick=()=>{$("confirm").classList.remove("on");$("bClear").focus()};
-$("cYes").onclick=()=>{G.resa={it:{},ent:{}};save();$("confirm").classList.remove("on");render();toast("Liste remise à zéro.")};
+$("cYes").onclick=()=>{ouv.clear();filtre=false;G.resa={it:{},ent:{}};save();$("confirm").classList.remove("on");render();toast("Liste remise à zéro.")};
 window.addEventListener("storage",e=>{if(e.key===KEY&&D){load();$("nom").value=G.nom;render()}});
 fetch("data.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
   D=d.reservations;if(!D||!D.items||!D.items.length)throw new Error("onglet Réservations absent de l'Excel");
   TOUS=D.items;FAC=d.ui.lots_facade;
   $("title").textContent=D.title?D.title.charAt(0)+D.title.slice(1).toLowerCase().replace("corps d'état","corps d'état"):"Réservations";
-  $("intro").textContent=D.intro||"";load();$("nom").value=G.nom;render();
+  $("intro").textContent="Coche ce que les autres entreprises t'ont envoyé. Il faut tout avoir avant de lancer la fabrication.";load();$("nom").value=G.nom;render();
 }).catch(err=>{$("intro").textContent="";$("list").innerHTML=`<p class="err">Impossible de lire la liste (${esc(err.message)}). Ouvre la page par le lien en ligne ou un petit serveur local (voir README).</p>`});
 }
 </script>
