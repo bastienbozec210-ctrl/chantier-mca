@@ -225,6 +225,34 @@
    ]
   },
   {
+   "id": "TC22",
+   "type": "Tous",
+   "text": "Toutes les réservations sont-elles reçues avant la fabrication ?",
+   "list": "L_ONE",
+   "rules": [
+    [
+     "Oui",
+     "Vérifier qu'elles sont reportées sur les plans BE avant fabrication"
+    ],
+    [
+     "Non",
+     "Envoyer la demande de réservation MCA aux lots qui manquent et cocher la liste de l'onglet Réservations"
+    ]
+   ],
+   "charpente": {
+    "rules": [
+     [
+      "Oui",
+      "Vérifier qu'elles sont reportées sur les plans BE avant fabrication"
+     ],
+     [
+      "Non",
+      "Envoyer la demande de réservation MCA aux lots qui manquent et cocher la liste de l'onglet Réservations"
+     ]
+    ]
+   }
+  },
+  {
    "type": "Tous",
    "id": "PH34",
    "text": "1 · AVANT-PROJET : STRUCTURE"
@@ -725,34 +753,6 @@
    "type": "Tous",
    "id": "PH31",
    "text": "2 · PRODUCTION"
-  },
-  {
-   "id": "TC22",
-   "type": "Tous",
-   "text": "Toutes les réservations sont-elles reçues avant la fabrication ?",
-   "list": "L_ONE",
-   "rules": [
-    [
-     "Oui",
-     "Vérifier qu'elles sont reportées sur les plans BE avant fabrication"
-    ],
-    [
-     "Non",
-     "Envoyer la demande de réservation MCA aux lots qui manquent et cocher la liste de l'onglet Réservations"
-    ]
-   ],
-   "charpente": {
-    "rules": [
-     [
-      "Oui",
-      "Vérifier qu'elles sont reportées sur les plans BE avant fabrication"
-     ],
-     [
-      "Non",
-      "Envoyer la demande de réservation MCA aux lots qui manquent et cocher la liste de l'onglet Réservations"
-     ]
-    ]
-   }
   },
   {
    "id": "TC01",
