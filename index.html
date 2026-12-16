@@ -96,10 +96,10 @@ main{max-width:860px;margin:0 auto;padding:18px max(3vw,12px) 70px}
 .opt[aria-pressed=true]::before{content:"✓ "}
 @media(min-width:600px){.opt{flex:0 1 auto}}
 select,input.free{width:100%;min-height:48px;padding:9px 12px;border-radius:10px;border:1px solid light-dark(#d9d4c8,#37423e);background:var(--card);font-weight:600;font-size:16px}
-.ralr{display:grid;grid-template-columns:1fr 1fr 1.4fr 44px;gap:8px;margin-bottom:10px}
+.ralr{display:grid;grid-template-columns:1fr 1.6fr 44px;gap:8px;margin-bottom:10px}
 .rdel{min-height:44px;border:0;background:none;color:var(--mute);font-size:24px;line-height:1;border-radius:10px;cursor:pointer}.rdel:hover{color:var(--red)}
 .rdel:focus-visible{outline:3px solid var(--gold);outline-offset:-2px}
-@media(max-width:600px){.ralr{grid-template-columns:1fr calc(50% - 56px) 44px;padding-bottom:10px;border-bottom:1px solid var(--line)}.ralr select+select,.ralr input{grid-column:span 2}}
+@media(max-width:600px){.ralr{grid-template-columns:1fr 44px;padding-bottom:10px;border-bottom:1px solid var(--line)}.ralr input{grid-row:2;grid-column:1/-1}}
 .pa,.cmp{display:none;font-weight:700}.cmp{font-weight:400}
 .cons{margin-top:14px;border-radius:10px;border-left:4px solid;padding:10px 14px;font-weight:700;line-height:1.4;white-space:pre-line}
 .cons.ok{background:var(--c-ok);border-color:var(--b-ok);color:var(--t-ok)}
@@ -335,13 +335,13 @@ let latI=null;$("cnt").addEventListener("click",e=>{if(!e.target.closest(".lat")
   const l=R.pages.flatMap(p=>p.q.filter(x=>x.later).map(x=>({p:p.n,k:x.key})));if(!l.length)return;const c=l[(l.findIndex(x=>x.k===latI)+1)%l.length];latI=c.k;
   if(c.p!==pg)go(c.p);montre([...document.querySelectorAll(".q.later")].find(q=>q.querySelector(".opt[data-k]").dataset.k===c.k))});
 
-// ---------- RAL des menuiseries : une ligne par menuiserie (matière, côté, RAL), gardées dans une seule réponse ----------
-const RMAT=["Alu","Bois","PVC","Acier"],RCOT=["Extérieur","Intérieur","Extérieur et intérieur","Porte"];
-const ralRows=a=>String(a||"").split("\n").filter(Boolean).map(l=>l.split("\t"));
-const ralTxt=a=>ralRows(a).map(([m,c,t])=>[m,c,/^\d{4}\b/.test(t||"")?"RAL "+t:t].filter(Boolean).join(" · ")).join("\n");
-function ralRow([m,c,t]=[]){
+// ---------- RAL des menuiseries : une ligne par menuiserie (matière, RAL), gardées dans une seule réponse ----------
+const RMAT=["Alu","Bois","PVC","Acier"];
+const ralRows=a=>String(a||"").split("\n").filter(Boolean).map(l=>{const c=l.split("\t");return c.length>2?[c[0],[c[2],c[1].toLowerCase()].filter(Boolean).join(" ")]:c}); // ancien format à 3 cases : le côté est repris à la suite du RAL
+const ralTxt=a=>ralRows(a).map(([m,t])=>[m,/^\d{4}\b/.test(t||"")?"RAL "+t:t].filter(Boolean).join(" · ")).join("\n");
+function ralRow([m,t]=[]){
   const se=(l,v,ph)=>`<select aria-label="${ph}"><option value="">${ph}</option>${(v&&!l.includes(v)?[...l,v]:l).map(o=>`<option${o===v?" selected":""}>${o}</option>`).join("")}</select>`;
-  return `<div class="ralr">${se(RMAT,m,"Matière")}${se(RCOT,c,"Côté ou porte")}<input class="free" type="text" value="${esc(t||"")}" placeholder="RAL ou teinte (ex. 7016)" aria-label="RAL ou teinte" enterkeyhint="done"><button type="button" class="rdel" aria-label="Supprimer la ligne" title="Supprimer la ligne">×</button></div>`}
+  return `<div class="ralr">${se(RMAT,m,"Matière")}<input class="free" type="text" value="${esc(t||"")}" placeholder="RAL ou teinte (ex. 7016)" aria-label="RAL ou teinte" enterkeyhint="done"><button type="button" class="rdel" aria-label="Supprimer la ligne" title="Supprimer la ligne">×</button></div>`}
 function ralCtl(key,a){const l=ralRows(a);return `<div class="ans"><div class="ral" data-ral="${esc(key)}">${(l.length?l:[[]]).map(ralRow).join("")}<button type="button" class="btn radd">+ Ajouter une menuiserie</button></div><div class="pa">${a?esc(ralTxt(a)).replace(/\n/g,"<br>"):"— sans réponse —"}</div></div>`}
 function ralSave(box){ // sans redessiner la grille : on ne perd pas la case en cours
   const v=[...box.querySelectorAll(".ralr")].map(w=>[...w.querySelectorAll("select,input")].map(e=>e.value.replace(/\s+/g," ").trim())).filter(x=>x.some(Boolean)).map(x=>x.join("\t")).join("\n"),k=box.dataset.ral;
@@ -354,8 +354,8 @@ function commandes(){
   const m={};R.blocks.flatMap(flat).forEach(x=>m[x.q.id]=x);
   const a=i=>(m[i]||{}).a||"",oui=i=>a(i)==="Oui",L=[],add=(g,n,d,w)=>L.push({g,n,d,w:w.filter(Boolean).join(". ")});
   const C="À commander",V="À réserver",ral=t=>/^\d{4}\b/.test(t||"")?"RAL "+t:t||"";
-  if(a("AP03")&&a("AP03")!=="Sans objet"){const l=ralRows(a("AP13")),ok=l.length&&l.every(x=>x[2]);
-    add(C,"Menuiseries",l.length?l.map(([x,c,t])=>[[x,c].filter(Boolean).join(", ")||"Menuiserie",ral(t)||"?RAL à renseigner"]):[["","?RAL à renseigner"]],[ok?"":"Renseigner les RAL",oui("AP03")?"":"Vérifier les RAL sur le devis et les plans"])}
+  if(a("AP03")&&a("AP03")!=="Sans objet"){const l=ralRows(a("AP13")),ok=l.length&&l.every(x=>x[1]);
+    add(C,"Menuiseries",l.length?l.map(([x,t])=>[x||"Menuiserie",ral(t)||"?RAL à renseigner"]):[["","?RAL à renseigner"]],[ok?"":"Renseigner les RAL",oui("AP03")?"":"Vérifier les RAL sur le devis et les plans"])}
   if(oui("AP04"))add(C,"Éléments en alu",[["",ral(a("AP05"))||"?RAL à renseigner"]],[a("AP05")?"":"Renseigner le RAL"]);
   if(oui("AP12"))add(C,"Bardage",[oui("MOdj")?["Référence conforme au devis",""]:["","?Référence à vérifier"]],[oui("MOdj")?"":a("MOdj")?"Corriger la référence (essence, profil, teinte)":"Vérifier la référence du devis",oui("AP02")?"Faire valider l'échantillon par l'architecte":a("AP02")==="Je ne sais pas"?"Voir s'il faut un échantillon":""]);
   if(oui("CTa"))add(C,"Lamellé-collé",[],["Vérifier le délai et le poids des pièces"]);
