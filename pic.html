@@ -46,7 +46,7 @@ input[type=range]{width:100%;accent-color:var(--or)}
 .res li{padding:4px 0;border-top:1px solid var(--line)}
 .res li:first-child{border-top:0}
 .res b{font-weight:600}
-.sympal{grid-column:1/-1;display:grid;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fff}.sympal[hidden]{display:none}.sympal p{margin:0}.sympal .btn{justify-content:flex-start;text-align:left}.sympal small{color:var(--mute,#6b736e);font-weight:500;margin-left:auto}
+.sympal{grid-column:1/-1;display:grid;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fff}.sympal[hidden]{display:none}.sympal p{margin:0}.sympal .btn{justify-content:flex-start;text-align:left}.sympal [data-menu=nacelle] svg{flex:0 0 auto;width:92px}.sympal [data-menu=nacelle] small{display:block;margin:0}.sympal small{color:var(--mute,#6b736e);font-weight:500;margin-left:auto}
 #bvRes{display:flex;flex-wrap:wrap;gap:6px}#bvRes li{border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:#fff}
 details.more{margin-top:8px;font-size:13.5px;color:var(--mute)}details.more summary{cursor:pointer;font-weight:600;color:var(--ink)}details.more .note{padding:4px 0 0}
 .warn{color:#9a4a12;font-size:14px}
@@ -519,6 +519,61 @@ function truck(g,kind,L,l,k){
   P_(["M",a-0.62,-b+0.28,"L",a-0.2,-b+0.2,"Q",a-0.06,0,a-0.2,b-0.2,"L",a-0.62,b-0.28,"Q",a-0.5,0,a-0.62,-b+0.28,"Z"],{fill:"#9fc3d6"}); // pare-brise
   R(cx+0.3,-b+0.4,cab-1.15,l-0.8,{rx:M(0.1),fill:"none",stroke:"#fff","stroke-opacity":.5,"stroke-width":.8*k}); // toit
 }
+// modèles de nacelles : dimensions hors tout (m) de machines courantes de l'onglet Nacelles ; d'autres tailles se règlent à la main
+const NAC={
+  cis:{n:"Ciseaux électrique",x:"10 m",L:2.4,l:1.2},
+  cist:{n:"Ciseaux tout-terrain",x:"12 m",L:3.9,l:2.1},
+  art:{n:"Bras articulé",x:"16 m",L:6.5,l:2.3},
+  tel:{n:"Bras télescopique",x:"22 m",L:10.4,l:2.5},
+  mat:{n:"Mât vertical",x:"10 m",L:2.8,l:1},
+  arai:{n:"Araignée",x:"17 m",L:4.5,l:.8}
+};
+const STAB=3; // largeur des patins sortis de l'araignée (m), ordre de grandeur
+function dessinNac(g,m,L,l,k){
+  if(m==="cis"||m==="cist")return nacCiseaux(g,L,l,k,m==="cist");
+  if(m==="tel")return nacTel(g,L,l,k);if(m==="mat")return nacMat(g,L,l,k);if(m==="arai")return nacArai(g,L,l,k);
+  return nacelle(g,L,l,k)}
+const nacR=g=>(x,y,w,h,q)=>el("rect",{x:M(x),y:M(y),width:M(w),height:M(h),...q},g);
+function nacCiseaux(g,L,l,k,tt){
+  const D="#26302b",O="#d06a26",a=L/2,b=l/2,R=nacR(g),e=l*(tt?.17:.1),lr=L*(tt?.24:.17),p=tt?e*.55:e*.4;
+  [-a+L*.2,a-L*.2].forEach(x=>[-1,1].forEach(s=>R(x-lr/2,s>0?b-e:-b,lr,e,{rx:M(.05),fill:D}))); // roues
+  R(-a,-b+p,L,l-2*p,{rx:M(.05),fill:"#fff",stroke:D,"stroke-width":1.4*k}); // plancher
+  const i=Math.min(.1,l*.08),x0=-a+i,x1=a-i,y0=-b+p+i,y1=b-p-i;
+  el("path",{d:`M${M(x0)} ${M(y0)}L${M(x1)} ${M(y1)}M${M(x0)} ${M(y1)}L${M(x1)} ${M(y0)}`,stroke:O,"stroke-width":Math.max(1.6*k,M(.07)),"stroke-opacity":.55,fill:"none"},g); // croix des ciseaux
+  R(x0,y0,x1-x0,y1-y0,{fill:"none",stroke:O,"stroke-width":Math.max(1.4*k,M(.06))}); // garde-corps
+  el("line",{x1:M(a-L*.27),y1:M(y0),x2:M(a-L*.27),y2:M(y1),stroke:D,"stroke-width":1*k,"stroke-dasharray":`${3*k} ${2*k}`},g); // extension du plancher
+}
+function nacTel(g,L,l,k){
+  const D="#26302b",O="#d06a26",a=L/2,b=l/2,R=nacR(g),e=l*.17,c0=-a+L*.07,c1=-a+L*.5,lr=1;
+  el("rect",{x:-M(a),y:-M(b),width:M(L),height:M(l),fill:"transparent"},g);
+  [c0+.65,c1-.65].forEach(x=>[-1,1].forEach(s=>R(x-lr/2,s>0?b-e:-b,lr,e,{rx:M(.1),fill:D})));
+  R(c0,-b+e*.8,c1-c0,l-e*1.6,{rx:M(.15),fill:"#8a938d",stroke:D,"stroke-width":1*k});
+  R(-a,-b*.7,L*.3,b*1.4,{rx:M(.3),fill:O,stroke:D,"stroke-width":1*k}); // tourelle et contrepoids
+  const pw=Math.min(2.3,l*.94);
+  R(-a+L*.1,-.24,L*.5,.48,{fill:"#f0b48c",stroke:D,"stroke-width":1*k}); // flèche droite en 3 éléments
+  R(-a+L*.6,-.18,L*.2,.36,{fill:"#f7d3ba",stroke:D,"stroke-width":.9*k});R(-a+L*.8,-.12,L*.2-.9,.24,{fill:"#fff",stroke:D,"stroke-width":.9*k});
+  R(a-.9,-pw/2,.9,pw,{rx:M(.06),fill:"#fff",stroke:D,"stroke-width":1.4*k});R(a-.77,-pw/2+.13,.64,pw-.26,{fill:"none",stroke:O,"stroke-width":.9*k});
+}
+function nacMat(g,L,l,k){
+  const D="#26302b",O="#d06a26",a=L/2,b=l/2,R=nacR(g),e=l*.14,ch=L*.68;
+  el("rect",{x:-M(a),y:-M(b),width:M(L),height:M(l),fill:"transparent"},g);
+  [-a+ch*.2,-a+ch*.8].forEach(x=>[-1,1].forEach(s=>R(x-ch*.11,s>0?b-e:-b,ch*.22,e,{rx:M(.04),fill:D})));
+  R(-a,-b+e*.5,ch,l-e,{rx:M(.12),fill:O,stroke:D,"stroke-width":1.1*k}); // châssis
+  el("circle",{cx:M(-a+ch*.5),r:M(l*.33),fill:"#f7d3ba",stroke:D,"stroke-width":1*k},g);R(-a+ch*.5-l*.17,-l*.17,l*.34,l*.34,{fill:D}); // tourelle et mât
+  const pl=L*.27,pw=l*.82;R(-a+ch*.5+l*.17,-l*.07,L-pl-ch*.5-l*.17,l*.14,{fill:"#fff",stroke:D,"stroke-width":.9*k}); // pendulaire
+  R(a-pl,-pw/2,pl,pw,{rx:M(.05),fill:"#fff",stroke:D,"stroke-width":1.4*k});R(a-pl+.09,-pw/2+.09,pl-.18,pw-.18,{fill:"none",stroke:O,"stroke-width":.9*k});
+}
+function nacArai(g,L,l,k){
+  const D="#26302b",O="#d06a26",a=L/2,b=l/2,R=nacR(g),S=Math.max(STAB,l*2)/2;
+  el("rect",{x:-M(a),y:-M(S),width:M(L),height:M(2*S),fill:"transparent"},g);
+  [-1,1].forEach(i=>[-1,1].forEach(s=>{const x=i*L*.13-L*.05,X=i*(a-.45)-L*.03;
+    el("line",{x1:M(x),y1:M(s*b*.5),x2:M(X),y2:M(s*(S-.22)),stroke:D,"stroke-width":Math.max(3.4*k,M(.2)),"stroke-linecap":"round"},g);el("line",{x1:M(x),y1:M(s*b*.5),x2:M(X),y2:M(s*(S-.22)),stroke:O,"stroke-width":Math.max(1.8*k,M(.12)),"stroke-linecap":"round"},g);
+    el("circle",{cx:M(X),cy:M(s*(S-.22)),r:M(.22),fill:"#fff",stroke:D,"stroke-width":1.3*k},g)})); // stabilisateurs et patins
+  [-1,1].forEach(s=>R(-L*.25,s>0?b*.45:-b,L*.42,b*.55,{rx:M(.1),fill:D})); // chenilles
+  R(-L*.28,-b*.6,L*.46,b*1.2,{rx:M(.1),fill:O,stroke:D,"stroke-width":1*k});
+  const bw=Math.min(.3,l*.36),pw=Math.min(1.3,l*1.4);R(-a,-bw/2,L-.7,bw,{fill:"#f0b48c",stroke:D,"stroke-width":1*k});el("circle",{cx:M(-L*.12),r:M(bw*.55),fill:D},g);
+  R(a-.7,-pw/2,.7,pw,{rx:M(.05),fill:"#fff",stroke:D,"stroke-width":1.4*k});R(a-.6,-pw/2+.1,.5,pw-.2,{fill:"none",stroke:O,"stroke-width":.9*k});
+}
 // nacelle à bras vue de dessus, bras replié, panier vers la droite (cotes en mètres)
 function nacelle(g,L,l,k){
   const D="#26302b",O="#d06a26",a=L/2,b=l/2,R=(x,y,w,h,q)=>el("rect",{x:M(x),y:M(y),width:M(w),height:M(h),...q},g);
@@ -600,9 +655,9 @@ function drawEl0(L,o,k,print){
   }else if(o.t==="zone"){const z=ZONES[o.k]||ZONES.autre;w=M(o.L||10);h=M(o.l||6);
     el("rect",{x:-w/2,y:-h/2,width:w,height:h,fill:o.k==="stockage"?`url(#hz${print?"p"+ph:""})`:z.c,"fill-opacity":o.k==="stockage"?1:.22,stroke:z.c,"stroke-width":2.5*k,"stroke-dasharray":`${10*k} ${5*k}`},g);
     lab(LB(g,o),0,-8*q,o.lab||z.n,{fs:13.5});lab(LB(g,o),0,8*q,`${fmt(o.L||10,1)} × ${fmt(o.l||6,1)} m`,{fs:11,w:500,c:"#6b736e"});
-  }else if(o.t==="nacelle"){w=M(o.L||6);h=M(o.l||2.3);
+  }else if(o.t==="nacelle"){w=M(o.L||6);h=M(o.m==="arai"?Math.max(STAB,o.l*2):o.l||2.3);
     if(o.d>0)el("circle",{"pointer-events":"none",r:M(o.d),fill:"none",stroke:"#d06a26","stroke-width":1.2*k,"stroke-dasharray":`${6*k} ${4*k}`},g);
-    nacelle(g,o.L||6,o.l||2.3,k);
+    dessinNac(g,o.m,o.L||6,o.l||2.3,k);
     if(o.lab)lab(LB(g,o),0,-h/2-12*q,o.lab,{fs:12.5});
   }else if(o.t==="sym"&&o.k==="fleche"){ // flèche : longueur en mètres, se tourne avec la rotation
     const L=M(o.L||8),e=7*k,t=Math.min(18*k,L*.6);w=L;h=24*k;
@@ -626,7 +681,7 @@ function drawEl0(L,o,k,print){
 const PAL=[
  ["grue","Grue / camion grue","#2e9a5b",()=>({t:"grue",eng:defEng(),w:defW()})],
  ["camion","Camion…","#5b6878",null],
- ["nacelle","Nacelle à bras","#d06a26",()=>({t:"nacelle",L:6.5,l:2.3,d:0})],
+ ["nacelle","Nacelle…","#d06a26",null],
  ["zone","Zone de stockage","#e3ad3b",()=>({t:"zone",k:"stockage",L:12,l:6})],
  ["zone2","Zone d'assemblage","#7aa37f",()=>({t:"zone",k:"assemblage",L:15,l:10})],
  ["sym","Symbole…","#d06a26",null],
@@ -644,7 +699,9 @@ function freeSpot(){ // centre de la vue, décalé tant qu'un élément y est d�
   return{x,y}}
 function add(o){snap();o.id=uid();if(o.x==null){const f=freeSpot();o.x=f.x;o.y=f.y}o.rot=o.rot||0;P.els.push(o);sel=o.id;save();draw();panel()}
 // boutons à liste : rien n'est posé tant que le choix n'est pas fait
+const vignNac=(m,v)=>{const A=10.6,x=el("svg",{viewBox:[-A/2,-1.6,A,3.2].map(M).join(" "),width:106,height:32,"aria-hidden":"true"});dessinNac(x,m,v.L,v.l,M(.06));return x.outerHTML}; // toutes à la même échelle
 const MENUS={
+  nacelle:{q:"Choisis la nacelle à poser :",l:Object.entries(NAC).map(([m,v])=>[m,`${vignNac(m,v)} <span>${v.n} <small>${v.x}</small></span>`]),f:m=>({t:"nacelle",m,L:NAC[m].L,l:NAC[m].l,d:0})},
   camion:{q:"Choisis le camion à poser :",l:Object.entries(TRUCKS).map(([k,v])=>[k,`${v.n} <small>${fmt(v.L,1)} m</small>`]),f:k=>({t:"camion",k})},
   sym:{q:"Choisis le symbole à poser :",l:Object.entries(SYM).map(([k,v])=>[k,`<span style="color:${v.c}">${v.ch}</span> ${v.n}`]),f:k=>({t:"sym",k,...(k==="fleche"?{L:8}:{})})},
   lim:{q:"Choisis, puis clique chaque angle sur le plan :",l:Object.entries(LIM).map(([k,v])=>{const x=el("svg",{viewBox:"0 0 22 14",width:26,height:17});swatch(x,v.c,v.s);return[k,x.outerHTML+" "+v.n]}),f:k=>{startLim(k)}}
@@ -676,7 +733,7 @@ function panel(){
   if(o.t==="bung")h+=`<label class="f" for="pC">Modèle Kiloutou</label><select id="pC" data-p="code">${opt(Object.entries(BU).map(([k,v])=>[k,`${v.n} (${fmt(v.L)} × ${fmt(v.l)} m)`]),o.code)}</select><label class="f" for="pU">Usage</label><select id="pU" data-p="use">${opt(USES.map(u=>[u,u]),o.use)}</select>`;
   if(o.t==="zone")h+=`<label class="f" for="pZ">Type</label><select id="pZ" data-p="k">${opt(Object.entries(ZONES).map(([k,v])=>[k,v.n]),o.k)}</select><div class="grid2"><div><label class="f" for="pL">Longueur (m)</label><input id="pL" data-p="L" type="number" min="1" step="0.5" value="${o.L}"></div><div><label class="f" for="pl">Largeur (m)</label><input id="pl" data-p="l" type="number" min="1" step="0.5" value="${o.l}"></div></div>`;
   if(o.t==="benne")h+=`<div class="grid2"><div><label class="f" for="pL">Longueur (m)</label><input id="pL" data-p="L" type="number" min="1" step="0.1" value="${o.L}"></div><div><label class="f" for="pl">Largeur (m)</label><input id="pl" data-p="l" type="number" min="1" step="0.1" value="${o.l}"></div></div>`;
-  if(o.t==="nacelle")h+=`<div class="grid2"><div><label class="f" for="pL">Longueur (m)</label><input id="pL" data-p="L" type="number" min="1" step="0.1" value="${o.L}"></div><div><label class="f" for="pl">Largeur (m)</label><input id="pl" data-p="l" type="number" min="0.5" step="0.1" value="${o.l}"></div></div><label class="f" for="pD">Déport depuis l'axe (m, 0 = pas de cercle)</label><input id="pD" data-p="d" type="number" min="0" step="0.5" value="${o.d||0}"><p class="k"><a href="nacelles.html">Choisir la nacelle →</a></p>`;
+  if(o.t==="nacelle")h+=`<label class="f" for="pM">Modèle</label><select id="pM" data-p="m">${opt(Object.entries(NAC).map(([m,v])=>[m,`${v.n} (${v.x})`]),o.m||"art")}</select><div class="grid2"><div><label class="f" for="pL">Longueur (m)</label><input id="pL" data-p="L" type="number" min="1" step="0.1" value="${o.L}"></div><div><label class="f" for="pl">Largeur (m)</label><input id="pl" data-p="l" type="number" min="0.5" step="0.1" value="${o.l}"></div></div><label class="f" for="pD">Déport depuis l'axe (m, 0 = pas de cercle)</label><input id="pD" data-p="d" type="number" min="0" step="0.5" value="${o.d||0}"><p class="k"><a href="nacelles.html">Choisir la nacelle →</a></p>`;
   if(o.t==="sym")h+=`<label class="f" for="pS">Symbole</label><select id="pS" data-p="k">${opt(Object.entries(SYM).map(([k,v])=>[k,v.ch+" "+v.n]),o.k)}</select>${o.k==="fleche"?`<label class="f" for="pL">Longueur (m)</label><input id="pL" data-p="L" type="number" min="1" step="0.5" value="${o.L||8}">`:""}`;
   const ta=ph=>`<label class="f" for="pLab">Texte affiché <small class="k">(Entrée = à la ligne)</small></label><textarea id="pLab" data-p="lab" rows="2" placeholder="${ph}">${(o.lab||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")}</textarea>`;
   if(["zone","bung","benne","nacelle","sym","texte","cloture","lim"].includes(o.t))h+=ta(["cloture","nacelle","lim"].includes(o.t)||o.k==="fleche"?"(aucun texte)":"(texte par défaut)");
@@ -704,6 +761,7 @@ $("selBody").addEventListener("input",e=>{const i=e.target.closest("[data-p]");i
   if(!panel.snapped){snap();panel.snapped=true}
   let v=i.value;if(["w","L","l","d","rot","fs","cj","ts","lr"].includes(p)){v=parseFloat(v);if(!(v>=0)&&p!=="lr")return}
   if(o.t==="lim"&&p==="k"){delete o.c;delete o.s}
+  if(o.t==="nacelle"&&p==="m"){o.L=NAC[v].L;o.l=NAC[v].l;o.d=0}
   o[p]=v;save();draw();if(i.type!=="range"&&i.type!=="text"&&i.type!=="textarea"&&i.type!=="number")panel();
   if(p==="ts")i.previousElementSibling.textContent=`Taille de ce texte : ${v} %`;if(p==="lr")i.previousElementSibling.textContent=`Orientation du texte : ${v}°`;
   if(p==="rot")i.previousElementSibling.textContent=`Rotation : ${Math.round(v)}°`});
