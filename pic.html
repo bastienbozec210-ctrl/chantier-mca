@@ -78,7 +78,7 @@ aside{counter-reset:st}aside .box h2 .n{counter-increment:st}aside .box h2 .n::b
 .nb{display:flex;align-items:center;gap:8px;font-weight:600;margin-top:10px;min-height:32px;cursor:pointer}.nb input{width:20px;height:20px;accent-color:#1e4632}
 #printArea{display:none}
 @media print{
-  @page{size:A3 landscape;margin:8mm}
+  @page{size:A3 landscape;margin:6mm}
   body>*:not(#printArea){display:none!important}
   #printArea{display:block!important}
   #printArea svg{width:100%;height:auto;max-height:99vh;display:block}
@@ -355,8 +355,8 @@ $("bUncut").onclick=async()=>{if(busy)return;busy=true;try{const o=await getPlan
 
 // ---------- vue (viewBox en pixels du plan) ----------
 let V={x:0,y:0,w:1600,h:1100};
-function fit(){const r=sv.getBoundingClientRect(),W=P.W,H=P.Hpx+legH(),rh=Math.max(50,r.height-54),rw=Math.max(50,r.width-60),e=Math.max(W*1.03/rw,H*1.03/rh); // place gardée en bas pour l'échelle, à droite pour les boutons
-  V={x:W/2-e*rw/2,y:H/2-e*rh/2,w:e*r.width,h:e*r.height};setVB()}
+function fit(){const r=sv.getBoundingClientRect(),g=legLay(),W=g.W,H=g.H,rh=Math.max(50,r.height-54),rw=Math.max(50,r.width-60),e=Math.max(W*1.03/rw,H*1.03/rh); // place gardée en bas pour l'échelle, à droite pour les boutons
+  V={x:g.x+W/2-e*rw/2,y:g.y+H/2-e*rh/2,w:e*r.width,h:e*r.height};setVB()}
 function setVB(){const r=sv.getBoundingClientRect(),a=r.width/Math.max(1,r.height);V.h=V.w/a;sv.setAttribute("viewBox",`${V.x} ${V.y} ${V.w} ${V.h}`);hud()}
 const pxPerScreen=()=>V.w/Math.max(1,sv.getBoundingClientRect().width); // px plan par px écran
 function zoomAt(f,cx,cy){const r=sv.getBoundingClientRect();const px=V.x+(cx-r.left)/r.width*V.w,py=V.y+(cy-r.top)/r.height*V.h;const nw=Math.min(Math.max(V.w*f,20),Math.max(P.W,P.Hpx)*8);const k=nw/V.w;V.x=px-(px-V.x)*k;V.y=py-(py-V.y)*k;V.w=nw;setVB();draw()}
@@ -463,6 +463,7 @@ function draw(target,kx){
   const defs=el("defs",{},s);
   const hz=el("pattern",{id:"hz"+(target?"p"+ph:""),width:M(1.2),height:M(1.2),patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"},defs);el("rect",{width:M(1.2),height:M(1.2),fill:"#e3ad3b","fill-opacity":.18},hz);el("line",{x1:0,y1:0,x2:0,y2:M(1.2),stroke:"#e3ad3b","stroke-width":M(0.3),"stroke-opacity":.6},hz);
   // fond
+  const pg=legLay();if(!target)el("rect",{x:pg.x,y:pg.y,width:pg.W,height:pg.H,fill:"#fff"},s);
   if(IMG)el("image",{href:planUrl(),x:0,y:0,width:P.W,height:P.Hpx,preserveAspectRatio:"none"},s);
   else{el("rect",{x:0,y:0,width:P.W,height:P.Hpx,fill:"#fff"},s);const st=M(10);for(let x=0;x<=P.W;x+=st)el("line",{x1:x,y1:0,x2:x,y2:P.Hpx,stroke:"#e6e9e4","stroke-width":1.2*k},s);for(let y=0;y<=P.Hpx;y+=st)el("line",{x1:0,y1:y,x2:P.W,y2:y,stroke:"#e6e9e4","stroke-width":1.2*k},s)}
   const L=el("g",{},s);
@@ -476,7 +477,7 @@ function draw(target,kx){
   if(!target)barreTrace();
   if(!target&&fence){const g=el("g",{},s),cc=fence.kind==="cote"?"#1f5fa8":fence.k?LIM[fence.k].c:"#d06a26",all=[...fence.pts,fence.m].filter(Boolean);if(fence.k&&LIM[fence.k].z&&all.length>2)el("polygon",{points:all.map(p=>p.x+","+p.y).join(" "),fill:cc,"fill-opacity":.15},g);if(fence.k&&LIM[fence.k].s==="bande"&&all.length>1)el("polyline",{points:all.map(p=>p.x+","+p.y).join(" "),fill:"none",stroke:cc,"stroke-opacity":.22,"stroke-width":M(3),"stroke-linejoin":"round"},g);if(fence.pts.length)el("polyline",{points:all.map(p=>p.x+","+p.y).join(" "),fill:"none",stroke:cc,"stroke-width":3*k,"stroke-dasharray":`${8*k} ${5*k}`},g);fence.pts.forEach((p,i)=>{const on=i===fence.s;el("circle",{cx:p.x,cy:p.y,r:(on?9:6)*k,fill:on?"#1f5fa8":cc,stroke:"#fff","stroke-width":(on?2.5:1.5)*k,style:"cursor:pointer"},g)});
     if(all.length>=2){const a=all[all.length-2],b=all[all.length-1],tot=plen(all);lab(g,(a.x+b.x)/2,(a.y+b.y)/2-14*k,`${fmt(Math.hypot(b.x-a.x,b.y-a.y)/P.ppm,2)} m${all.length>2?` · total ${fmt(tot,2)} m`:""}`,{fs:14,c:cc})}}
-  drawBas(s);
+  drawBas(s,pg);
   if(!target&&!fence&&!cut&&!cal){const o=cur();if(o&&o.pts)poignees(s,o,k)}
   // nord
   const kn=Math.max(P.W,P.Hpx)/1400;drawNorth(s,{x:P.W-50*kn,y:60*kn},kn);
@@ -935,41 +936,49 @@ const legOf=k=>(P.leg||{})[k]||{};
 function legendItems(){ // ce qui sort vraiment : lignes cochées, textes modifiés, lignes ajoutées
   return [...legAuto().filter(x=>!legOf(x[0]).off).map(([k,c,n,s,ch])=>[c,legOf(k).n||n,s,ch]),...(P.legX||[]).filter(x=>x.n).map(x=>[x.c,x.n,""])];
 }
-// bande sous le plan : légende à gauche, cartouche MCA à droite ; même dessin à l'écran et à l'impression
+// feuille A3 paysage toujours remplie ; légende et cartouche MCA à droite du plan, ou dessous si le plan est très large ; même dessin à l'écran et à l'impression
 const coupe=(n,max)=>{const ls=[];let l="";String(n).split(/[ \n]+/).forEach(m=>{if(l&&(l+" "+m).length>max){ls.push(l);l=m}else l=l?l+" "+m:m});ls.push(l);return ls};
 const titreAuto=()=>"Plan d'installation de chantier"+(multi()?" · Phase "+ph:"");
-const CW=540; // largeur du cartouche, en unités de dessin (plan = 1400)
-function cartLay(){
-  const t=coupe($("titre").value.trim()||titreAuto(),50).slice(0,2),n=coupe($("nom").value.trim()||nomChantier()||"À compléter",33).slice(0,3),li=$("lieu").value.trim(),l=li?coupe(li,46).slice(0,2):[];
-  const th=16+t.length*24,bh=Math.max(96,34+n.length*25+(l.length?20+l.length*19:0)+8);return{t,n,l,th,bh,h:th+bh+50}}
+const FW=408,FH=285,UM=.2; // cadre en mm (A3 moins 6 mm de marge) ; 1 unité de dessin = 0,2 mm imprimé
+const CW=540,COL=440,COLMAX=600; // largeur du cartouche dessous ; largeur mini et maxi de la colonne à droite (unités)
+function cartLay(side,w){
+  const t=coupe($("titre").value.trim()||titreAuto(),side?Math.floor((w-32)/8.6):50).slice(0,2),n=coupe($("nom").value.trim()||nomChantier()||"À compléter",side?Math.floor((w-40)/10.8):33).slice(0,3),li=$("lieu").value.trim(),l=li?coupe(li,side?Math.floor((w-40)/7.7):46).slice(0,2):[];
+  const th=16+t.length*24,tx=34+n.length*25+(l.length?20+l.length*19:0)+8,bh=side?104+tx:Math.max(96,tx);return{t,n,l,th,bh,h:th+bh+50}}
+// place du plan, de la légende et du cartouche : k = px du plan par unité, x/y/W/H = cadre en px du plan
 function legLay(){
-  const k=Math.max(P.W,P.Hpx)/1400,c=cartLay(),its=legendItems().map(([c,n,st,ch])=>({c,st,ch,ls:coupe(n,40)}));
+  const items=m=>legendItems().map(([c,n,st,ch])=>({c,st,ch,ls:coupe(n,m)}));
   const notes=[...P.els.filter(o=>o.t==="grue").map(o=>{const e=E.find(x=>x.id===o.eng)||E[0];return`${e.n} : ${fmt(o.w)} t jusqu'à ${fmt(reach(e,o.w/0.8),1)} m en sécurité`}),"Valeurs indicatives, à valider avec le grutiste et le coordonnateur SPS."];
-  const w=P.W/k-CW-30,nc=Math.max(1,Math.floor(w/310)),cap=Math.max(2,Math.ceil(its.reduce((t,i)=>t+i.ls.length,0)/nc));let q=0,l=0,mx=0;
-  its.forEach(i=>{if(l&&l+i.ls.length>cap&&q<nc-1){q++;l=0}i.x=q;i.y=l;l+=i.ls.length;mx=Math.max(mx,l)});
-  return{k,its,c,notes,h:Math.max(c.h,50+mx*24+notes.length*16+12)*k}}
-const legH=()=>legLay().h;
-function drawBas(svg){
-  const{k,its,c,notes,h}=legLay(),W=P.W/k,H=h/k,s=el("g",{transform:`translate(0 ${P.Hpx}) scale(${k})`,"pointer-events":"none"},svg),V1="#1e4632",G1="#6b736e";
-  const T=(x,y,t,fs,w,f,a)=>{const e=el("text",{x,y,"font-size":fs,"font-weight":w,fill:f||"#1f2622","text-anchor":a||"start","font-family":"Barlow,system-ui,sans-serif"},s);e.textContent=t;return e};
+  // dessous
+  const bw=FW/UM,bi=items(40),bc=cartLay(false,CW),nc=Math.max(1,Math.floor((bw-CW-30)/310)),cap=Math.max(2,Math.ceil(bi.reduce((t,i)=>t+i.ls.length,0)/nc));let q=0,l=0,mx=0;
+  bi.forEach(i=>{if(l&&l+i.ls.length>cap&&q<nc-1){q++;l=0}i.x=q;i.y=l;l+=i.ls.length;mx=Math.max(mx,l)});
+  const bh=Math.max(bc.h,50+mx*24+notes.length*16+12);
+  const sD=Math.min((FW-COL*UM)/P.W,FH/P.Hpx),sB=Math.min(FW/P.W,(FH-bh*UM)/P.Hpx),side=sD>=sB,e=side?sD:sB,k=UM/e,W=FW/e,H=FH/e; // e = mm imprimés par px du plan
+  if(!side)return{side,k,W,H,x:-(W-P.W)/2,y:-(H-bh*k-P.Hpx)/2,w:bw,h:bh,its:bi,c:bc,notes};
+  const w=Math.min(COLMAX,Math.max(COL,(FW-P.W*e)/UM)),its=items(Math.floor((w-82)/7.2));l=0;its.forEach(i=>{i.x=0;i.y=l;l+=i.ls.length});
+  return{side,k,W,H,x:-(W-w*k-P.W)/2,y:-(H-P.Hpx)/2,w,h:FH/UM,its,c:cartLay(true,w),notes:notes.flatMap(n=>coupe(n,Math.floor((w-48)/5.9))),nl:l}}
+function drawBas(svg,g){
+  const{k,its,c,notes,side,w:W,h:H}=g,px=side?g.x+g.W-W*k:g.x,py=side?g.y:g.y+g.H-H*k,s=el("g",{transform:`translate(${px} ${py}) scale(${k})`,"pointer-events":"none"},svg),V1="#1e4632",G1="#6b736e";
+  const T=(x,y,t,fs,w,f,a,p)=>{const e=el("text",{x,y,"font-size":fs,"font-weight":w,fill:f||"#1f2622","text-anchor":a||"start","font-family":"Barlow,system-ui,sans-serif"},p||s);e.textContent=t;return e};
   const Tr=(x1,y1,x2,y2,w)=>el("line",{x1,y1,x2,y2,stroke:V1,"stroke-width":w||1.2},s);
   el("rect",{x:0,y:0,width:W,height:H,fill:"#fff"},s);
-  // légende
-  if(its.length)T(24,28,"LÉGENDE",17,700);
-  its.forEach(i=>{const x=24+i.x*310,y=54+i.y*24;swatch(el("g",{transform:`translate(${x} ${y-12.5}) scale(1.15)`},s),i.c,i.st,i.ch);i.ls.forEach((t,j)=>T(x+34,y+j*19,t,14.5,500))});
-  notes.forEach((t,i)=>T(24,H-12-(notes.length-1-i)*16,t,11.5,400,G1));
-  // cartouche : titre, logo | chantier et lieu, date | échelle
-  const x=W-CW,xc=x+172,yf=H-50,yt=c.th;
-  el("rect",{x,y:0,width:CW,height:yt,fill:V1},s);c.t.forEach((t,i)=>T(x+CW/2,27+i*24,t,20,700,"#fff","middle"));
-  const mid=(yt+yf)/2;if(LOGO)el("image",{href:LOGO,x:x+16,y:mid-34,width:140,height:53},s);T(x+86,mid+34,"Plonévez-du-Faou",12,500,G1,"middle");
-  let y=yt+20;T(xc+16,y,"CHANTIER",11,700,"#b8582b");y+=23;c.n.forEach(t=>{T(xc+16,y,t,21,700);y+=25});
-  if(c.l.length){y+=1;T(xc+16,y,"LIEU",11,700,"#b8582b");y+=19;c.l.forEach(t=>{T(xc+16,y,t,15.5,500);y+=19})}
-  T(x+16,yf+19,"DATE",11,700,"#b8582b");T(x+16,yf+38,new Date().toLocaleDateString("fr-FR"),15,600);
+  // légende (réduite si elle est trop longue pour la colonne)
+  const y0=side?H-c.h:0,bas=side?y0:H,z=side?Math.min(1,(y0-notes.length*16-30)/(50+g.nl*24)):1,lg=el("g",{transform:`scale(${z})`},s);
+  if(its.length)T(24,28,"LÉGENDE",17,700,"","",lg);
+  its.forEach(i=>{const x=24+i.x*310,y=54+i.y*24;swatch(el("g",{transform:`translate(${x} ${y-12.5}) scale(1.15)`},lg),i.c,i.st,i.ch);i.ls.forEach((t,j)=>T(x+34,y+j*19,t,14.5,500,"","",lg))});
+  notes.forEach((t,i)=>T(24,bas-12-(notes.length-1-i)*16,t,11.5,400,G1));
+  // cartouche : titre, logo, chantier et lieu, date | échelle
+  const cw=side?W:CW,x=W-cw,xc=x+172,xt=side?x+24:xc+16,yf=H-50,yt=y0+c.th;
+  el("rect",{x,y:y0,width:cw,height:yt-y0,fill:V1},s);c.t.forEach((t,i)=>T(x+cw/2,y0+27+i*24,t,20,700,"#fff","middle"));
+  const mid=side?yt+48:(yt+yf)/2,xl=side?x+cw/2:x+86;if(LOGO)el("image",{href:LOGO,x:xl-70,y:mid-34,width:140,height:53},s);T(xl,mid+34,"Plonévez-du-Faou",12,500,G1,"middle");
+  let y=yt+20+(side?100:0);if(side)Tr(x,yt+98,W,yt+98);T(xt,y,"CHANTIER",11,700,"#b8582b");y+=23;c.n.forEach(t=>{T(xt,y,t,21,700);y+=25});
+  if(c.l.length){y+=1;T(xt,y,"LIEU",11,700,"#b8582b");y+=19;c.l.forEach(t=>{T(xt,y,t,15.5,500);y+=19})}
+  const xd=side?xt:x+16;T(xd,yf+19,"DATE",11,700,"#b8582b");T(xd,yf+38,new Date().toLocaleDateString("fr-FR"),15,600);
   T(xc+16,yf+19,"ÉCHELLE",11,700,"#b8582b");
-  if(P.scaled){const m=[100,50,20,10,5,2,1].find(v=>M(v)/k<=230)||1,bw=M(m)/k;for(let i=0;i<4;i++)el("rect",{x:xc+16+bw/4*i,y:yf+28,width:bw/4,height:9,fill:i%2?"#fff":"#1f2622",stroke:"#1f2622","stroke-width":1.2},s);T(xc+26+bw,yf+38,m+" m",14,600)}
+  if(P.scaled){const m=[100,50,20,10,5,2,1].find(v=>M(v)/k<=(side?170:230))||1,bw=M(m)/k;for(let i=0;i<4;i++)el("rect",{x:xc+16+bw/4*i,y:yf+28,width:bw/4,height:9,fill:i%2?"#fff":"#1f2622",stroke:"#1f2622","stroke-width":1.2},s);T(xc+26+bw,yf+38,m+" m",14,600)}
   else T(xc+16,yf+38,"non réglée",15,600,"#c8382c");
-  Tr(0,0,W,0,2);Tr(x,0,x,H,2);Tr(x,yf,W,yf);Tr(xc,yt,xc,H);
-  el("rect",{x:1.5,y:1.5-P.Hpx/k,width:W-3,height:P.Hpx/k+H-3,fill:"none",stroke:V1,"stroke-width":3},s);
+  if(side){Tr(0,0,0,H,2);Tr(0,y0,W,y0,2)}else{Tr(0,0,W,0,2);Tr(x,0,x,H,2)}
+  Tr(x,yf,W,yf);Tr(xc,side?yf:yt,xc,H);
+  el("rect",{x:g.x+1.5*k,y:g.y+1.5*k,width:g.W-3*k,height:g.H-3*k,fill:"none",stroke:V1,"stroke-width":3*k,"pointer-events":"none"},svg);
 }
 let legSig=null;
 function legPanel(force){
@@ -986,7 +995,7 @@ $("leg").addEventListener("input",e=>{const d=e.target.closest("div"),k=d.datase
 $("leg").addEventListener("click",e=>{if(!e.target.closest("button"))return;P.legX.splice(+e.target.closest("div").dataset.lx,1);save();legPanel(true);draw()});
 $("bLeg").onclick=()=>{P.legX=[...(P.legX||[]),{c:"#f04de6",n:""}];save();legPanel(true);const t=$("leg").querySelectorAll("[data-lx] input[type=text]");t[t.length-1].focus()};
 function exportSvg(){
-  const s=document.createElementNS(NS,"svg");s.setAttribute("xmlns",NS);s.setAttribute("viewBox",`0 0 ${P.W} ${P.Hpx+legH()}`);
+  const s=document.createElementNS(NS,"svg");s.setAttribute("xmlns",NS);const g=legLay();s.setAttribute("viewBox",`${g.x} ${g.y} ${g.W} ${g.H}`);
   draw(el("g",{},s),Math.max(P.W,P.Hpx)/1400);return s;
 }
 // PDF fabriqué ici, en A3 paysage : la fenêtre d'impression de Safari ignore le format et l'orientation
@@ -998,7 +1007,7 @@ const charge=u=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.o
 async function raster(s,larg){ // dessin -> canvas ; plan et logo posés à part (Safari les oublie parfois dans un SVG)
   const vb=s.getAttribute("viewBox").split(" ").map(Number),sc=Math.min(larg/vb[2],Math.sqrt(16e6/vb[2]/vb[3])),c=document.createElement("canvas");
   c.width=Math.round(vb[2]*sc);c.height=Math.round(vb[3]*sc);const cx=c.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,c.width,c.height);
-  const ims=[...s.querySelectorAll("image")].map(i=>{const t=(i.parentNode.getAttribute("transform")||"").match(/translate\(0 ([\d.]+)\) scale\(([\d.]+)\)/),k=t?+t[2]:1,y0=t?+t[1]:0,n=a=>+i.getAttribute(a);i.remove();return{u:i.getAttribute("href"),haut:!!t,x:n("x")*k,y:y0+n("y")*k,w:n("width")*k,h:n("height")*k}});
+  const ims=[...s.querySelectorAll("image")].map(i=>{const t=(i.parentNode.getAttribute("transform")||"").match(/translate\((\S+) (\S+)\) scale\((\S+)\)/),k=t?+t[3]:1,x0=t?+t[1]:0,y0=t?+t[2]:0,n=a=>+i.getAttribute(a);i.remove();return{u:i.getAttribute("href"),haut:!!t,x:x0+n("x")*k-vb[0],y:y0+n("y")*k-vb[1],w:n("width")*k,h:n("height")*k}});
   const pose=async o=>{const m=await charge(o.u);let w=o.w,h=o.h;if(o.haut){const q=(m.naturalWidth||211)/(m.naturalHeight||80);if(w/h>q)w=h*q;else h=w/q}cx.drawImage(m,(o.x+(o.w-w)/2)*sc,(o.y+(o.h-h)/2)*sc,w*sc,h*sc)};
   s.setAttribute("width",c.width);s.setAttribute("height",c.height);
   const st=document.createElementNS(NS,"style");st.textContent=await polices();s.prepend(st);
@@ -1007,7 +1016,7 @@ async function raster(s,larg){ // dessin -> canvas ; plan et logo posés à part
   finally{URL.revokeObjectURL(url)}
   return c}
 function pdfA3(pages){ // pages : {j: octets JPEG, w, h en pixels}
-  const W=1190.55,H=841.89,m=22.7,en=new TextEncoder(),out=[],off=[];let n=0;const put=x=>{const b=typeof x==="string"?en.encode(x):x;out.push(b);n+=b.length},obj=(i,...p)=>{off[i]=n;put(i+" 0 obj\n");p.forEach(put);put("\nendobj\n")};
+  const W=1190.55,H=841.89,m=17,en=new TextEncoder(),out=[],off=[];let n=0;const put=x=>{const b=typeof x==="string"?en.encode(x):x;out.push(b);n+=b.length},obj=(i,...p)=>{off[i]=n;put(i+" 0 obj\n");p.forEach(put);put("\nendobj\n")};
   put("%PDF-1.4\n");obj(1,"<</Type/Catalog/Pages 2 0 R>>");obj(2,`<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_,i)=>3+i*3+" 0 R").join(" ")}]>>`);
   pages.forEach((p,i)=>{const a=3+i*3,e=Math.min((W-2*m)/p.w,(H-2*m)/p.h),w=p.w*e,h=p.h*e,t=`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${((W-w)/2).toFixed(2)} ${((H-h)/2).toFixed(2)} cm /I Do Q`;
     obj(a,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I ${a+2} 0 R>>>>/Contents ${a+1} 0 R>>`);
@@ -1019,7 +1028,7 @@ const fichier=x=>`PIC_${($("nom").value||nomChantier()||"chantier").replace(/[^\
 function donne(blob,nom){const a=document.createElement("a"),u=URL.createObjectURL(blob);a.download=nom;a.href=u;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 const enBlob=(c,t,q)=>new Promise((ok,ko)=>c.toBlob(b=>b?ok(b):ko(new Error("canvas")),t,q));
 async function sortPdf(svgs,nom,fin){toast("Préparation du PDF…",0);
-  try{const pages=[];for(const s of svgs){const v=s.getAttribute("viewBox").split(" ").map(Number),mm=Math.min(404/v[2],281/v[3])*v[2],c=await raster(s,mm/25.4*300);pages.push({w:c.width,h:c.height,j:new Uint8Array(await (await enBlob(c,"image/jpeg",.93)).arrayBuffer())})}
+  try{const pages=[];for(const s of svgs){const v=s.getAttribute("viewBox").split(" ").map(Number),mm=Math.min(FW/v[2],FH/v[3])*v[2],c=await raster(s,mm/25.4*300);pages.push({w:c.width,h:c.height,j:new Uint8Array(await (await enBlob(c,"image/jpeg",.93)).arrayBuffer())})}
     donne(pdfA3(pages),nom);toast(fin||"PDF A3 enregistré dans tes téléchargements.",5000)}
   catch(e){console.error(e);toast("Le PDF n'a pas pu être créé sur ce navigateur.",5000)}}
 $("bPrint").onclick=async()=>{if(busy)return;if(!P.els.length&&!IMG){toast("Rien à sortir pour l'instant.");return}busy=true;try{if(NB&&IMG)await enGris(IMG);await sortPdf([exportSvg()],fichier((multi()?"_phase"+ph:"")+".pdf"))}finally{busy=false}};
